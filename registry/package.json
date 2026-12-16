@@ -47,7 +47,7 @@
     "react-dom": ">=19.0.0 <20.0.0"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript/typescript6": "6.0.2",
     "react": "19.3.1",
