@@ -33,6 +33,7 @@ npm test --prefix registry
 npm run lint --prefix docs
 npm run typecheck:site --prefix docs
 npm run build:site --prefix docs
+npm run check:budget --prefix docs
 npm run check:generated --prefix registry
 ```
 
@@ -50,7 +51,8 @@ npm run test:browser --prefix docs
 npm run test:cloudflare --prefix docs
 ```
 
-Pushes and pull requests run source contracts, lint, types, a documentation build,
+[Verify](.github/workflows/ci.yml) runs on pushes to `main` and pull requests. It checks
+source contracts, lint, types, a documentation build, initial asset budgets,
 the Chromium desktop/mobile browser suite, component runtime regressions, the
 local Wrangler Cloudflare suite and fresh Vite/Next installation smoke checks
 for the base, button, input and dialog. The Cloudflare suite checks static routing,
@@ -67,7 +69,8 @@ Every check builds and serves locally. To run a platform
 check locally, use `npx playwright test --config=playwright.platform.config.ts`
 from `docs` (set `PLATFORM_FULL_CATALOG=true` for the catalog pass).
 
-`npm run test:smoke --prefix docs` is the bounded production check. To validate
+[Published registry](.github/workflows/verify-published-registry.yml) waits for the deployed
+commit and runs `npm run test:smoke --prefix docs`. To validate
 it against a local build, start the documentation server and set `DOCS_TEST_URL`
 to that server's origin. The smoke suite uses one Chromium browser, two page
 navigations and three registry JSON requests, without retries or catalog crawls.

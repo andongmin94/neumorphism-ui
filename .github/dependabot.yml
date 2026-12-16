@@ -17,32 +17,23 @@ updates:
           - react-dom
           - react-is
           - "@types/react*"
-      fumadocs:
+        update-types:
+          - minor
+          - patch
+      documentation:
         patterns:
+          - fumapress
           - "fumadocs*"
           - "@fumadocs/*"
-          - fumapress
-      tailwind:
+        update-types:
+          - minor
+          - patch
+      compatible-updates:
         patterns:
-          - "tailwindcss"
-          - "@tailwindcss/*"
-          - tailwind-merge
-        update-types: [minor, patch]
-      ui:
-        patterns:
-          - "@base-ui/*"
-          - "@daypicker/*"
-          - "@tanstack/*"
-          - cmdk
-          - "embla-carousel*"
-          - input-otp
-          - react-resizable-panels
-          - recharts
-        update-types: [minor, patch]
-      tools:
-        dependency-type: development
-        patterns: ["*"]
-        update-types: [minor, patch]
+          - "*"
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -53,4 +44,5 @@ updates:
     open-pull-requests-limit: 1
     groups:
       actions:
-        patterns: ["*"]
+        patterns:
+          - "*"
