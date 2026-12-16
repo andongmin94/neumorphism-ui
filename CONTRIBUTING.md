@@ -106,8 +106,8 @@ adapter for `npm run start`. Set the Workers Builds variable `NODE_VERSION=24`
 to match this project's engine requirement. No API token is stored in the repository.
 
 Each build writes an ignored `public/build-info.json` marker from its source
-commit. The production smoke workflow waits up to five minutes for the expected
-marker before testing the canonical domain. Validate a workers.dev preview with
+commit. The production smoke workflow waits up to ten minutes for the expected
+marker and home page modules before testing the canonical domain. Validate a workers.dev preview with
 `DOCS_TEST_URL` before moving the custom domain; retain the existing deployment
 until that preview passes.
 
