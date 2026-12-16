@@ -10,7 +10,7 @@ export const consumerVersions = {
   ...registry.devDependencies,
   ...docs.dependencies,
   ...docs.devDependencies,
-  next: "16.4.6",
-  "@vitejs/plugin-react": "6.3.0",
+  next: "16.5.2",
+  "@vitejs/plugin-react": "6.3.1",
   "@tailwindcss/postcss": docs.devDependencies.tailwindcss,
 };
