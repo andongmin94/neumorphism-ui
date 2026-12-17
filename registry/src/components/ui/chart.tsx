@@ -38,7 +38,7 @@ export function ChartContainer({
         </div>
         {actions}
       </header>
-      {summary != null && <div data-slot="chart-summary" className="min-w-0 text-sm font-medium tabular-nums">{summary}</div>}
+      {summary != null && <div data-slot="chart-summary" className="min-w-0 text-sm font-medium tabular-nums [overflow-wrap:anywhere]">{summary}</div>}
       {empty ? (
         <div role="status" className="grid h-64 place-items-center rounded-[var(--neu-radius-surface)] border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--muted-foreground)]">{emptyLabel}</div>
       ) : (
@@ -58,17 +58,23 @@ export function ChartContainer({
         <summary className="cursor-pointer rounded text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]">{tableLabel}</summary>
         <div
           role="region" aria-label={tableLabel} tabIndex={0}
-          className="mt-4 max-h-80 overflow-auto rounded outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-xs [&_td]:border-b [&_td]:border-[var(--border)] [&_td]:px-3 [&_td]:py-2.5 [&_td]:tabular-nums [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-[var(--border)] [&_th]:px-3 [&_th]:py-2.5 [&_th]:font-semibold"
+          className="mt-4 max-h-80 overflow-auto rounded outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-xs [&_td]:border-b [&_td]:border-[var(--border)] [&_td]:px-3 [&_td]:py-2.5 [&_td]:tabular-nums [&_thead_th]:whitespace-nowrap [&_tbody_th]:min-w-24 [&_tbody_th]:[overflow-wrap:anywhere] [&_th]:border-b [&_th]:border-[var(--border)] [&_th]:px-3 [&_th]:py-2.5 [&_th]:font-semibold"
         >{table}</div>
       </details>
     </section>
   );
 }
 
+export function chartCategoryTick(label: string, limit: number) {
+  const characters = Array.from(label);
+  return characters.length > limit ? characters.slice(0, limit - 1).join("") + "…" : label;
+}
+
 export function ChartTooltip(props: React.ComponentProps<typeof Tooltip>) {
   return <Tooltip
     isAnimationActive={false}
-    contentStyle={{ background: "var(--popover)", color: "var(--popover-foreground)", border: "1px solid var(--border)", borderRadius: "var(--neu-radius-overlay)", boxShadow: "var(--neu-shadow-floating)", fontSize: 12 }}
+    wrapperStyle={{ maxWidth: "min(20rem, 65%)" }}
+    contentStyle={{ whiteSpace: "normal", overflowWrap: "anywhere", background: "var(--popover)", color: "var(--popover-foreground)", border: "1px solid var(--border)", borderRadius: "var(--neu-radius-overlay)", boxShadow: "var(--neu-shadow-floating)", fontSize: 12 }}
     labelStyle={{ color: "var(--popover-foreground)", fontWeight: 600 }}
     itemStyle={{ color: "var(--popover-foreground)" }}
     {...props}

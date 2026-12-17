@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from "recharts";
 
-import { ChartContainer, ChartTooltip, ChartLegend } from "@/components/ui/chart";
+import { ChartContainer, chartCategoryTick, ChartTooltip, ChartLegend } from "@/components/ui/chart";
 import { Select, SelectItem } from "@/components/ui/select";
 
 const copy = {
@@ -120,7 +120,7 @@ export function DeliveryCapacityChart({
     >
       <BarChart data={chartData} accessibilityLayer margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
         <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
-        <XAxis dataKey="period" tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
+        <XAxis tickFormatter={value => chartCategoryTick(value, 12)} interval="preserveStartEnd" dataKey="period" tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
         <YAxis width={44} tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
         <ReferenceLine y={0} stroke="var(--foreground)" />
         <ChartLegend />

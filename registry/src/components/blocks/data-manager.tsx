@@ -49,42 +49,60 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
   const [discardOpen, setDiscardOpen] = React.useState(false); const [activity, setActivity] = React.useState<string[]>([]);
   const opener = React.useRef<HTMLButtonElement | null>(null);
   const deleteTrigger = React.useRef<HTMLButtonElement | null>(null);
+  const saveButton = React.useRef<HTMLButtonElement>(null);
+  const deleteButton = React.useRef<HTMLButtonElement>(null);
+  const errorAlert = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (failed && !pending && document.activeElement === document.body) {
+      (deleteButton.current ?? saveButton.current)?.focus();
+      errorAlert.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [failed, pending]);
   const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(baseline);
   const status = String(filters.find(filter => filter.id === "status")?.value ?? "all");
   const filterStatus = (value: string) => { setFilters(value === "all" ? [] : [{ id: "status", value }]); setSelection({}); };
   function openEditor(record: ManagedRecord | null, trigger: HTMLButtonElement) {
     if (busy.current) return;
-    const next = record ? { ...record } : { id: crypto.randomUUID(), title: "", owner: "Alex", status: "draft" as const, dueDate: "" };
+    const next = record ? { ...record } : { id: crypto.randomUUID(), title: "", owner: "", status: "draft" as const, dueDate: "" };
     opener.current = trigger; setBaseline(next); setDraft(next); setFailed(false);
   }
   const reset = () => { setSearch(""); setFilters([]); setSelection({}); };
   const columns: ColumnDef<typeof features, ManagedRecord>[] = [
     { id: "selection", enableSorting: false, enableGlobalFilter: false, header: ({ table }) => <Checkbox aria-label={t.selectPage} checked={table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? "indeterminate" : false} onCheckedChange={value => table.toggleAllPageRowsSelected(value === true)} disabled={pending || !table.getRowModel().rows.length} />, cell: ({ row }) => <Checkbox aria-label={`${t.selectRecord} ${row.original.title}`} checked={row.getIsSelected()} disabled={pending} onCheckedChange={value => row.toggleSelected(value === true)} /> },
     { accessorKey: "title", header: ({ column }) => <DataTableColumnHeader column={column} title={t.record} />, cell: ({ row }) => <span className="block min-w-40 max-w-80 font-medium [overflow-wrap:anywhere]">{row.original.title}</span> },
-    { accessorKey: "owner", header: ({ column }) => <DataTableColumnHeader column={column} title={t.owner} /> },
+    { accessorKey: "owner", header: ({ column }) => <DataTableColumnHeader column={column} title={t.owner} />, cell: ({ row }) => row.original.owner || "—" },
     { accessorKey: "status", filterFn: "equalsString", header: t.status, cell: ({ row }) => <span className={`inline-flex whitespace-nowrap rounded-full border bg-[var(--neu-surface)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] ${statusClass[row.original.status]}`}>{t[row.original.status]}</span> },
     { accessorKey: "dueDate", header: ({ column }) => <DataTableColumnHeader column={column} title={t.due} />, cell: ({ row }) => <span className="whitespace-nowrap text-xs tabular-nums text-[var(--muted-foreground)]">{row.original.dueDate || "—"}</span> },
     { id: "actions", enableGlobalFilter: false, header: t.actions, cell: ({ row }) => <Button size="sm" variant="ghost" disabled={pending} onClick={event => openEditor(row.original, event.currentTarget)} aria-label={`${t.edit} ${row.original.title}`}>{t.edit}</Button> },
   ];
-  const table = useTable({ features, data: records, columns, state: { globalFilter: search, columnFilters: filters, sorting, rowSelection: selection, columnVisibility: visibility }, onGlobalFilterChange: setSearch, onColumnFiltersChange: setFilters, onSortingChange: setSorting, onRowSelectionChange: setSelection, onColumnVisibilityChange: setVisibility, getRowId: row => row.id, globalFilterFn: "includesString", initialState: { pagination: { pageIndex: 0, pageSize: 5 } } });
+  const table = useTable({
+    features, data: records, columns,
+    state: { globalFilter: search.trim().toLowerCase(), columnFilters: filters, sorting, rowSelection: selection, columnVisibility: visibility },
+    onGlobalFilterChange: setSearch, onColumnFiltersChange: setFilters, onSortingChange: setSorting,
+    onRowSelectionChange: setSelection, onColumnVisibilityChange: setVisibility, getRowId: row => row.id,
+    globalFilterFn: (row, columnId, query) => filterFn_includesString(row, columnId, query) ||
+      (columnId === "status" && t[row.original.status].toLowerCase().includes(query)),
+    initialState: { pagination: { pageIndex: 0, pageSize: 5 } },
+  });
   const selected = table.getSelectedRowModel().rows.map(row => row.original.id);
   const requestClose = () => { if (busy.current) return; if (dirty) setDiscardOpen(true); else { setDraft(null); setFailed(false); } };
   async function saveRecord(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!draft || busy.current) return;
     const snapshot = { ...draft, title: draft.title.trim() }; if (!snapshot.title) return;
-    busy.current = true; setPending(true); setFailed(false);
-    try { const saved = await onSave(snapshot); setRecords(current => upsertRecord(current, saved, snapshot.id)); setSelection({}); setDraft(null); setActivity(current => [`${t.saved}: ${saved.title}`, ...current].slice(0, 4)); toast.add({ title: t.saved, description: saved.title, type: "success" }); }
+    busy.current = true; setPending(true);
+    try { const saved = await onSave(snapshot); setFailed(false); setRecords(current => upsertRecord(current, saved, snapshot.id)); setSelection({}); setDraft(null); setActivity(current => [`${t.saved}: ${saved.title}`, ...current].slice(0, 4)); toast.add({ title: t.saved, description: saved.title, type: "success" }); }
     catch { setFailed(true); }
     finally { busy.current = false; setPending(false); }
   }
   async function deleteSelected() {
     if (!deleteIds.length || busy.current) return;
-    const snapshot = [...deleteIds]; busy.current = true; setPending(true); setFailed(false);
-    try { await onDelete(snapshot); setRecords(current => removeRecords(current, snapshot)); setSelection({}); setDeleteIds([]); setActivity(current => [`${t.deleted}: ${snapshot.length}`, ...current].slice(0, 4)); toast.add({ title: t.deleted, description: String(snapshot.length), type: "success" }); }
+    const snapshot = [...deleteIds]; busy.current = true; setPending(true);
+    try { await onDelete(snapshot); setFailed(false); setRecords(current => removeRecords(current, snapshot)); setSelection({}); setDeleteIds([]); setActivity(current => [`${t.deleted}: ${snapshot.length}`, ...current].slice(0, 4)); toast.add({ title: t.deleted, description: String(snapshot.length), type: "success" }); }
     catch { setFailed(true); }
     finally { busy.current = false; setPending(false); }
   }
-  const error = failed && <Alert variant="destructive"><AlertTitle>{t.failure}</AlertTitle><AlertDescription>{t.recovery}</AlertDescription></Alert>;
+  // Reserve the alert's space during a retry so the sheet and confirmation stay in place.
+  const error = failed && <Alert ref={errorAlert} variant="destructive" className={pending ? "invisible" : undefined}><AlertTitle>{t.failure}</AlertTitle><AlertDescription>{t.recovery}</AlertDescription></Alert>;
   return <div data-slot="data-manager" className="@container/workspace mx-auto grid w-full min-w-0 max-w-6xl gap-7 font-sans text-[var(--foreground)]">
     <header className="flex flex-wrap items-start justify-between gap-5 border-b border-[var(--border)] pb-6"><div className="grid max-w-xl gap-2"><h2 className="text-2xl font-bold leading-tight tracking-tight">{t.title}</h2><p className="text-sm leading-relaxed text-[var(--muted-foreground)]">{t.intro}</p></div><NavigationMenu aria-label={t.workspace}><NavigationMenuList><NavigationMenuItem><NavigationMenuTrigger>{t.workspace}</NavigationMenuTrigger><NavigationMenuContent><NavigationMenuLink href={`#${id}-records`}>{t.records}</NavigationMenuLink><NavigationMenuLink href={`#${id}-activity`}>{t.activity}</NavigationMenuLink></NavigationMenuContent></NavigationMenuItem></NavigationMenuList><NavigationMenuViewport /></NavigationMenu></header>
     <dl data-slot="workspace-metrics" className="grid min-w-0 grid-cols-3 gap-3 @min-[36rem]/workspace:gap-5">
@@ -110,13 +128,41 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
     <Sheet open={draft !== null} onOpenChange={open => { if (!open) requestClose(); }}><SheetContent finalFocus={opener} closeLabel={t.cancel}>
       <div className="grid gap-2"><SheetTitle>{draft && records.some(record => record.id === draft.id) ? t.editTitle : t.newTitle}</SheetTitle><SheetDescription>{t.editorHint}</SheetDescription></div>
       {draft && <Form key={draft.id} onSubmit={saveRecord} aria-busy={pending}><fieldset disabled={pending} className="grid min-w-0 gap-5 border-0 p-0"><Field name="title" validate={value => String(value).trim() ? null : t.required}><FieldLabel>{t.record}</FieldLabel><FieldControl render={<Input />} required maxLength={100} value={draft.title} onValueChange={title => { setDraft(current => current && { ...current, title }); setFailed(false); }} /><FieldError>{t.required}</FieldError></Field>
-        <div className="grid gap-2"><label htmlFor={`${id}-owner`} className="text-sm font-semibold">{t.owner}</label><Select id={`${id}-owner`} name="owner" value={draft.owner} onChange={event => setDraft(current => current && { ...current, owner: event.target.value })}>{Array.from(new Set([draft.owner, ...records.map(record => record.owner), "Alex", "Mina", "Jun"])).map(owner => <SelectItem key={owner} value={owner}>{owner}</SelectItem>)}</Select></div>
+        <div className="grid gap-2">
+          <label htmlFor={`${id}-owner`} className="text-sm font-semibold">{t.owner}</label>
+          <Input id={`${id}-owner`} name="owner" list={`${id}-owners`} value={draft.owner} onChange={event => setDraft({ ...draft, owner: event.target.value })} />
+          <datalist id={`${id}-owners`}>
+            {Array.from(new Set(records.map(record => record.owner).filter(Boolean))).map(owner => <option key={owner} value={owner} />)}
+          </datalist>
+        </div>
         <div className="grid gap-2"><label htmlFor={`${id}-status`} className="text-sm font-semibold">{t.status}</label><Select id={`${id}-status`} name="status" value={draft.status} onChange={event => setDraft(current => current && { ...current, status: event.target.value as RecordStatus })}>{(["draft", "active", "archived"] as const).map(value => <SelectItem key={value} value={value}>{t[value]}</SelectItem>)}</Select></div>
         <div className="grid gap-2"><label htmlFor={`${id}-due`} className="text-sm font-semibold">{t.due}</label><DatePicker id={`${id}-due`} label={t.due} name="dueDate" value={parseRecordDate(draft.dueDate)} onValueChange={date => setDraft(current => current && { ...current, dueDate: formatRecordDate(date) })} locale={dateLocales[locale]} placeholder={t.selectDate} clearLabel={t.clearDate} disabled={pending} /></div>
-      </fieldset>{error}<div className="flex flex-wrap justify-end gap-3 border-t border-[var(--border)] pt-5"><Button disabled={pending} onClick={requestClose}>{t.cancel}</Button><Button type="submit" variant="primary" disabled={pending}>{pending ? t.saving : t.save}</Button></div></Form>}
+      </fieldset>
+      <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--border)] pt-5">
+        <Button disabled={pending} onClick={requestClose}>{t.cancel}</Button>
+        <Button ref={saveButton} type="submit" variant="primary" disabled={pending} className="inline-grid *:col-start-1 *:row-start-1 *:aria-hidden:invisible">
+          <span aria-hidden={pending}>{t.save}</span>
+          <span aria-hidden={!pending}>{t.saving}</span>
+        </Button>
+      </div>
+      {error}
+      </Form>}
     </SheetContent></Sheet>
     <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}><AlertDialogContent><AlertDialogTitle>{t.discard}</AlertDialogTitle><AlertDialogDescription>{t.discardBody}</AlertDialogDescription><AlertDialogFooter><AlertDialogCancel>{t.keep}</AlertDialogCancel><Button variant="destructive" onClick={() => { setDiscardOpen(false); setDraft(null); setFailed(false); }}>{t.discardAction}</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>
-    <AlertDialog open={deleteIds.length > 0} onOpenChange={open => { if (!open && !pending) { setDeleteIds([]); setFailed(false); } }}><AlertDialogContent finalFocus={deleteTrigger}><AlertDialogTitle>{t.confirm} ({deleteIds.length})</AlertDialogTitle><AlertDialogDescription>{t.deleteHint}</AlertDialogDescription>{error}<AlertDialogFooter><AlertDialogCancel disabled={pending}>{t.cancel}</AlertDialogCancel><Button variant="destructive" disabled={pending} onClick={deleteSelected}>{pending ? t.deleting : t.delete}</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>
+    <AlertDialog open={deleteIds.length > 0} onOpenChange={open => { if (!open && !pending) { setDeleteIds([]); setFailed(false); } }}>
+      <AlertDialogContent finalFocus={deleteTrigger}>
+        <AlertDialogTitle>{t.confirm} ({deleteIds.length})</AlertDialogTitle>
+        <AlertDialogDescription>{t.deleteHint}</AlertDialogDescription>
+        {error}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>{t.cancel}</AlertDialogCancel>
+          <Button ref={deleteButton} variant="destructive" disabled={pending} onClick={deleteSelected} className="inline-grid *:col-start-1 *:row-start-1 *:aria-hidden:invisible">
+            <span aria-hidden={pending}>{t.delete}</span>
+            <span aria-hidden={!pending}>{t.deleting}</span>
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </div>;
 }
 export function DataManager(props: DataManagerProps) {

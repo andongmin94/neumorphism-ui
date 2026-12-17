@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
-import { ChartContainer, ChartTooltip, ChartLegend } from "@/components/ui/chart";
+import { ChartContainer, chartCategoryTick, ChartTooltip, ChartLegend } from "@/components/ui/chart";
 import { Select, SelectItem } from "@/components/ui/select";
 
 const copy = {
@@ -87,13 +87,14 @@ export function ReleaseActivityChart({
   const installs = data.reduce((sum, row) => sum + row.installs, 0);
   const updates = data.reduce((sum, row) => sum + row.updates, 0);
   const total = installs + updates;
+  const share = (count: number, sum: number) => sum ? ((count / sum) * 100).toFixed(1) + "%" : "—";
 
   return (
     <ChartContainer
       data-chart="release-activity"
       title={t.title}
       description={t.description}
-      summary={data.length ? `${t.total} ${total.toLocaleString(locale)} · ${t.updateShare} ${total ? ((updates / total) * 100).toFixed(1) + "%" : "—"}` : t.empty}
+      summary={data.length ? `${t.total} ${total.toLocaleString(locale)} · ${t.updateShare} ${share(updates, total)}` : t.empty}
       actions={
         <label className="grid gap-1.5 text-xs">
           {t.view}
@@ -112,17 +113,21 @@ export function ReleaseActivityChart({
           <thead><tr><th>{t.release}</th><th>{t.installs}</th><th>{t.updates}</th><th>{t.updateShare}</th></tr></thead>
           <tbody>{data.map((row) => {
             const rowTotal = row.installs + row.updates;
-            return <tr key={row.release}><th scope="row">{row.release}</th><td>{row.installs}</td><td>{row.updates}</td><td>{rowTotal ? ((row.updates / rowTotal) * 100).toFixed(1) + "%" : "—"}</td></tr>;
+            return <tr key={row.release}><th scope="row">{row.release}</th><td>{row.installs}</td><td>{row.updates}</td><td>{share(row.updates, rowTotal)}</td></tr>;
           })}</tbody>
         </table>
       }
     >
       <AreaChart data={data} stackOffset={view === "share" ? "expand" : "none"} accessibilityLayer margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
         <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
-        <XAxis dataKey="release" tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
+        <XAxis tickFormatter={value => chartCategoryTick(value, 12)} interval="preserveStartEnd" dataKey="release" tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
         <YAxis domain={view === "share" ? [0, 1] : [0, "auto"]} width={52} tickFormatter={(value: number) => view === "share" ? `${Math.round(value * 100)}%` : String(value)} tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
         <ChartLegend />
-        <ChartTooltip formatter={(value) => Number(value).toLocaleString(locale)} />
+        <ChartTooltip formatter={(value, _name, item) => {
+          if (view === "count") return Number(value).toLocaleString(locale);
+          const row: ReleaseActivityPoint = item.payload;
+          return share(Number(value), row.installs + row.updates);
+        }} />
         <Area dataKey="installs" name={t.installs} legendType="plainline" stackId="activity" stroke="var(--foreground)" fill="var(--primary)" fillOpacity={0.22} strokeWidth={2} isAnimationActive={false} />
         <Area dataKey="updates" name={t.updates} legendType="plainline" stackId="activity" stroke="var(--muted-foreground)" fill="var(--muted)" fillOpacity={0.8} strokeWidth={2} strokeDasharray="6 4" isAnimationActive={false} />
       </AreaChart>

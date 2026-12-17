@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
-import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
+import { ChartContainer, chartCategoryTick, ChartTooltip } from "@/components/ui/chart";
 import { Select, SelectItem } from "@/components/ui/select";
 
 const copy = {
@@ -109,7 +109,8 @@ export function InstallDiagnosticsChart({
   const [unit, setUnit] = React.useState<"ms" | "s">("ms");
   const total = data.reduce((sum, row) => sum + row.durationMs, 0);
   const largest = data.length ? data.reduce((best, row) => row.durationMs > best.durationMs ? row : best) : null;
-  const format = (value: number) => unit === "ms" ? `${value} ms` : `${(value / 1000).toFixed(2)} s`;
+  const seconds = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  const format = (value: number) => unit === "ms" ? `${value} ms` : `${seconds.format(value / 1000)} s`;
 
   return (
     <ChartContainer
@@ -139,8 +140,8 @@ export function InstallDiagnosticsChart({
     >
       <BarChart data={data} layout="vertical" accessibilityLayer margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
         <CartesianGrid horizontal={false} stroke="var(--border)" strokeDasharray="3 4" />
-        <XAxis type="number" tickFormatter={(value: number) => format(value)} tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
-        <YAxis type="category" dataKey="stage" width={locale === "en" ? 72 : 88} tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
+        <XAxis type="number" allowDecimals={false} tickFormatter={(value: number) => format(value)} tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
+        <YAxis type="category" dataKey="stage" width={locale === "en" ? 72 : 88} tickFormatter={value => chartCategoryTick(value, locale === "en" ? 9 : 7)} tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
         <ChartTooltip formatter={(value) => format(Number(value))} />
         <Bar dataKey="durationMs" name={t.duration} fill="var(--primary)" radius={[0, 4, 4, 0]} maxBarSize={42} isAnimationActive={false} />
       </BarChart>

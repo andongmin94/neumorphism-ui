@@ -25,8 +25,10 @@ test("runtime regressions: CMS save keeps the editor on its own post until the r
   await expect(title).toBeDisabled();
   await expect(create).toBeDisabled();
   await expect(other).toBeDisabled();
-  await cms.getByRole("button", { name: "Reject pending save" }).click();
+  const reject = cms.getByRole("button", { name: "Reject pending save" });
+  await reject.press("Enter");
   await expect(cms.getByRole("alert")).toContainText("Changes were not saved.");
+  await expect(reject).toBeFocused();
   await expect(title).toHaveValue("Draft awaiting save");
   await expect(title).toBeEnabled();
   await expect(other).toBeEnabled();
@@ -56,6 +58,29 @@ test("runtime regressions: CommandEmpty reports initially empty and refreshed em
   await command.getByRole("button", { name: "Clear commands", exact: true }).click();
   await expect(input).toHaveValue("");
   await expect(empty).toBeVisible();
+});
+
+test("runtime regressions: DataManager searches visible status labels and saves caller-owned names", async ({ page }) => {
+  await page.goto("/cms-ref-controls.html?mode=light&ko");
+  const manager = page.getByTestId("saved-data-manager");
+  const search = manager.getByRole("searchbox");
+  await search.fill("진행 중");
+  await expect(manager.getByRole("cell", { name: "보람" })).toHaveCount(0);
+  await search.fill("초안");
+  await expect(manager.getByRole("cell", { name: "보람" })).toBeVisible();
+  await manager.getByRole("button", { name: "새 항목" }).click();
+  const editor = page.locator('[data-slot="sheet-content"]');
+  const owner = editor.getByLabel("담당자");
+  await expect(owner).toHaveValue("");
+  await expect(editor.locator("datalist option")).toHaveCount(1);
+  await expect(editor.locator("datalist option")).toHaveAttribute("value", "보람");
+  await editor.getByRole("textbox", { name: "제목" }).fill("인수인계");
+  await owner.fill("Taylor");
+  await editor.getByRole("button", { name: "항목 저장" }).click();
+  await expect(manager.getByTestId("saved-record-request")).toContainText('"owner":"Taylor"');
+  await search.fill("TAYLOR");
+  await expect(manager.getByRole("cell", { name: "인수인계", exact: true })).toBeVisible();
+  await expect(manager.getByRole("cell", { name: "보람" })).toHaveCount(0);
 });
 
 test("runtime regressions: DataManager applies server fields and uses the returned ID for editing and deletion", async ({ page }) => {

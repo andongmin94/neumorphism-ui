@@ -188,6 +188,10 @@ export function CmsWorkspace({
   const [pending, setPending] = React.useState(false);
   const [failure, setFailure] = React.useState(false);
   const [feedback, setFeedback] = React.useState("");
+  const saveButton = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (failure && document.activeElement === document.body) saveButton.current?.focus();
+  }, [failure]);
 
   const filtered = posts.filter((post) => {
     const text = (post.title + " " + post.summary).toLowerCase();
@@ -303,14 +307,6 @@ export function CmsWorkspace({
         ))}
       </dl>
 
-      {feedback ? <p role="status" className="text-sm text-[var(--muted-foreground)]">{feedback}</p> : null}
-      {failure ? (
-        <Alert variant="destructive">
-          <AlertTitle>{t.saveFailed}</AlertTitle>
-          <AlertDescription>{t.saveRecovery}</AlertDescription>
-        </Alert>
-      ) : null}
-
       <div className="grid min-w-0 overflow-hidden rounded-[var(--neu-radius-surface)] border border-[color:var(--neu-edge)] bg-[var(--neu-surface)] shadow-none lg:grid-cols-[minmax(17rem,2fr)_minmax(22rem,3fr)]">
         <aside className="min-w-0 border-b border-[var(--border)] lg:border-r lg:border-b-0">
           <div className="grid gap-3 border-b border-[var(--border)] bg-[var(--neu-surface-soft)] p-3">
@@ -390,11 +386,21 @@ export function CmsWorkspace({
                 </div>
                 <div className="flex gap-2">
                   <Button type="button" size="sm" disabled={!selected.dirty || pending} onClick={discardSelected}>{t.discard}</Button>
-                  <Button type="submit" size="sm" variant="primary" disabled={!selected.dirty || pending}>{pending ? t.saving : t.save}</Button>
+                  <Button ref={saveButton} type="submit" size="sm" variant="primary" disabled={!selected.dirty || pending} className="inline-grid *:col-start-1 *:row-start-1 *:aria-hidden:invisible">
+                    <span aria-hidden={pending}>{t.save}</span>
+                    <span aria-hidden={!pending}>{t.saving}</span>
+                  </Button>
                 </div>
               </header>
 
               <div className="grid content-start gap-5 p-4 sm:p-5">
+                {failure && (
+                  <Alert variant="destructive">
+                    <AlertTitle>{t.saveFailed}</AlertTitle>
+                    <AlertDescription>{t.saveRecovery}</AlertDescription>
+                  </Alert>
+                )}
+                {feedback && <p role="status" className="text-sm text-[var(--muted-foreground)]">{feedback}</p>}
                 <label className="grid gap-2 text-sm font-semibold">
                   {t.titleField}
                   <Input required disabled={pending} value={selected.title} onChange={(event) => updateSelected({ title: event.target.value })} />
@@ -433,6 +439,7 @@ export function CmsWorkspace({
             </form>
           ) : (
             <div className="grid min-h-[28rem] place-content-center justify-items-center gap-3 p-6 text-center">
+              {feedback && <p role="status" className="text-sm text-[var(--muted-foreground)]">{feedback}</p>}
               <p className="text-sm text-[var(--muted-foreground)]">{t.noPosts}</p>
               <Button type="button" disabled={pending} onClick={createPost}>{t.newPost}</Button>
             </div>

@@ -78,7 +78,9 @@ function Specimen() {
       <ReleaseActivityChart locale={locale} data={empty ? [] : releaseData} />
       <DeliveryCapacityChart locale={locale} data={empty ? [] : [{period:"S1",planned:32,delivered:28},{period:"S2",planned:36,delivered:39}]} />
     </div>
-    <InstallDiagnosticsChart locale={locale} data={empty ? [] : [{stage:"caller-stage",durationMs:120},{stage:"download",durationMs:840}]} />
+    <InstallDiagnosticsChart locale={locale} data={empty ? [] : params.has("stage")
+      ? [{ stage: params.get("stage")!, durationMs: 120 }, { stage: "write", durationMs: 1 }]
+      : [{stage:"caller-stage",durationMs:120},{stage:"download",durationMs:840}]} />
   </main>;
 }
 createRoot(document.getElementById("root")!).render(<Specimen />);

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
+import { ChartContainer, chartCategoryTick, ChartTooltip } from "@/components/ui/chart";
 import { Select, SelectItem } from "@/components/ui/select";
 import type { AnalyticsSummary } from "@/lib/analytics-model";
 import { analyticsCopy, analyticsFormats, type AnalyticsLocale } from "@/lib/analytics-copy";
@@ -21,7 +21,7 @@ export function ChannelChart({ data, locale = "en" }: { data: AnalyticsSummary; 
   >
     <BarChart data={data.channels} accessibilityLayer margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
       <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
-      <XAxis tickFormatter={(value: string) => value.length > 14 ? `${value.slice(0, 13)}…` : value} dataKey="channel" minTickGap={16} tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
+      <XAxis tickFormatter={value => chartCategoryTick(value, 12)} interval="preserveStartEnd" dataKey="channel" minTickGap={16} tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
       <YAxis domain={[0, "auto"]} width={52} allowDecimals={false} tick={{ fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
       <ChartTooltip formatter={value => f.number(typeof value === "number" ? value : null)} />
       <Bar dataKey={metric} name={label} fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={56} isAnimationActive={false} />

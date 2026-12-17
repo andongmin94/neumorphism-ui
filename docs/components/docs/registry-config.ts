@@ -4,12 +4,13 @@ export function getRegistryUrlTemplate(origin = "https://neumorphism-ui.andongmi
   return `${origin.replace(/\/+$/, "")}/r/{name}.json`;
 }
 
-export function getInstallCommand(name: string) {
-  return `npx shadcn@latest add ${REGISTRY_NAMESPACE}/${name}`;
+export function getInstallCommand(name: string, ...dependencies: string[]) {
+  const items = [name, ...dependencies].map(item => `${REGISTRY_NAMESPACE}/${item}`);
+  return `npx shadcn@latest add ${items.join(" ")}`;
 }
 
 export function getRegistryAddCommand(origin?: string) {
-  return `npx shadcn@latest registry add ${REGISTRY_NAMESPACE}=${getRegistryUrlTemplate(origin)}`;
+  return `npx shadcn@latest registry add "${REGISTRY_NAMESPACE}=${getRegistryUrlTemplate(origin)}"`;
 }
 
 export function getComponentsJsonRegistry(origin?: string) {

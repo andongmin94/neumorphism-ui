@@ -30,6 +30,14 @@ function SettingsEditor({ initialValues, onSave, locale = "en" }: SettingsPanelP
   const [pending, setPending] = React.useState(false);
   const busy = React.useRef(false);
   const [failed, setFailed] = React.useState(false);
+  const saveButton = React.useRef<HTMLButtonElement>(null);
+  const saveError = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (failed && document.activeElement === document.body) {
+      saveButton.current?.focus();
+      saveError.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [failed]);
   const [revision, setRevision] = React.useState(0);
   const dirty = Object.keys(saved).some(key => saved[key as keyof ProfileSettings] !== draft[key as keyof ProfileSettings]);
   const update = <K extends keyof ProfileSettings>(key: K, value: ProfileSettings[K]) => { setDraft(current => ({ ...current, [key]: value })); setFailed(false); };
@@ -60,8 +68,17 @@ function SettingsEditor({ initialValues, onSave, locale = "en" }: SettingsPanelP
             {([['notifications', t.notificationTitle, t.notificationBody], ['weeklyDigest', t.digestTitle, t.digestBody]] as const).map(([key, label, description]) => <div key={key} className="flex items-center justify-between gap-5"><div className="grid gap-1"><label htmlFor={`${id}-preference-${key}`} className="text-sm font-semibold">{label}</label><p id={`${id}-${key}-hint`} className="text-sm leading-relaxed text-[var(--muted-foreground)]">{description}</p></div><Switch id={`${id}-preference-${key}`} name={key} checked={draft[key]} onCheckedChange={value => update(key, value)} aria-describedby={`${id}-${key}-hint`} /></div>)}
           </section>
         </fieldset>
-        {failed && <Alert variant="destructive"><AlertTitle>{t.failure}</AlertTitle><AlertDescription>{t.recovery}</AlertDescription></Alert>}
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-5"><p role="status" className="text-sm text-[var(--muted-foreground)]">{pending ? t.saving : dirty ? t.dirty : t.clean}</p><div className="flex flex-wrap gap-3"><Button onClick={discard} disabled={!dirty || pending}>{t.discard}</Button><Button type="submit" variant="primary" disabled={!dirty || pending}>{pending ? t.saving : t.save}</Button></div></footer>
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-5">
+          <p role="status" className="basis-40 text-sm text-[var(--muted-foreground)]">{pending ? t.saving : dirty ? t.dirty : t.clean}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button onClick={discard} disabled={!dirty || pending}>{t.discard}</Button>
+            <Button ref={saveButton} type="submit" variant="primary" disabled={!dirty || pending} className="inline-grid *:col-start-1 *:row-start-1 *:aria-hidden:invisible">
+              <span aria-hidden={pending}>{t.save}</span>
+              <span aria-hidden={!pending}>{t.saving}</span>
+            </Button>
+          </div>
+        </footer>
+        {failed && <Alert ref={saveError} variant="destructive"><AlertTitle>{t.failure}</AlertTitle><AlertDescription>{t.recovery}</AlertDescription></Alert>}
       </Form>
     </div>
   </div>;

@@ -5,7 +5,8 @@ import { notFound } from "fumapress/router";
 
 import { ComponentExample } from "@/components/docs/component-example";
 import { ComponentInstallation } from "@/components/docs/component-installation";
-import { InstallCommand } from "@/components/docs/install-command";
+import { BaseSetupNote, InstallCommand } from "@/components/docs/install-command";
+import { getInstallCommand } from "@/components/docs/registry-config";
 import { componentDocs } from "@/components/docs/component-docs-data";
 import { getComponentUsageExample } from "@/components/docs/component-usage-examples";
 import { CopyableCode } from "@/components/docs/copyable-code";
@@ -34,8 +35,9 @@ export default function ComponentDetailPage({ lang, slug }: { lang: string; slug
 
   const guide = getComponentGuide(locale, slug);
   const usageCode = getComponentUsageExample(slug);
-  const exampleItems = Array.from(new Set([...`${component.importCode}\n${usageCode}`.matchAll(/from\s+["']@\/components\/ui\/([a-z0-9-]+)["']/g)].map((match) => match[1])));
-  const exampleInstall = `npx shadcn@latest add ${exampleItems.map((name) => `@neumorphism-ui/${name}`).join(" ")}`;
+  const exampleImports = `${component.importCode}\n${usageCode}`.matchAll(/from\s+["']@\/components\/ui\/([a-z0-9-]+)["']/g);
+  const exampleItems = new Set(Array.from(exampleImports, match => match[1]));
+  exampleItems.delete(slug);
   const messages = getMessages(locale);
   const groups = getLocalizedComponentDocGroups(locale);
   const navigationComponents = groups.flatMap(({ items }) => items)
@@ -96,18 +98,12 @@ export default function ComponentDetailPage({ lang, slug }: { lang: string; slug
           <div className="component-doc-section-heading">
             <h2>{messages.common.installation}</h2>
           </div>
-          <p className="component-doc-install-note">
-            {messages.componentDetail.firstUsePrefix}{" "}
-            <Link href={localeHref(locale, "/docs/installation")}>
-              {messages.componentDetail.baseSetup}
-            </Link>{" "}
-            {messages.componentDetail.firstUseSuffix}
-          </p>
+          <BaseSetupNote locale={locale} />
           <ComponentInstallation slug={component.slug} command={<InstallCommand locale={locale} name={component.slug} />} />
-          {exampleItems.length > 1 && (
+          {exampleItems.size > 0 && (
             <div className="component-doc-example-dependencies">
-              <p>{guide.exampleTitle}</p>
-              <CopyableCode lang="bash" code={exampleInstall} label={`${messages.common.preview}: ${messages.common.installation}`} />
+              <p>{messages.componentDetail.exampleInstall}</p>
+              <CopyableCode lang="bash" code={getInstallCommand(slug, ...exampleItems)} label={messages.componentDetail.exampleInstall} />
             </div>
           )}
           <a

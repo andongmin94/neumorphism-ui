@@ -153,6 +153,7 @@ const ko = {
     firstUsePrefix: "Registry를 처음 사용한다면",
     baseSetup: "기본 설정과 공통 스타일 설치",
     firstUseSuffix: "을 먼저 완료하세요.",
+    exampleInstall: "미리보기와 사용 예제에 필요한 컴포넌트를 한 번에 설치하려면 아래 명령을 실행하세요.",
     docsPagination: "컴포넌트 문서 이동",
   },
   customizePage: {
@@ -427,6 +428,7 @@ const en: Messages = {
     firstUsePrefix: "New to this Registry?",
     baseSetup: "Complete the base setup",
     firstUseSuffix: "before continuing.",
+    exampleInstall: "Run this command to install all components used in the preview and usage example.",
     docsPagination: "Component documentation",
   },
   customizePage: {
@@ -688,6 +690,7 @@ const zh: Messages = {
     firstUsePrefix: "首次使用此 Registry？请先完成",
     baseSetup: "基础配置与共享样式安装",
     firstUseSuffix: "。",
+    exampleInstall: "运行以下命令，一次安装预览和用法示例所需的所有组件。",
     docsPagination: "组件文档导航",
   },
   customizePage: {
@@ -948,6 +951,7 @@ const ja: Messages = {
     firstUsePrefix: "この Registry を初めて使う場合は、先に",
     baseSetup: "基本設定と共通スタイルの導入",
     firstUseSuffix: "を完了してください。",
+    exampleInstall: "プレビューと使用例で使うコンポーネントをまとめて導入するには、次のコマンドを実行してください。",
     docsPagination: "コンポーネントドキュメント",
   },
   customizePage: {

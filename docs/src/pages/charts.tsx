@@ -3,7 +3,7 @@ import { PageMetadata } from "@/components/docs/page-metadata";
 
 import { ChartWorkbench } from "@/components/docs/chart-workbench";
 import { CopyableCode } from "@/components/docs/copyable-code";
-import { InstallCommand } from "@/components/docs/install-command";
+import { BaseSetupNote, InstallCommand } from "@/components/docs/install-command";
 import { OperationalChartGallery } from "@/components/docs/operational-chart-gallery";
 import { isLocale } from "@/i18n/config";
 import { chartGalleryCopy } from "@/i18n/chart-gallery-copy";
@@ -163,6 +163,7 @@ export function Example() {
       <section className="charts-reference-section" id="chart-installation">
         <header className="charts-section-heading">
           <h2>{page.reference}</h2>
+          <BaseSetupNote locale={locale} />
           <p>{page.referenceBody}</p>
         </header>
 

@@ -69,7 +69,29 @@ test("runtime regressions: release summaries distinguish zero activity from zero
     await expect(chart.locator('[data-slot="chart-plot"]')).toHaveCount(1);
     await chart.locator("summary").click();
     await expect(chart.locator("tbody tr").locator("th, td")).toHaveText(cells);
+    await chart.getByRole("combobox").selectOption("share");
+    await chart.getByRole("application").focus();
+    await expect(chart.locator(".recharts-default-tooltip")).toContainText(`Updates : ${share}`);
   }
+});
+
+test("long installation stages and millisecond values fit a narrow chart", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  const stage = "LongInstallationStage".repeat(5);
+  await page.goto(`/audit-polish.html?stage=${stage}`);
+  const chart = page.locator('[data-chart="install-diagnostics"]');
+  await chart.getByRole("combobox").selectOption("s");
+  await chart.locator("summary").press("Enter");
+  await expect(chart.locator("tbody tr").first().locator("th")).toHaveText(stage);
+  await expect(chart.locator("tbody tr").last()).toContainText("0.001 s");
+  const plot = chart.getByRole("application");
+  await plot.focus();
+  const tooltip = chart.locator(".recharts-default-tooltip");
+  await expect(tooltip).toContainText(stage);
+  await expect.poll(() => tooltip.evaluate(node => node.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await plot.press("ArrowLeft");
+  await expect(tooltip).toContainText("0.001 s");
 });
 
 test("runtime regressions: ChartLegend respects caller formatter and content", async ({ page }) => {

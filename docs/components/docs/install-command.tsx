@@ -1,4 +1,5 @@
-import type { Locale } from "@/i18n/config";
+import { Link } from "fumapress/client";
+import { localeHref, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 
 import { CopyableCode } from "./copyable-code";
@@ -11,6 +12,17 @@ type InstallCommandProps = {
   locale: Locale;
   label?: string;
 };
+
+export function BaseSetupNote({ locale }: { locale: Locale }) {
+  const { firstUsePrefix, baseSetup, firstUseSuffix } = getMessages(locale).componentDetail;
+  return (
+    <p className="component-doc-install-note">
+      {firstUsePrefix}{" "}
+      <Link href={localeHref(locale, "/docs/installation")}>{baseSetup}</Link>
+      {locale === "en" && " "}{firstUseSuffix}
+    </p>
+  );
+}
 
 export function InstallCommand({
   compact = false,

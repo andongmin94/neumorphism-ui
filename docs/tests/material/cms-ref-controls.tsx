@@ -42,11 +42,13 @@ function PendingCms() {
 }
 
 function SavedDataManager() {
+  const korean = new URLSearchParams(location.search).has("ko");
   const [savedRequest, setSavedRequest] = React.useState<ManagedRecord | null>(null);
   const [deletedIds, setDeletedIds] = React.useState<string[]>([]);
   return <section data-testid="saved-data-manager" className="grid gap-4">
     <DataManager
-      initialRecords={[{ id: "client-record", title: "Local draft", owner: "Alex", status: "draft", dueDate: "" }]}
+      locale={korean ? "ko" : "en"}
+      initialRecords={[{ id: "client-record", title: "Local draft", owner: korean ? "보람" : "Alex", status: "draft", dueDate: "" }]}
       onSave={async record => {
         setSavedRequest(record);
         return { ...record, id: "server-record", title: record.title.replace(/\s+/g, " ").trim() };

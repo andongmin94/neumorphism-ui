@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import { cn } from "@/lib/utils";
 
 export type PortfolioLocale = "ko" | "en" | "ja" | "zh";
