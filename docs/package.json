@@ -33,7 +33,7 @@
     "@tanstack/react-table": "^9.3.1",
     "cmdk": "^1.1.1",
     "embla-carousel-react": "^8.6.0",
-    "fumadocs-core": "16.20.6",
+    "fumadocs-core": "17.0.1",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.6",
     "fumapress": "2.1.0",
     "input-otp": "^1.5.0",
