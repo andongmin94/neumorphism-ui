@@ -17,5 +17,5 @@
   ],
   "dialog": "Edit profile",
   "chartPreview": "[data-chart=\"{slug}\"]",
-  "templateReady": "main h1"
+  "templateReady": "[data-template-canvas] [data-template]"
 }
