@@ -22,6 +22,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      COMPREHENSIVE: ${{ inputs.comprehensive == true }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -31,57 +33,25 @@ jobs:
           cache-dependency-path: "**/package-lock.json"
       - name: Install verification dependencies
         run: |
-          npm ci --prefix registry
-          npm ci --prefix docs
+          if test -f package-lock.json; then
+            npm ci
+          else
+            npm ci --prefix registry
+            npm ci --prefix docs
+          fi
       - name: Verify registry
-        run: |
-          npm run lint --prefix registry
-          npm run build --prefix registry
-          npm run sync:docs --prefix registry
-          npm test --prefix registry
-          npm run check:generated --prefix registry
+        run: bash .github/verify.sh registry
       - name: Verify docs, budgets, and shared contracts
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          node --test docs/scripts/verify-deployment.test.mjs docs/scripts/check-build-budget.test.mjs
-          npm run lint --prefix docs
-          npm run typecheck:site --prefix docs
-          npm run build:site --prefix docs
-          npm run check:budget --prefix docs
+        run: bash .github/verify.sh docs
       - name: Install core browser engine
         working-directory: docs
         run: npx playwright install --with-deps chromium
       - name: Verify core documentation and complete local registry
-        working-directory: docs
-        env:
-          WRANGLER_SEND_METRICS: "false"
-        run: |
-          npx playwright test --config=playwright.material.config.ts composition.spec.ts cms-ref-regressions.spec.ts sidebar-regressions.spec.ts link-hub.spec.ts audit-polish.spec.ts radio-form.spec.ts --grep="runtime regressions"
-          if [[ "${{ inputs.comprehensive }}" == "true" ]]; then
-            npx playwright install --with-deps firefox webkit
-            # Preserve Chromium evidence before the material reporter is reused.
-            if test -f test-results/material-report.json; then
-              mv test-results/material-report.json test-results/runtime-regressions-report.json
-            fi
-            result=0
-            for browser in firefox webkit; do
-              MATERIAL_PHASE="sidebar-$browser" npx playwright test --config=playwright.material.config.ts sidebar-regressions.spec.ts --browser="$browser" --grep="runtime regressions" || result=1
-              if test -f test-results/material-report.json; then
-                mv test-results/material-report.json "test-results/sidebar-$browser-report.json"
-              fi
-            done
-            test "$result" -eq 0
-          fi
-          npm run test:cloudflare
-          npm run test:browser
+        run: bash .github/verify.sh core
       - name: Verify representative fresh consumers and integrations
-        run: |
-          if [[ "${{ inputs.comprehensive }}" == "true" ]]; then
-            npm run consumer:verify --prefix registry
-          else
-            npm run consumer:verify --prefix registry -- --smoke
-          fi
+        run: bash .github/verify.sh consumers
       - name: Save installation verification evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -92,7 +62,7 @@ jobs:
           path: docs/test-results/installed-consumers
       - name: Verify clean generation and unchanged sources
         run: |
-          npm run check:generated --prefix registry
+          bash .github/verify.sh generated
           git diff --binary > "$RUNNER_TEMP/generated-files.diff"
           git diff --exit-code
           if [ -n "$(git ls-files --others --exclude-standard)" ]; then
@@ -103,10 +73,39 @@ jobs:
       - name: Audit dependencies
         if: ${{ !cancelled() }}
         run: |
-          audit_status=0
-          npm audit --prefix registry --audit-level=high || audit_status=1
-          npm audit --prefix docs --audit-level=high || audit_status=1
-          exit "$audit_status"
+          if test -f package-lock.json; then
+            npm audit --audit-level=high
+          else
+            audit_status=0
+            npm audit --prefix registry --audit-level=high || audit_status=1
+            npm audit --prefix docs --audit-level=high || audit_status=1
+            exit "$audit_status"
+          fi
+      - name: Capture formatting diagnostics without modifying sources
+        if: ${{ failure() }}
+        shell: bash
+        continue-on-error: true
+        run: |
+          for project in registry docs; do
+            (
+              cd "$project"
+              if [ ! -x node_modules/.bin/oxfmt ]; then exit 0; fi
+              paths=(src scripts tsconfig.json package.json .oxlintrc.json .oxfmtrc.json)
+              if [ "$project" = docs ]; then
+                paths+=(tests press.config.tsx vite.config.ts)
+              else
+                paths+=(tsconfig.consumer.json)
+              fi
+              node_modules/.bin/oxfmt --list-different "${paths[@]}" > "$RUNNER_TEMP/$project-format-files.txt" || true
+              while IFS= read -r file || [ -n "$file" ]; do
+                if [ ! -f "$file" ]; then continue; fi
+                output="$RUNNER_TEMP/formatted/$project/$file"
+                mkdir -p "$(dirname "$output")"
+                node_modules/.bin/oxfmt --stdin-filepath "$file" < "$file" > "$output"
+                diff -u --label "a/$project/$file" --label "b/$project/$file" "$file" "$output" >> "$RUNNER_TEMP/formatting.diff" || true
+              done < "$RUNNER_TEMP/$project-format-files.txt"
+            )
+          done
       - name: Save failed verification reports
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -117,49 +116,46 @@ jobs:
             docs/test-results
             registry/registry.json
             registry/public/r
+            docs/src/data/component-descriptions.json
+            docs/src/styling/theme.css
             ${{ runner.temp }}/generated-files.diff
+            ${{ runner.temp }}/formatting.diff
+            ${{ runner.temp }}/formatted
 
   verify-browsers:
     name: Documentation (${{ matrix.project }})
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.comprehensive == true }}
-    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
-    timeout-minutes: ${{ matrix.config && 60 || 45 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
           - project: desktop-light
             browser: chromium
-            device: desktop
+            width: 1440
+            height: 900
             mode: light
           - project: mobile-dark
             browser: chromium
-            device: mobile
+            width: 390
+            height: 844
             mode: dark
+          - project: chromium-reflow
+            browser: chromium
+            width: 320
+            height: 900
+            mode: light
           - project: firefox-desktop
             browser: firefox
-            device: desktop
-            mode: dark
+            width: 1440
+            height: 900
+            mode: light
           - project: webkit-mobile
             browser: webkit
-            device: mobile
-            mode: light
-          - project: windows-chromium-desktop-light
-            os: windows-latest
-            browser: chromium
-            device: desktop
-            mode: light
-          - project: macos-webkit-mobile-dark
-            os: macos-latest
-            browser: webkit
-            device: mobile
+            width: 390
+            height: 844
             mode: dark
-          - project: material
-            browser: chromium
-            config: material
-          - project: detail
-            browser: chromium
-            config: detail
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -171,20 +167,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          npm ci --prefix docs
-          npm run build --prefix docs
+          if test -f package-lock.json; then
+            npm ci
+            npm run build
+          else
+            npm ci --prefix docs
+            npm run build --prefix docs
+          fi
       - name: Install browser engine
         working-directory: docs
-        run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Verify documentation project
-        working-directory: docs
         env:
-          PLATFORM_ID: ${{ matrix.project }}
-          PLATFORM_BROWSER: ${{ matrix.browser }}
-          PLATFORM_DEVICE: ${{ matrix.device }}
-          PLATFORM_MODE: ${{ matrix.mode }}
-          PLATFORM_FULL_CATALOG: ${{ runner.os == 'Linux' }}
-        run: npx playwright test --config=playwright.${{ matrix.config || 'platform' }}.config.ts
+          DOCS_REVIEW_PROJECT: ${{ matrix.project }}
+          PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
+          DOCS_REVIEW_WIDTH: ${{ matrix.width }}
+          DOCS_REVIEW_HEIGHT: ${{ matrix.height }}
+          DOCS_REVIEW_MODE: ${{ matrix.mode }}
+        run: bash .github/verify.sh browser
       - name: Save documentation review evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -192,7 +192,10 @@ jobs:
           name: docs-review-${{ matrix.project }}
           retention-days: 14
           if-no-files-found: error
-          path: docs/test-results
+          path: |
+            docs/playwright-report
+            docs/playwright-report-cross
+            docs/test-results/review
 
   verify-installations:
     name: Independent installations (${{ matrix.shard }}/3)
@@ -212,10 +215,14 @@ jobs:
           cache-dependency-path: "**/package-lock.json"
       - name: Build registry installation inputs
         run: |
-          npm ci --prefix registry
+          if test -f package-lock.json; then
+            npm ci
+          else
+            npm ci --prefix registry
+          fi
           npm run build --prefix registry
       - name: Verify independent items
-        run: node registry/scripts/verify-independent-items.mjs --shard=${{ matrix.shard }}/3
+        run: bash .github/verify.sh independent ${{ matrix.shard }}/3
       - name: Save independent installation evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

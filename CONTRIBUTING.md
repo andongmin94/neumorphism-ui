@@ -58,16 +58,20 @@ local Wrangler Cloudflare suite and fresh Vite/Next installation smoke checks
 for the base, button, input and dialog. The Cloudflare suite checks static routing,
 response headers, missing routes and hydrated navigation against Wrangler,
 not the Node preview server. Dependency audits remain blocking.
-The material/detail presentation suites, all-item installation shards and full
-installed-consumer matrix run when manually dispatching `Verify` with
-`comprehensive` enabled. To run all-item installations locally after building
-the registry, use `node registry/scripts/verify-independent-items.mjs --shard=1/1`.
 
-The same `comprehensive` option also runs the six platform and accessibility
-checks under `Documentation`, including full Chromium, Firefox and WebKit catalog
-passes on Linux and focused Windows and macOS runs. Every check builds and serves locally. To run a platform
-check locally, use `npx playwright test --config=playwright.platform.config.ts`
-from `docs` (set `PLATFORM_FULL_CATALOG=true` for the catalog pass).
+Run `Verify` with `comprehensive` enabled for nine Ubuntu jobs. The main job
+adds full installed-consumer checks. Five documentation jobs check the full
+catalog on desktop light, mobile dark, Chromium reflow at 320px, Firefox desktop
+and WebKit mobile. Three independent installation jobs split the registry.
+The workflow defines the profiles and [verify.sh](.github/verify.sh) runs each stage.
+After building the registry, run all installations locally with
+`node registry/scripts/verify-independent-items.mjs --shard=1/1`.
+
+For local review from `docs`, use `npx playwright test --config=playwright.platform.config.ts`
+with `PLATFORM_FULL_CATALOG=true`. The complete presentation suites are available
+locally with `npx playwright test --config=playwright.material.config.ts` and
+`npx playwright test --config=playwright.detail.config.ts`. CI keeps the focused
+material runtime regressions in the main job.
 
 [Published registry](.github/workflows/verify-published-registry.yml) waits for the deployed
 commit and runs `npm run test:smoke --prefix docs`. To validate

@@ -169,10 +169,11 @@ Inspect the marker wait result and the workflow's smoke evidence.
 Local generation, complete manifest/file equality, acyclic dependency checks,
 and fresh Next.js/Vite installation verification remain independent signals.
 All-item HTTP equality now runs against the local documentation server, and
-the manually dispatched six-platform accessibility/browser matrix also builds
-and serves locally. Default CI retains source/registry contracts, the Chromium
+the five documentation profiles in the manual Verify matrix also build
+and serve locally. Default CI retains source/registry contracts, the Chromium
 documentation suite and core fresh Vite/Next consumer smoke. Full installation
-and presentation matrices require the manual `Verify` comprehensive option.
+and cross-browser checks require the manual `Verify` comprehensive option.
+The complete material and detail presentation suites run locally.
 Production CI does not crawl the catalog or install every public registry item.
 
 ## Micro-design synchronization
@@ -197,9 +198,8 @@ for running `sidebar-regressions.spec.ts` against those engines.
 To preserve the lightweight default CI, the existing Sidebar runtime regression
 suite runs in Firefox and WebKit only when Verify is dispatched with
 `comprehensive=true`. That mode already installs both browser engines and runs
-the broader material/detail and independent-installation checks; the Sidebar
-steps reuse that installation rather than downloading additional browsers on
-every push. The default push/PR path remains Chromium-only for this suite.
+the independent-installation checks. The Sidebar steps reuse those browser
+engines. The default push/PR path remains Chromium-only for this suite.
 Treat Firefox/WebKit coverage as verified only when those conditional steps pass
 on the exact commit. Reports and traces are retained separately for each engine;
 both engines are attempted and either failure fails the step.

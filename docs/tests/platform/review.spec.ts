@@ -1,7 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-const mobile = process.env.PLATFORM_DEVICE === "mobile";
 const fullCatalog = process.env.PLATFORM_FULL_CATALOG === "true";
 const catalog = JSON.parse(readFileSync(new URL("../../../registry/catalog.json", import.meta.url), "utf8")) as {
   items: { name: string; type: string }[];
@@ -83,7 +82,7 @@ test("keyboard operation, visible focus, and overlay focus recovery", async ({ p
   await expect(button).toBeVisible();
   await button.focus();
   await page.keyboard.press("Tab");
-  if (mobile && info.project.use.browserName === "webkit") {
+  if (info.project.use.isMobile && info.project.use.browserName === "webkit") {
     // Mobile Safari does not use desktop macOS full-keyboard-access tab order.
     // Re-focus after a keyboard gesture to verify the visible focus treatment.
     await button.focus();
@@ -122,6 +121,7 @@ test("keyboard operation, visible focus, and overlay focus recovery", async ({ p
 });
 
 test("reduced motion, responsive reflow, and forced colors", async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en/components/marquee");
   await expect(page.locator(".component-example-panel [data-slot=marquee-toggle]")).toBeHidden();
 
@@ -130,7 +130,7 @@ test("reduced motion, responsive reflow, and forced colors", async ({ page }, in
   await expect(select).toBeVisible();
   await select.focus();
   await page.keyboard.press("Tab");
-  if (mobile && info.project.use.browserName === "webkit") {
+  if (info.project.use.isMobile && info.project.use.browserName === "webkit") {
     // Mobile Safari does not guarantee desktop-style Shift+Tab navigation
     // through native selects. Verify focus styling after the keyboard gesture.
     await select.focus();
@@ -156,7 +156,7 @@ test("reduced motion, responsive reflow, and forced colors", async ({ page }, in
 });
 
 test("real touch emulation opens navigation and modal without losing overlay targets", async ({ page }, info) => {
-  test.skip(!mobile, "Desktop platforms have no touch digitizer.");
+  test.skip(!info.project.use.hasTouch, "This profile has no touch digitizer.");
   await page.goto("/en/components/button");
   const open = page.getByRole("button", { name: "Open docs menu" });
   await expect(open).toBeVisible();
