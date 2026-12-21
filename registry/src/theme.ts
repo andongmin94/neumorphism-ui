@@ -1,12 +1,6 @@
 export const THEME_STORAGE_KEY = "neumorphism-ui-style-v2";
 
-export const themePresetIds = [
-  "air",
-  "lavender",
-  "sage",
-  "clay",
-  "graphite",
-] as const;
+export const themePresetIds = ["air", "lavender", "sage", "clay", "graphite"] as const;
 
 export const themeDepthIds = ["subtle", "balanced", "deep"] as const;
 export const themeLightDirections = [
@@ -52,11 +46,7 @@ export type ThemePreset = {
   registryName: string;
   defaults: Pick<
     ThemeSettings,
-    | "depth"
-    | "lightDirection"
-    | "surfaceRadius"
-    | "controlShape"
-    | "motion"
+    "depth" | "lightDirection" | "surfaceRadius" | "controlShape" | "motion"
   >;
   light: ThemeModeTokens;
   dark: ThemeModeTokens;
@@ -349,10 +339,7 @@ const directionVectors: Record<ThemeLightDirection, [number, number]> = {
   "bottom-right": [-1, -1],
 };
 
-function isOneOf<T extends string>(
-  value: unknown,
-  values: readonly T[],
-): value is T {
+function isOneOf<T extends string>(value: unknown, values: readonly T[]): value is T {
   return typeof value === "string" && values.includes(value as T);
 }
 
@@ -364,16 +351,10 @@ function readableForeground(hex: string) {
   function relativeLuminance(color: string) {
     const channels = [1, 3, 5].map((offset) => {
       const value = Number.parseInt(color.slice(offset, offset + 2), 16) / 255;
-      return value <= 0.04045
-        ? value / 12.92
-        : ((value + 0.055) / 1.055) ** 2.4;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
     });
 
-    return (
-      channels[0] * 0.2126 +
-      channels[1] * 0.7152 +
-      channels[2] * 0.0722
-    );
+    return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
   }
 
   const background = relativeLuminance(hex);
@@ -421,17 +402,23 @@ export function parseThemeSettings(value: string | null): ThemeSettings | null {
 
 /** The accent belongs on the face, not necessarily across the whole face. */
 function readableAccent(accent: string, surface: string, foreground: string) {
-  const channels = (hex: string) => [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16));
-  const luminance = (rgb: number[]) => rgb.map(value => {
-    const channel = value / 255;
-    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  }).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0);
-  const a = channels(accent), f = channels(foreground), b = luminance(channels(surface));
+  const channels = (hex: string) =>
+    [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
+  const luminance = (rgb: number[]) =>
+    rgb
+      .map((value) => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      })
+      .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0);
+  const a = channels(accent),
+    f = channels(foreground),
+    b = luminance(channels(surface));
   for (let step = 0; step <= 20; step++) {
-    const rgb = a.map((value, index) => Math.round(value + (f[index]! - value) * step / 20));
+    const rgb = a.map((value, index) => Math.round(value + ((f[index]! - value) * step) / 20));
     const l = luminance(rgb);
     if ((Math.max(l, b) + 0.05) / (Math.min(l, b) + 0.05) >= 4.5) {
-      return '#' + rgb.map(value => value.toString(16).padStart(2, '0')).join('');
+      return "#" + rgb.map((value) => value.toString(16).padStart(2, "0")).join("");
     }
   }
   return foreground;
@@ -462,29 +449,31 @@ export function buildThemeVariables(
     : tokens.primaryForeground;
   const accentInk = settings.accent
     ? readableAccent(primary, tokens.surface, tokens.foreground)
-    : tokens.accentInk ?? readableAccent(primary, tokens.surface, tokens.foreground);
+    : (tokens.accentInk ?? readableAccent(primary, tokens.surface, tokens.foreground));
   const profile = depthProfiles[settings.depth];
   const [x, y] = directionVectors[settings.lightDirection];
   const insetOffset = Math.max(2, Math.round(profile.smallOffset * 0.7));
   const insetBlur = Math.max(5, Math.ceil(profile.smallBlur * 0.9));
   const controlRadius =
-    settings.controlShape === "pill"
-      ? "999px"
-      : settings.controlShape === "soft"
-        ? "8px"
-        : "6px";
+    settings.controlShape === "pill" ? "999px" : settings.controlShape === "soft" ? "8px" : "6px";
   // Light mode: less chalky highlights on controls and plates.
   // Retain dark-mode geometry and inset shadows.
-  const raisedSmallOffset = mode === "light" ? Math.max(1, profile.smallOffset - 1) : profile.smallOffset;
-  const raisedDark = mode === "light" ? `color-mix(in srgb, ${tokens.shadowDark} 92%, transparent)` : tokens.shadowDark;
+  const raisedSmallOffset =
+    mode === "light" ? Math.max(1, profile.smallOffset - 1) : profile.smallOffset;
+  const raisedDark =
+    mode === "light"
+      ? `color-mix(in srgb, ${tokens.shadowDark} 92%, transparent)`
+      : tokens.shadowDark;
   const raisedLargeLight = `color-mix(in srgb, ${tokens.shadowLight} ${mode === "light" ? 74 : 94}%, transparent)`;
   const raisedSmallLight = `color-mix(in srgb, ${tokens.shadowLight} ${mode === "light" ? 64 : 84}%, transparent)`;
   const raisedPlateLight = `color-mix(in srgb, ${tokens.shadowLight} ${mode === "light" ? 68 : 84}%, transparent)`;
   // A crisp directional rim defines the lit edge without increasing diffuse glow.
   // Dark surfaces need a quieter foreground glint in place of a full outline.
-  const litRim = `${-x}px ${-y}px 0px 0px ${mode === "light"
-    ? `color-mix(in srgb, ${tokens.shadowLight} 82%, transparent)`
-    : `color-mix(in srgb, ${tokens.foreground} 10%, transparent)`}, `;
+  const litRim = `${-x}px ${-y}px 0px 0px ${
+    mode === "light"
+      ? `color-mix(in srgb, ${tokens.shadowLight} 82%, transparent)`
+      : `color-mix(in srgb, ${tokens.foreground} 10%, transparent)`
+  }, `;
   const plateShadow = `${x}px ${y * 2}px 3px -1px ${raisedDark}, ${litRim}${x * (profile.smallOffset + 1)}px ${y * (profile.smallOffset + 1)}px ${profile.smallBlur + 3}px -2px ${raisedDark}, ${-x * profile.smallOffset}px ${-y * profile.smallOffset}px ${profile.smallBlur}px -1px ${raisedPlateLight}`;
   const insetLight = `color-mix(in srgb, ${tokens.shadowLight} 86%, transparent)`;
   const primaryShadow = `${x * raisedSmallOffset}px ${y * (raisedSmallOffset + 1)}px ${profile.smallBlur + 1}px ${raisedDark}, ${-x * raisedSmallOffset}px ${-y * raisedSmallOffset}px ${profile.smallBlur}px ${raisedSmallLight}, inset ${x}px ${y}px 2px color-mix(in srgb, ${primary} 94%, white)`;
@@ -530,25 +519,15 @@ export function buildThemeVariables(
     "--neu-surface": tokens.surface,
     "--neu-surface-soft": tokens.surfaceSoft,
     "--neu-surface-low": tokens.surfaceLow,
-    "--neu-edge": mode === "light" ? "transparent" : `color-mix(in srgb, ${tokens.foreground} 4%, transparent)`,
+    "--neu-edge":
+      mode === "light" ? "transparent" : `color-mix(in srgb, ${tokens.foreground} 4%, transparent)`,
     "--neu-shadow-dark": tokens.shadowDark,
     "--neu-shadow-light": tokens.shadowLight,
-    "--neu-shadow-raised": litRim + shadowValue(
-      x,
-      y,
-      profile.offset,
-      profile.blur,
-      raisedDark,
-      raisedLargeLight,
-    ),
-    "--neu-shadow-raised-sm": litRim + shadowValue(
-      x,
-      y,
-      raisedSmallOffset,
-      profile.smallBlur,
-      raisedDark,
-      raisedSmallLight,
-    ),
+    "--neu-shadow-raised":
+      litRim + shadowValue(x, y, profile.offset, profile.blur, raisedDark, raisedLargeLight),
+    "--neu-shadow-raised-sm":
+      litRim +
+      shadowValue(x, y, raisedSmallOffset, profile.smallBlur, raisedDark, raisedSmallLight),
     "--neu-shadow-inset": shadowValue(
       x,
       y,
@@ -558,19 +537,19 @@ export function buildThemeVariables(
       insetLight,
       true,
     ),
-    "--neu-shadow-inset-sm": shadowValue(
-      x,
-      y,
-      1,
-      3,
-      tokens.shadowDark,
-      tokens.shadowLight,
-      true,
-    ),
+    "--neu-shadow-inset-sm": shadowValue(x, y, 1, 3, tokens.shadowDark, tokens.shadowLight, true),
     "--neu-shadow-plate": plateShadow,
     "--neu-shadow-primary": primaryShadow,
-    "--neu-shadow-primary-hover": shadowValue(x, y, raisedSmallOffset + 1, profile.smallBlur + 3, raisedDark, raisedSmallLight) + `, inset ${x}px ${y}px 2px color-mix(in srgb, ${primary} 94%, white)`,
-    "--neu-fill-inset": `linear-gradient(${x === y ? (x > 0 ? 135 : 315) : (x > 0 ? 45 : 225)}deg, color-mix(in srgb, ${tokens.surfaceLow} 35%, ${tokens.surface}), color-mix(in srgb, ${tokens.surfaceSoft} 30%, ${tokens.surface}))`,
+    "--neu-shadow-primary-hover":
+      shadowValue(
+        x,
+        y,
+        raisedSmallOffset + 1,
+        profile.smallBlur + 3,
+        raisedDark,
+        raisedSmallLight,
+      ) + `, inset ${x}px ${y}px 2px color-mix(in srgb, ${primary} 94%, white)`,
+    "--neu-fill-inset": `linear-gradient(${x === y ? (x > 0 ? 135 : 315) : x > 0 ? 45 : 225}deg, color-mix(in srgb, ${tokens.surfaceLow} 35%, ${tokens.surface}), color-mix(in srgb, ${tokens.surfaceSoft} 30%, ${tokens.surface}))`,
     "--neu-shadow-primary-inset": primaryInsetShadow,
     "--neu-shadow-destructive-inset": shadowValue(
       x,
@@ -581,22 +560,27 @@ export function buildThemeVariables(
       `color-mix(in srgb, ${tokens.destructive} 78%, white)`,
       true,
     ),
-    "--neu-overlay":
-      mode === "light" ? "rgb(15 23 42 / 0.28)" : "rgb(0 0 0 / 0.55)",
+    "--neu-overlay": mode === "light" ? "rgb(15 23 42 / 0.28)" : "rgb(0 0 0 / 0.55)",
     "--neu-radius-control": controlRadius,
     "--neu-radius-small": "4px",
     "--neu-accent-ink": accentInk,
     "--neu-radius-surface": `${settings.surfaceRadius}px`,
     "--neu-radius-overlay": `${settings.surfaceRadius}px`,
     "--neu-duration": `${settings.motion}ms`,
-    "--neu-fill-raised": `linear-gradient(${x === y ? (x > 0 ? 135 : 315) : (x > 0 ? 45 : 225)}deg, color-mix(in srgb, ${tokens.surfaceSoft} 12%, ${tokens.surface}), ${tokens.surface})`,
-    "--neu-fill-primary": primaryForeground === "#ffffff"
-      ? `linear-gradient(${x === y ? (x > 0 ? 135 : 315) : (x > 0 ? 45 : 225)}deg, ${primary}, color-mix(in srgb, ${primary} 94%, black))`
-      : `linear-gradient(${x === y ? (x > 0 ? 135 : 315) : (x > 0 ? 45 : 225)}deg, color-mix(in srgb, ${primary} 94%, white), ${primary})`,
+    "--neu-fill-raised": `linear-gradient(${x === y ? (x > 0 ? 135 : 315) : x > 0 ? 45 : 225}deg, color-mix(in srgb, ${tokens.surfaceSoft} 12%, ${tokens.surface}), ${tokens.surface})`,
+    "--neu-fill-primary":
+      primaryForeground === "#ffffff"
+        ? `linear-gradient(${x === y ? (x > 0 ? 135 : 315) : x > 0 ? 45 : 225}deg, ${primary}, color-mix(in srgb, ${primary} 94%, black))`
+        : `linear-gradient(${x === y ? (x > 0 ? 135 : 315) : x > 0 ? 45 : 225}deg, color-mix(in srgb, ${primary} 94%, white), ${primary})`,
     "--neu-selected": `color-mix(in srgb, ${primary} 8%, ${tokens.surface})`,
     "--neu-selected-border": `color-mix(in srgb, ${primary} 44%, ${tokens.border})`,
-    "--neu-error-text": mode === "light" ? `color-mix(in srgb, ${tokens.destructive} 76%, ${tokens.foreground})` : tokens.destructive,
-    "--neu-shadow-hover": litRim + shadowValue(x, y, raisedSmallOffset + 1, profile.smallBlur + 3, raisedDark, raisedSmallLight),
+    "--neu-error-text":
+      mode === "light"
+        ? `color-mix(in srgb, ${tokens.destructive} 76%, ${tokens.foreground})`
+        : tokens.destructive,
+    "--neu-shadow-hover":
+      litRim +
+      shadowValue(x, y, raisedSmallOffset + 1, profile.smallBlur + 3, raisedDark, raisedSmallLight),
     "--neu-shadow-floating": `0 16px 40px ${tokens.shadowDark}, 0 3px 8px ${tokens.shadowDark}, inset ${x}px ${y}px 0 color-mix(in srgb, ${tokens.edge} 45%, transparent)`,
   };
 }

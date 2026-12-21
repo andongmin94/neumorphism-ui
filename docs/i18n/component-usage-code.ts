@@ -1,13 +1,8 @@
 import { componentDocs } from "@/components/docs/component-docs-data";
 
-export type ComponentUsageCodeMap = Record<
-  (typeof componentDocs)[number]["slug"],
-  string
->;
+export type ComponentUsageCodeMap = Record<(typeof componentDocs)[number]["slug"], string>;
 
-export function defineComponentUsageCode<
-  const T extends ComponentUsageCodeMap,
->(copy: T): T {
+export function defineComponentUsageCode<const T extends ComponentUsageCodeMap>(copy: T): T {
   return copy;
 }
 

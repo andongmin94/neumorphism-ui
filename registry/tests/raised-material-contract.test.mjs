@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const read = name => readFileSync(new URL(`../src/components/ui/${name}.tsx`, import.meta.url), "utf8");
+const read = (name) =>
+  readFileSync(new URL(`../src/components/ui/${name}.tsx`, import.meta.url), "utf8");
 
 test("soft secondary actions are raised and pressed while ghost remains flat", () => {
   const button = read("button");
@@ -34,11 +35,24 @@ test("raised compact controls do not mix an outlined perimeter with their shadow
     const start = source.indexOf(marker);
     assert.ok(start >= 0, `${name}: missing ${marker}`);
     const near = source.slice(start, start + 1150);
-    assert.match(near, /border-transparent/, `${name}: the raised control regained a perimeter stroke`);
-    assert.doesNotMatch(near.slice(0, near.indexOf("border-transparent")), /border-\[color:var\(--neu-edge\)\]/);
+    assert.match(
+      near,
+      /border-transparent/,
+      `${name}: the raised control regained a perimeter stroke`,
+    );
+    assert.doesNotMatch(
+      near.slice(0, near.indexOf("border-transparent")),
+      /border-\[color:var\(--neu-edge\)\]/,
+    );
   }
-  const marqueeToggle = read("marquee").match(/<button\b[\s\S]*?data-slot="marquee-toggle"[\s\S]*?className="([^"]+)"/)?.[1];
+  const marqueeToggle = read("marquee").match(
+    /<button\b[\s\S]*?data-slot="marquee-toggle"[\s\S]*?className="([^"]+)"/,
+  )?.[1];
   assert.ok(marqueeToggle, "marquee: missing motion control button");
-  assert.match(marqueeToggle, /border-transparent/, "marquee: the raised control regained a perimeter stroke");
+  assert.match(
+    marqueeToggle,
+    /border-transparent/,
+    "marquee: the raised control regained a perimeter stroke",
+  );
   assert.doesNotMatch(marqueeToggle, /border-\[color:var\(--neu-edge\)\]/);
 });

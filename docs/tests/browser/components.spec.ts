@@ -2,32 +2,71 @@ import fs from "node:fs";
 import path from "node:path";
 import { test, expect } from "@playwright/test";
 
-const expanded = ["alert-dialog", "popover", "hover-card", "sheet", "collapsible", "toggle", "toggle-group", "toolbar", "field", "fieldset", "form", "number-field", "meter", "combobox", "command", "context-menu", "drawer", "input-otp", "carousel", "resizable", "sidebar", "image-card", "marquee"];
-const localized = ["ko", "ja", "zh"].flatMap(locale => ["form", "combobox", "sidebar"].map(slug => ({ locale, slug })));
-const cases = [...expanded.map(slug => ({ locale: "en", slug })), ...localized];
+const expanded = [
+  "alert-dialog",
+  "popover",
+  "hover-card",
+  "sheet",
+  "collapsible",
+  "toggle",
+  "toggle-group",
+  "toolbar",
+  "field",
+  "fieldset",
+  "form",
+  "number-field",
+  "meter",
+  "combobox",
+  "command",
+  "context-menu",
+  "drawer",
+  "input-otp",
+  "carousel",
+  "resizable",
+  "sidebar",
+  "image-card",
+  "marquee",
+];
+const localized = ["ko", "ja", "zh"].flatMap((locale) =>
+  ["form", "combobox", "sidebar"].map((slug) => ({ locale, slug })),
+);
+const cases = [...expanded.map((slug) => ({ locale: "en", slug })), ...localized];
 
-test("alert titles and descriptions wrap long identifiers without horizontal overflow", async ({ page }) => {
+test("alert titles and descriptions wrap long identifiers without horizontal overflow", async ({
+  page,
+}) => {
   await page.goto("/en/components/alert");
   const preview = page.locator("#preview");
   await expect(preview.locator(".component-example")).toHaveAttribute("aria-busy", "false");
   const alerts = preview.locator('[data-slot="alert"]');
   await expect(alerts).toHaveCount(3);
   for (const alert of await alerts.all()) {
-    await alert.evaluate(element => {
+    await alert.evaluate((element) => {
       (element as HTMLElement).style.maxWidth = "180px";
-      element.querySelector('[data-slot="alert-title"]')!.textContent = "workspace_" + "identifier".repeat(10);
-      element.querySelector('[data-slot="alert-description"]')!.textContent = "https://example.test/" + "unbroken".repeat(20);
+      element.querySelector('[data-slot="alert-title"]')!.textContent =
+        "workspace_" + "identifier".repeat(10);
+      element.querySelector('[data-slot="alert-description"]')!.textContent =
+        "https://example.test/" + "unbroken".repeat(20);
     });
     const title = alert.locator('[data-slot="alert-title"]');
     const description = alert.locator('[data-slot="alert-description"]');
     for (const part of [alert, title, description]) {
-      expect(await part.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+      expect(
+        await part.evaluate((element) => element.scrollWidth - element.clientWidth),
+      ).toBeLessThanOrEqual(1);
     }
   }
 });
 
-for (const [locale, loading] of [["en", "Loading content"], ["ko", "콘텐츠 로딩 중"], ["ja", "コンテンツを読み込み中"], ["zh", "正在加载内容"]]) {
-  test(`${locale}: skeleton preview and source expose localized loading status`, async ({ page }) => {
+for (const [locale, loading] of [
+  ["en", "Loading content"],
+  ["ko", "콘텐츠 로딩 중"],
+  ["ja", "コンテンツを読み込み中"],
+  ["zh", "正在加载内容"],
+]) {
+  test(`${locale}: skeleton preview and source expose localized loading status`, async ({
+    page,
+  }) => {
     await page.goto(`/${locale}/components/skeleton`);
     const preview = page.locator("#preview");
     await expect(preview.locator(".component-example")).toHaveAttribute("aria-busy", "false");
@@ -42,8 +81,15 @@ for (const [locale, loading] of [["en", "Loading content"], ["ko", "콘텐츠 �
   });
 }
 
-for (const [locale, waiting] of [["en", "Waiting for data"], ["ko", "데이터 대기 중"], ["ja", "データを待機中"], ["zh", "等待数据"]]) {
-  test(`${locale}: indeterminate progress preview and source use localized value text`, async ({ page }) => {
+for (const [locale, waiting] of [
+  ["en", "Waiting for data"],
+  ["ko", "데이터 대기 중"],
+  ["ja", "データを待機中"],
+  ["zh", "等待数据"],
+]) {
+  test(`${locale}: indeterminate progress preview and source use localized value text`, async ({
+    page,
+  }) => {
     await page.goto(`/${locale}/components/progress`);
     const preview = page.locator("#preview");
     await expect(preview.locator(".component-example")).toHaveAttribute("aria-busy", "false");
@@ -64,13 +110,19 @@ for (const [locale, minimumLabel, maximumLabel] of [
   ["ja", "最低価格", "最高価格"],
   ["zh", "最低价格", "最高价格"],
 ]) {
-  test(`${locale}: range slider preview and source describe the displayed currency values`, async ({ page }) => {
+  test(`${locale}: range slider preview and source describe the displayed currency values`, async ({
+    page,
+  }) => {
     await page.goto(`/${locale}/components/slider`);
     const preview = page.locator("#preview");
     await expect(preview.locator(".component-example")).toHaveAttribute("aria-busy", "false");
     const minimum = preview.getByRole("slider", { name: minimumLabel, exact: true });
     const maximum = preview.getByRole("slider", { name: maximumLabel, exact: true });
-    const currency = new Intl.NumberFormat(locale, { style: "currency", currency: "KRW", maximumFractionDigits: 0 });
+    const currency = new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: "KRW",
+      maximumFractionDigits: 0,
+    });
     await expect(minimum).toHaveAttribute("aria-valuenow", "32");
     await expect(minimum).toHaveAttribute("aria-valuetext", currency.format(32000));
     await expect(maximum).toHaveAttribute("aria-valuenow", "72");
@@ -90,18 +142,29 @@ for (const [locale, minimumLabel, maximumLabel] of [
     const source = await preview.locator("pre").innerText();
     expect(source).toContain(`new Intl.NumberFormat("${locale}",`);
     expect(source).toContain('currency: "KRW"');
-    expect(source).toContain("getAriaValueText={(_, value) => priceFormatter.format(value * 1000)}");
+    expect(source).toContain(
+      "getAriaValueText={(_, value) => priceFormatter.format(value * 1000)}",
+    );
   });
 }
 
 for (const [locale, inputError, textareaError] of [
   ["en", "Enter a valid email address.", "Add more detail to this note."],
   ["ko", "올바른 이메일 주소를 입력하세요.", "메모에 내용을 더 자세히 작성하세요."],
-  ["ja", "有効なメールアドレスを入力してください。", "メモの内容をもう少し詳しく入力してください。"],
+  [
+    "ja",
+    "有効なメールアドレスを入力してください。",
+    "メモの内容をもう少し詳しく入力してください。",
+  ],
   ["zh", "请输入有效的电子邮件地址。", "请为笔记补充更多详细信息。"],
 ]) {
-  test(`${locale}: invalid input and textarea previews describe and visually identify their errors`, async ({ page }) => {
-    for (const [slug, error] of [["input", inputError], ["textarea", textareaError]]) {
+  test(`${locale}: invalid input and textarea previews describe and visually identify their errors`, async ({
+    page,
+  }) => {
+    for (const [slug, error] of [
+      ["input", inputError],
+      ["textarea", textareaError],
+    ]) {
       await page.goto(`/${locale}/components/${slug}`);
       const preview = page.locator("#preview");
       await expect(preview.locator(".component-example")).toHaveAttribute("aria-busy", "false");
@@ -115,7 +178,7 @@ for (const [locale, inputError, textareaError] of [
       await expect(field).toBeFocused();
       await expect(field).toHaveCSS("outline-style", "solid");
       await expect(field).toHaveCSS("outline-width", "2px");
-      const colors = await field.evaluate(element => {
+      const colors = await field.evaluate((element) => {
         const context = document.createElement("canvas").getContext("2d")!;
         const rgba = (color: string) => {
           context.clearRect(0, 0, 1, 1);
@@ -143,7 +206,9 @@ for (const [locale, inputError, textareaError] of [
   });
 }
 
-test("component buttons retain their focus spacing and documentation links keep a visible outline", async ({ page }) => {
+test("component buttons retain their focus spacing and documentation links keep a visible outline", async ({
+  page,
+}) => {
   await page.goto("/en/components/button");
   const preview = page.locator("#preview");
   await expect(preview.locator(".component-example")).toHaveAttribute("aria-busy", "false");
@@ -166,7 +231,9 @@ test("component buttons retain their focus spacing and documentation links keep 
 });
 
 for (const locale of ["en", "ko", "ja", "zh"]) {
-  test(`${locale}: hover-card profile links work without opening the preview`, async ({ page }, info) => {
+  test(`${locale}: hover-card profile links work without opening the preview`, async ({
+    page,
+  }, info) => {
     await page.goto(`/${locale}/components/hover-card`);
     const preview = page.locator("#preview");
     await expect(preview.locator(".component-example")).toHaveAttribute("aria-busy", "false");
@@ -181,7 +248,7 @@ for (const locale of ["en", "ko", "ja", "zh"]) {
 
     if (info.project.use.isMobile) await trigger.tap();
     else await trigger.press("Enter");
-    await expect(page).toHaveURL(url => decodeURIComponent(url.hash) === href);
+    await expect(page).toHaveURL((url) => decodeURIComponent(url.hash) === href);
     await expect(profile).toBeFocused();
     await expect(profile).toBeVisible();
 
@@ -199,7 +266,7 @@ for (const locale of ["en", "ko", "ja", "zh"]) {
 for (const { locale, slug } of cases) {
   test(`${locale}/${slug}: hydrated preview, source tab, and reflow`, async ({ page }, info) => {
     const errors: string[] = [];
-    page.on("pageerror", error => errors.push(error.message));
+    page.on("pageerror", (error) => errors.push(error.message));
     const response = await page.goto(`/${locale}/components/${slug}`);
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toBeVisible();
@@ -214,15 +281,22 @@ for (const { locale, slug } of cases) {
     await tabs.nth(1).click();
     await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
     await expect(preview.locator("pre")).toBeVisible();
-    if (slug === "sidebar") await expect(preview.locator("pre")).toContainText("<SidebarInset render={<div");
+    if (slug === "sidebar")
+      await expect(preview.locator("pre")).toContainText("<SidebarInset render={<div");
     await tabs.nth(0).click();
     await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
     await preview.scrollIntoViewIfNeeded();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const clipped = await preview.locator("button,input,[role=combobox]").evaluateAll(elements => elements.filter(element => {
-      const box = element.getBoundingClientRect();
-      return box.width > 0 && box.height > 0 && (box.left < -1 || box.right > innerWidth + 1);
-    }).map(element => element.outerHTML));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    const clipped = await preview.locator("button,input,[role=combobox]").evaluateAll((elements) =>
+      elements
+        .filter((element) => {
+          const box = element.getBoundingClientRect();
+          return box.width > 0 && box.height > 0 && (box.left < -1 || box.right > innerWidth + 1);
+        })
+        .map((element) => element.outerHTML),
+    );
     expect(clipped).toEqual([]);
     await page.screenshot({ path: info.outputPath("preview.png"), fullPage: false });
     expect(errors).toEqual([]);
@@ -230,19 +304,35 @@ for (const { locale, slug } of cases) {
 }
 
 for (const [locale, label, prompt] of [
-  ["en", "Document tools", "Right-click, or focus the target and press Shift+F10 to choose an action."],
-  ["ko", "문서 도구", "오른쪽 클릭하거나 대상에 초점을 맞춘 뒤 Shift+F10을 눌러 작업을 선택하세요."],
-  ["ja", "文書ツール", "右クリックするか、対象にフォーカスして Shift+F10 を押し、操作を選択してください。"],
+  [
+    "en",
+    "Document tools",
+    "Right-click, or focus the target and press Shift+F10 to choose an action.",
+  ],
+  [
+    "ko",
+    "문서 도구",
+    "오른쪽 클릭하거나 대상에 초점을 맞춘 뒤 Shift+F10을 눌러 작업을 선택하세요.",
+  ],
+  [
+    "ja",
+    "文書ツール",
+    "右クリックするか、対象にフォーカスして Shift+F10 を押し、操作を選択してください。",
+  ],
   ["zh", "文档工具", "右键单击，或聚焦目标后按 Shift+F10 选择操作。"],
 ]) {
-  test(`${locale}: context-menu preview supports keyboard access and labels its action group`, async ({ page }) => {
+  test(`${locale}: context-menu preview supports keyboard access and labels its action group`, async ({
+    page,
+  }) => {
     await page.goto(`/${locale}/components/context-menu`);
     const preview = page.locator("#preview");
     await expect(preview.locator(".component-example")).toHaveAttribute("aria-busy", "false");
     const trigger = preview.locator('[data-slot="context-menu-trigger"]');
-    const group = page.locator('[data-slot="context-menu-content"]').getByRole("group", { name: label, exact: true });
+    const group = page
+      .locator('[data-slot="context-menu-content"]')
+      .getByRole("group", { name: label, exact: true });
     await expect(preview.getByRole("status")).toHaveText(prompt);
-    const restingShadow = await trigger.evaluate(node => getComputedStyle(node).boxShadow);
+    const restingShadow = await trigger.evaluate((node) => getComputedStyle(node).boxShadow);
     const panel = preview.getByRole("tabpanel");
     await panel.focus();
     await expect(panel).toBeFocused();
@@ -277,7 +367,9 @@ for (const [locale, label, prompt] of [
   });
 }
 
-test("local pagination removes unavailable boundary destinations and tab stops", async ({ page }) => {
+test("local pagination removes unavailable boundary destinations and tab stops", async ({
+  page,
+}) => {
   await page.goto("/en/components/pagination");
   const preview = page.locator("#preview");
   await expect(preview.locator(".component-example")).toHaveAttribute("aria-busy", "false");
@@ -303,11 +395,16 @@ test("local pagination removes unavailable boundary destinations and tab stops",
     await expect(boundary).toHaveAttribute("tabindex", "-1");
     await expect(opposite).toHaveAttribute("href", "#pagination-example");
     await pageLink.press(tabKey);
-    expect(await navigation.evaluate(element => element.contains(document.activeElement))).toBe(false);
+    expect(await navigation.evaluate((element) => element.contains(document.activeElement))).toBe(
+      false,
+    );
 
     await boundary.click({ force: true });
     await boundary.press("Enter");
-    const popup = page.waitForEvent("popup", { timeout: 500 }).then(() => true, () => false);
+    const popup = page.waitForEvent("popup", { timeout: 500 }).then(
+      () => true,
+      () => false,
+    );
     await boundary.click({ button: "middle", force: true });
     expect(await popup).toBe(false);
     await expect(page).toHaveURL(url);
@@ -322,7 +419,9 @@ test("local pagination removes unavailable boundary destinations and tab stops",
 
 test("dropdown theme selection survives closing and reopening its menus", async ({ page }) => {
   await page.goto("/en/components/dropdown-menu");
-  const trigger = page.locator("#preview").getByRole("button", { name: "Workspace menu", exact: true });
+  const trigger = page
+    .locator("#preview")
+    .getByRole("button", { name: "Workspace menu", exact: true });
   const menu = page.locator('[data-slot="dropdown-menu-content"]');
   const theme = menu.getByRole("menuitem", { name: "Theme", exact: true });
   const submenu = page.locator('[data-slot="dropdown-menu-sub-content"]');
@@ -344,7 +443,9 @@ test("dropdown theme selection survives closing and reopening its menus", async 
   await expect(system).toHaveAttribute("aria-checked", "false");
 });
 
-test("marquee fills each cycle without a blank tail and respects reduced motion", async ({ page }) => {
+test("marquee fills each cycle without a blank tail and respects reduced motion", async ({
+  page,
+}) => {
   await page.goto("/en/components/marquee");
   const marquee = page.locator('#preview [data-slot="marquee"]');
   const track = marquee.locator('[data-slot="marquee-track"]');
@@ -362,14 +463,16 @@ test("marquee fills each cycle without a blank tail and respects reduced motion"
   await expect(toggle).toHaveAccessibleName("Resume animation");
   await expect(track).toHaveCSS("animation-play-state", "paused");
 
-  const cycle = await marquee.evaluate(element => {
-    const viewport = element.querySelector('[data-slot="marquee-viewport"]')!.getBoundingClientRect();
+  const cycle = await marquee.evaluate((element) => {
+    const viewport = element
+      .querySelector('[data-slot="marquee-viewport"]')!
+      .getBoundingClientRect();
     const trackElement = element.querySelector('[data-slot="marquee-track"]')!;
     const original = element.querySelector('[data-slot="marquee-items"]')!;
     const copy = element.querySelector('[data-slot="marquee-copy"]')!;
     const animation = trackElement.getAnimations()[0];
     animation.currentTime = 0;
-    const items = Array.from(original.children, item => item.getBoundingClientRect());
+    const items = Array.from(original.children, (item) => item.getBoundingClientRect());
     const copyStart = copy.firstElementChild!.getBoundingClientRect();
     const gaps = items.slice(1).map((item, index) => item.left - items[index].right);
     gaps.push(copyStart.left - items.at(-1)!.right);
@@ -378,7 +481,10 @@ test("marquee fills each cycle without a blank tail and respects reduced motion"
     const trackWidth = trackElement.getBoundingClientRect().width;
     animation.currentTime = Number(animation.effect!.getTiming().duration) - 1;
     return {
-      viewportWidth: viewport.width, originalWidth, copyWidth, trackWidth,
+      viewportWidth: viewport.width,
+      originalWidth,
+      copyWidth,
+      trackWidth,
       gapSpread: Math.max(...gaps) - Math.min(...gaps),
       loopOffset: copy.firstElementChild!.getBoundingClientRect().left - items[0].left,
       blankTail: viewport.right - copy.getBoundingClientRect().right,
@@ -396,17 +502,27 @@ test("marquee fills each cycle without a blank tail and respects reduced motion"
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(toggle).toBeHidden();
   await expect(track).toHaveCSS("animation-name", "none");
-  const clippedItems = await marquee.evaluate(element => {
-    const viewport = element.querySelector('[data-slot="marquee-viewport"]')!.getBoundingClientRect();
-    return Array.from(element.querySelectorAll('[data-slot="marquee-items"] > *')).filter(item => {
-      const box = item.getBoundingClientRect();
-      return box.left < viewport.left - 1 || box.right > viewport.right + 1 || box.bottom > viewport.bottom + 1;
-    }).length;
+  const clippedItems = await marquee.evaluate((element) => {
+    const viewport = element
+      .querySelector('[data-slot="marquee-viewport"]')!
+      .getBoundingClientRect();
+    return Array.from(element.querySelectorAll('[data-slot="marquee-items"] > *')).filter(
+      (item) => {
+        const box = item.getBoundingClientRect();
+        return (
+          box.left < viewport.left - 1 ||
+          box.right > viewport.right + 1 ||
+          box.bottom > viewport.bottom + 1
+        );
+      },
+    ).length;
   });
   expect(clippedItems).toBe(0);
 });
 
-test("documented form recovers from errors and restores its saved value", async ({ page }, info) => {
+test("documented form recovers from errors and restores its saved value", async ({
+  page,
+}, info) => {
   await page.goto("/en/components/form");
   const form = page.locator('#preview [data-slot="form"]');
   const input = form.getByRole("textbox");
@@ -414,7 +530,14 @@ test("documented form recovers from errors and restores its saved value", async 
   await form.getByRole("button", { name: "Save changes" }).click();
   await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(form.getByText("Enter a name.", { exact: true })).toBeVisible();
-  expect(await input.evaluate(element => (element.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean).every(id => document.getElementById(id)))).toBe(true);
+  expect(
+    await input.evaluate((element) =>
+      (element.getAttribute("aria-describedby") ?? "")
+        .split(/\s+/)
+        .filter(Boolean)
+        .every((id) => document.getElementById(id)),
+    ),
+  ).toBe(true);
   await input.fill("Min");
   await form.getByRole("button", { name: "Save changes" }).click();
   await expect(form.getByRole("status")).toHaveText("Local example saved.");
@@ -434,7 +557,12 @@ test("Theme Studio preset, exported CSS, and persisted settings agree", async ({
   const item = JSON.parse(fs.readFileSync(path.resolve("public/r/style-sage.json"), "utf8"));
   const tokens = await page.evaluate(() => {
     const style = getComputedStyle(document.documentElement);
-    return { mode: document.documentElement.dataset.theme, radius: style.getPropertyValue("--neu-radius-control").trim(), primary: style.getPropertyValue("--primary").trim(), muted: style.getPropertyValue("--muted").trim() };
+    return {
+      mode: document.documentElement.dataset.theme,
+      radius: style.getPropertyValue("--neu-radius-control").trim(),
+      primary: style.getPropertyValue("--primary").trim(),
+      muted: style.getPropertyValue("--muted").trim(),
+    };
   });
   expect(tokens.radius).toBe(item.cssVars[tokens.mode!]["neu-radius-control"]);
   expect(tokens.primary).toBe(item.cssVars[tokens.mode!].primary);
@@ -447,6 +575,9 @@ test("Theme Studio preset, exported CSS, and persisted settings agree", async ({
   }
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-custom-theme", "sage");
-  await expect(controls.getByRole("button", { name: "Sage", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(controls.getByRole("button", { name: "Sage", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.screenshot({ path: info.outputPath("theme-sage.png"), fullPage: true });
 });

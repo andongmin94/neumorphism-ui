@@ -106,11 +106,9 @@ export const showcaseMessages = {
       surface: "표면",
       motion: "모션",
       access: "접근성",
-      surfaceDescription:
-        "raised, inset, flat 세 단계로 정보 계층을 만듭니다.",
+      surfaceDescription: "raised, inset, flat 세 단계로 정보 계층을 만듭니다.",
       motionDescription: "짧은 전환으로 표면의 물성을 보존합니다.",
-      accessDescription:
-        "키보드 포커스와 명시적인 테두리를 유지합니다.",
+      accessDescription: "키보드 포커스와 명시적인 테두리를 유지합니다.",
       pagination: "페이지 이동",
       previousPage: "이전 페이지로 이동",
       previous: "이전",
@@ -130,12 +128,10 @@ export const showcaseMessages = {
     },
     actions: {
       title: "행동과 데이터",
-      description:
-        "오버레이는 접근 가능한 포커스 동작을, 표는 선명한 구조를 제공합니다.",
+      description: "오버레이는 접근 가능한 포커스 동작을, 표는 선명한 구조를 제공합니다.",
       openDialog: "Dialog 열기",
       dialogTitle: "부드러운 표면 만들기",
-      dialogDescription:
-        "Registry 소스를 설치한 뒤 프로젝트 안에서 직접 수정할 수 있습니다.",
+      dialogDescription: "Registry 소스를 설치한 뒤 프로젝트 안에서 직접 수정할 수 있습니다.",
       cancel: "취소",
       create: "생성",
       openMenu: "메뉴 열기",
@@ -151,16 +147,14 @@ export const showcaseMessages = {
       navigation: "탐색",
       ready: "준비됨",
       accordionQuestion: "각 컴포넌트는 따로 설치되나요?",
-      accordionAnswer:
-        "네. 필요한 항목만 CLI로 가져오며 소스는 프로젝트 안에 남습니다.",
+      accordionAnswer: "네. 필요한 항목만 CLI로 가져오며 소스는 프로젝트 안에 남습니다.",
     },
   },
   en: {
     ariaLabel: "Live component preview",
     form: {
       title: "Input and selection",
-      description:
-        "Form controls share the same light source and pressed depth.",
+      description: "Form controls share the same light source and pressed depth.",
       workspace: "Workspace",
       search: "Search",
       role: "Role",
@@ -174,13 +168,11 @@ export const showcaseMessages = {
       productUpdates: "Product updates",
       followSystemTheme: "Follow system theme",
       note: "Note",
-      noteValue:
-        "Soft surfaces should still feel clear, fast, and accessible.",
+      noteValue: "Soft surfaces should still feel clear, fast, and accessible.",
     },
     navigation: {
       title: "Hierarchy and navigation",
-      description:
-        "Depth differences distinguish the current location from the next action.",
+      description: "Depth differences distinguish the current location from the next action.",
       breadcrumb: "Breadcrumb",
       registry: "Registry",
       components: "Components",
@@ -188,12 +180,9 @@ export const showcaseMessages = {
       surface: "Surface",
       motion: "Motion",
       access: "Access",
-      surfaceDescription:
-        "Raised, inset, and flat create three levels of information hierarchy.",
-      motionDescription:
-        "Short transitions preserve the physical feel of each surface.",
-      accessDescription:
-        "Keyboard focus and explicit borders remain clearly visible.",
+      surfaceDescription: "Raised, inset, and flat create three levels of information hierarchy.",
+      motionDescription: "Short transitions preserve the physical feel of each surface.",
+      accessDescription: "Keyboard focus and explicit borders remain clearly visible.",
       pagination: "Pagination",
       previousPage: "Go to previous page",
       previous: "Previous",
@@ -202,11 +191,9 @@ export const showcaseMessages = {
     },
     feedback: {
       title: "Status and progress",
-      description:
-        "Borders and depth communicate status alongside color.",
+      description: "Borders and depth communicate status alongside color.",
       registryConnected: "Registry connected",
-      registryDescription:
-        "Install only the components you need from the set of 56.",
+      registryDescription: "Install only the components you need from the set of 56.",
       themeSetup: "Theme setup",
       themeSetupProgress: "Theme setup progress",
       designSystems: "Design systems",
@@ -219,8 +206,7 @@ export const showcaseMessages = {
         "Overlays provide accessible focus behavior while tables provide a clear structure.",
       openDialog: "Open dialog",
       dialogTitle: "Create a soft surface",
-      dialogDescription:
-        "Install the Registry source, then edit it directly inside your project.",
+      dialogDescription: "Install the Registry source, then edit it directly inside your project.",
       cancel: "Cancel",
       create: "Create",
       openMenu: "Open menu",
@@ -270,8 +256,7 @@ export const showcaseMessages = {
       surface: "表面",
       motion: "动效",
       access: "无障碍",
-      surfaceDescription:
-        "通过 raised、inset、flat 三个层级构建信息层次。",
+      surfaceDescription: "通过 raised、inset、flat 三个层级构建信息层次。",
       motionDescription: "使用简短过渡保留表面的实体质感。",
       accessDescription: "保留清晰的键盘焦点和明确边框。",
       pagination: "分页导航",
@@ -296,8 +281,7 @@ export const showcaseMessages = {
       description: "浮层提供无障碍焦点行为，表格提供清晰的数据结构。",
       openDialog: "打开 Dialog",
       dialogTitle: "创建柔和表面",
-      dialogDescription:
-        "安装 Registry 源码后，即可在项目内直接修改。",
+      dialogDescription: "安装 Registry 源码后，即可在项目内直接修改。",
       cancel: "取消",
       create: "创建",
       openMenu: "打开菜单",
@@ -313,16 +297,14 @@ export const showcaseMessages = {
       navigation: "导航",
       ready: "就绪",
       accordionQuestion: "每个组件都可以单独安装吗？",
-      accordionAnswer:
-        "可以。CLI 只会添加所需项目，源码会保留在你的项目中。",
+      accordionAnswer: "可以。CLI 只会添加所需项目，源码会保留在你的项目中。",
     },
   },
   ja: {
     ariaLabel: "コンポーネントのライブプレビュー",
     form: {
       title: "入力と選択",
-      description:
-        "フォームコントロールも同じ光源と押下時の深度を共有します。",
+      description: "フォームコントロールも同じ光源と押下時の深度を共有します。",
       workspace: "ワークスペース",
       search: "検索",
       role: "役割",
@@ -336,8 +318,7 @@ export const showcaseMessages = {
       productUpdates: "製品アップデート",
       followSystemTheme: "システムテーマに合わせる",
       note: "メモ",
-      noteValue:
-        "柔らかなサーフェスでも、明確さ、速さ、アクセシビリティを保つ必要があります。",
+      noteValue: "柔らかなサーフェスでも、明確さ、速さ、アクセシビリティを保つ必要があります。",
     },
     navigation: {
       title: "階層とナビゲーション",
@@ -349,12 +330,9 @@ export const showcaseMessages = {
       surface: "サーフェス",
       motion: "モーション",
       access: "アクセシビリティ",
-      surfaceDescription:
-        "raised、inset、flat の3段階で情報の階層を作ります。",
-      motionDescription:
-        "短いトランジションでサーフェスの質感を保ちます。",
-      accessDescription:
-        "キーボードフォーカスと明示的なボーダーを維持します。",
+      surfaceDescription: "raised、inset、flat の3段階で情報の階層を作ります。",
+      motionDescription: "短いトランジションでサーフェスの質感を保ちます。",
+      accessDescription: "キーボードフォーカスと明示的なボーダーを維持します。",
       pagination: "ページ移動",
       previousPage: "前のページへ移動",
       previous: "前へ",
@@ -365,8 +343,7 @@ export const showcaseMessages = {
       title: "状態と進捗",
       description: "色だけでなく、ボーダーと深度でも状態を伝えます。",
       registryConnected: "Registry に接続済み",
-      registryDescription:
-        "56個のコンポーネントから必要なものだけを選んでインストールできます。",
+      registryDescription: "56個のコンポーネントから必要なものだけを選んでインストールできます。",
       themeSetup: "テーマ設定",
       themeSetupProgress: "テーマ設定の進捗",
       designSystems: "デザインシステム",
@@ -395,10 +372,8 @@ export const showcaseMessages = {
       data: "データ",
       navigation: "ナビゲーション",
       ready: "準備完了",
-      accordionQuestion:
-        "各コンポーネントは個別にインストールできますか？",
-      accordionAnswer:
-        "はい。CLI は必要な項目だけを追加し、ソースはプロジェクト内に残ります。",
+      accordionQuestion: "各コンポーネントは個別にインストールできますか？",
+      accordionAnswer: "はい。CLI は必要な項目だけを追加し、ソースはプロジェクト内に残ります。",
     },
   },
 } satisfies Record<Locale, ShowcaseMessages>;

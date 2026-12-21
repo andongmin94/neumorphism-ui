@@ -9,7 +9,10 @@ export const docsShiki = createShikiFactory({
       import("shiki/core"),
       import("shiki/engine/javascript"),
     ]);
-    const createHighlighter = createBundledHighlighter<Exclude<CodeProps["lang"], "text">, "dark-plus">({
+    const createHighlighter = createBundledHighlighter<
+      Exclude<CodeProps["lang"], "text">,
+      "dark-plus"
+    >({
       langs: {
         bash: () => import("shiki/langs/bash.mjs"),
         css: () => import("shiki/langs/css.mjs"),

@@ -6,10 +6,7 @@ import {
 import { componentDocCopyEn } from "@/i18n/component-doc-copy.en";
 import { componentDocCopyJa } from "@/i18n/component-doc-copy.ja";
 import { componentDocCopyZh } from "@/i18n/component-doc-copy.zh";
-import {
-  type ComponentDocCopyMap,
-  validateComponentDocCopy,
-} from "@/i18n/component-doc-copy";
+import { type ComponentDocCopyMap, validateComponentDocCopy } from "@/i18n/component-doc-copy";
 import { componentUsageCodeEn } from "@/i18n/component-usage-code.en";
 import { componentUsageCodeJa } from "@/i18n/component-usage-code.ja";
 import { componentUsageCodeZh } from "@/i18n/component-usage-code.zh";
@@ -94,18 +91,13 @@ const localizedCategoryCopy = {
   },
 } as const;
 
-const translatedDocCopy: Partial<
-  Record<Exclude<Locale, "ko">, ComponentDocCopyMap>
-> = {
+const translatedDocCopy: Partial<Record<Exclude<Locale, "ko">, ComponentDocCopyMap>> = {
   en: componentDocCopyEn,
   zh: componentDocCopyZh,
   ja: componentDocCopyJa,
 };
 
-const translatedUsageCode: Record<
-  Exclude<Locale, "ko">,
-  ComponentUsageCodeMap
-> = {
+const translatedUsageCode: Record<Exclude<Locale, "ko">, ComponentUsageCodeMap> = {
   en: componentUsageCodeEn,
   zh: componentUsageCodeZh,
   ja: componentUsageCodeJa,
@@ -159,9 +151,7 @@ export function getLocalizedComponentDocs(locale: Locale): readonly ComponentDoc
 }
 
 export function getLocalizedComponentDoc(locale: Locale, slug: string) {
-  return getLocalizedComponentDocs(locale).find(
-    (component) => component.slug === slug,
-  );
+  return getLocalizedComponentDocs(locale).find((component) => component.slug === slug);
 }
 
 export function getLocalizedComponentDocGroups(locale: Locale) {

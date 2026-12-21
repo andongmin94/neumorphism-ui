@@ -6,9 +6,13 @@ test("the current registry has an acyclic local dependency graph", () => {
 });
 test("two valid local references cannot introduce an installation cycle", () => {
   const registry = readRegistry();
-  const first = registry.items.find(item => item.name === "button");
-  const second = registry.items.find(item => item.name === "card");
-  first.registryDependencies = [...new Set([...first.registryDependencies, "@neumorphism-ui/card"])];
-  second.registryDependencies = [...new Set([...second.registryDependencies, "@neumorphism-ui/button"])];
+  const first = registry.items.find((item) => item.name === "button");
+  const second = registry.items.find((item) => item.name === "card");
+  first.registryDependencies = [
+    ...new Set([...first.registryDependencies, "@neumorphism-ui/card"]),
+  ];
+  second.registryDependencies = [
+    ...new Set([...second.registryDependencies, "@neumorphism-ui/button"]),
+  ];
   assert.match(validateRegistry(registry).join("\n"), /Registry dependency cycle:/);
 });

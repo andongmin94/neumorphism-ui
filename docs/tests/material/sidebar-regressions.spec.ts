@@ -1,20 +1,27 @@
 import { expect, test } from "@playwright/test";
 
-test("runtime regressions: shortcuts follow the focused provider and its mobile portal", async ({ page }) => {
+test("runtime regressions: shortcuts follow the focused provider and its mobile portal", async ({
+  page,
+}) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/sidebar-focus.html?mode=light&two&closed");
-    const primaryTrigger = page.locator('[data-slot="sidebar-trigger"][aria-label="Primary toggle"]');
-    const secondaryTrigger = page.locator('[data-slot="sidebar-trigger"][aria-label="Secondary toggle"]');
+    const primaryTrigger = page.locator(
+      '[data-slot="sidebar-trigger"][aria-label="Primary toggle"]',
+    );
+    const secondaryTrigger = page.locator(
+      '[data-slot="sidebar-trigger"][aria-label="Secondary toggle"]',
+    );
     await expect(primaryTrigger).toHaveAttribute("aria-expanded", "false");
     await expect(secondaryTrigger).toHaveAttribute("aria-expanded", "false");
     await page.getByRole("button", { name: "Secondary after", exact: true }).press("Control+b");
     await expect(secondaryTrigger).toHaveAttribute("aria-expanded", "true");
     await expect(primaryTrigger).toHaveAttribute("aria-expanded", "false");
 
-    const panel = width < 768
-      ? page.getByRole("dialog", { name: "Secondary navigation", exact: true })
-      : page.getByTestId("Secondary-sidebar");
+    const panel =
+      width < 768
+        ? page.getByRole("dialog", { name: "Secondary navigation", exact: true })
+        : page.getByTestId("Secondary-sidebar");
     await panel.getByRole("button", { name: "Secondary action", exact: true }).press("Meta+b");
     await expect(secondaryTrigger).toHaveAttribute("aria-expanded", "false");
     await expect(primaryTrigger).toHaveAttribute("aria-expanded", "false");
@@ -31,7 +38,9 @@ for (const mode of ["light", "dark"] as const) {
   test.describe(`Sidebar regressions ${mode}`, () => {
     test.use({ viewport: { width: 1440, height: 900 } });
 
-    test("runtime regressions: shortcuts leave editing, consumed and composing events with their owner", async ({ page }) => {
+    test("runtime regressions: shortcuts leave editing, consumed and composing events with their owner", async ({
+      page,
+    }) => {
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(`/sidebar-controls.html?mode=${mode}`);
@@ -48,9 +57,17 @@ for (const mode of ["light", "dark"] as const) {
         await page.getByRole("button", { name: "Owned shortcut", exact: true }).press("Control+b");
         await expect(open).toHaveText(initial);
         const target = page.getByRole("button", { name: "Shortcut target", exact: true });
-        await target.evaluate(element => element.dispatchEvent(new KeyboardEvent("keydown", {
-          key: "b", ctrlKey: true, bubbles: true, cancelable: true, isComposing: true,
-        })));
+        await target.evaluate((element) =>
+          element.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "b",
+              ctrlKey: true,
+              bubbles: true,
+              cancelable: true,
+              isComposing: true,
+            }),
+          ),
+        );
         await expect(open).toHaveText(initial);
         await target.press("Control+b");
         await expect(open).toHaveText(initial === "true" ? "false" : "true");
@@ -65,31 +82,43 @@ for (const mode of ["light", "dark"] as const) {
       }
     });
 
-    test("runtime regressions: none and mobile panels keep their expanded text presentation", async ({ page }) => {
+    test("runtime regressions: none and mobile panels keep their expanded text presentation", async ({
+      page,
+    }) => {
       await page.goto(`/sidebar-controls.html?mode=${mode}&collapsible=none&closed`);
       const panel = page.getByTestId("consumer-sidebar");
       await expect(panel).toHaveCSS("width", "256px");
       await expect(panel.locator('[data-slot="sidebar-group-label"]')).not.toHaveClass(/sr-only/);
       for (const slot of ["sidebar-menu-button", "sidebar-menu-link"]) {
         const text = panel.locator(`[data-slot="${slot}"] > span:last-child`);
-        expect(await text.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThan(10);
+        expect(
+          await text.evaluate((element) => element.getBoundingClientRect().height),
+        ).toBeGreaterThan(10);
       }
       await page.goto(`/sidebar-controls.html?mode=${mode}&closed`);
-      await expect(page.getByTestId("consumer-sidebar").locator('[data-slot="sidebar-group-label"]')).toHaveClass(/sr-only/);
+      await expect(
+        page.getByTestId("consumer-sidebar").locator('[data-slot="sidebar-group-label"]'),
+      ).toHaveClass(/sr-only/);
       await page.setViewportSize({ width: 390, height: 844 });
       await page.getByRole("button", { name: "Toggle sidebar", exact: true }).click();
       const mobile = page.getByRole("dialog", { name: "Workspace navigation", exact: true });
       await expect(mobile).toHaveCSS("width", "288px");
       await expect(mobile.locator('[data-slot="sidebar-group-label"]')).not.toHaveClass(/sr-only/);
       for (const slot of ["sidebar-menu-button", "sidebar-menu-link"]) {
-        expect(await mobile.locator(`[data-slot="${slot}"] > span:last-child`).evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThan(10);
+        expect(
+          await mobile
+            .locator(`[data-slot="${slot}"] > span:last-child`)
+            .evaluate((element) => element.getBoundingClientRect().height),
+        ).toBeGreaterThan(10);
       }
       await page.keyboard.press("Escape");
       await expect(mobile).toBeHidden();
       await expect(page.getByRole("button", { name: "Toggle sidebar", exact: true })).toBeFocused();
     });
 
-    test("runtime regressions: mobile portal forwards custom width, side, attributes, styles and ref", async ({ page }) => {
+    test("runtime regressions: mobile portal forwards custom width, side, attributes, styles and ref", async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`/sidebar-controls.html?mode=${mode}&customWidth&side=right`);
       await page.getByRole("button", { name: "Toggle sidebar", exact: true }).click();
@@ -103,12 +132,19 @@ for (const mode of ["light", "dark"] as const) {
       expect((await panel.boundingBox())!.x).toBeCloseTo(70, 0);
     });
 
-    test("runtime regressions: provider mobile width crosses the portal and direct style wins", async ({ page }) => {
+    test("runtime regressions: provider mobile width crosses the portal and direct style wins", async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 390, height: 844 });
-      for (const [query, width] of [["providerWidth", "352px"], ["providerWidth&customWidth", "320px"]]) {
+      for (const [query, width] of [
+        ["providerWidth", "352px"],
+        ["providerWidth&customWidth", "320px"],
+      ]) {
         await page.goto(`/sidebar-controls.html?mode=${mode}&${query}`);
         await page.getByRole("button", { name: "Toggle sidebar", exact: true }).click();
-        await expect(page.getByRole("dialog", { name: "Workspace navigation", exact: true })).toHaveCSS("width", width);
+        await expect(
+          page.getByRole("dialog", { name: "Workspace navigation", exact: true }),
+        ).toHaveCSS("width", width);
       }
     });
   });
@@ -118,7 +154,9 @@ for (const mode of ["light", "dark"] as const) {
   test.describe(`Sidebar offcanvas focus ${mode}`, () => {
     test.use({ viewport: { width: 1440, height: 900 } });
 
-    test("runtime regressions: collapsed offcanvas skips hidden actions in both Tab directions", async ({ page }) => {
+    test("runtime regressions: collapsed offcanvas skips hidden actions in both Tab directions", async ({
+      page,
+    }) => {
       await page.goto(`/sidebar-focus.html?mode=${mode}&closed`);
       const panel = page.getByTestId("Primary-sidebar");
       const trigger = page.getByRole("button", { name: "Primary toggle", exact: true });
@@ -131,10 +169,10 @@ for (const mode of ["light", "dark"] as const) {
       await page.keyboard.press("Shift+Tab");
       await expect(trigger).toBeFocused();
       // Programmatic focus must not resurrect an invisible keyboard target.
-      await action.evaluate(element => element.focus());
+      await action.evaluate((element) => element.focus());
       await expect(trigger).toBeFocused();
       await after.focus();
-      await action.evaluate(element => element.focus());
+      await action.evaluate((element) => element.focus());
       await page.keyboard.press("Enter");
       await expect(page.getByTestId("Primary-activations")).toHaveText("0");
       // Inert retains mounted content; the focus/activation checks above prove it is unusable.
@@ -148,12 +186,16 @@ for (const mode of ["light", "dark"] as const) {
       await page.keyboard.press("Enter");
       await expect(page.getByTestId("Primary-activations")).toHaveText("1");
       await page.keyboard.press("Tab");
-      await expect(page.getByRole("link", { name: "Primary destination", exact: true })).toBeFocused();
+      await expect(
+        page.getByRole("link", { name: "Primary destination", exact: true }),
+      ).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/#primary$/);
     });
 
-    test("runtime regressions: offcanvas shortcut returns focus before and without animation", async ({ page }) => {
+    test("runtime regressions: offcanvas shortcut returns focus before and without animation", async ({
+      page,
+    }) => {
       for (const reducedMotion of ["reduce", "no-preference"] as const) {
         await page.emulateMedia({ reducedMotion });
         await page.goto(`/sidebar-focus.html?mode=${mode}`);
@@ -164,25 +206,35 @@ for (const mode of ["light", "dark"] as const) {
           await expect(panel).toHaveAttribute("inert", "");
           await expect(trigger).toBeFocused();
           await page.keyboard.press("Tab");
-          await expect(page.getByRole("button", { name: "Primary after", exact: true })).toBeFocused();
+          await expect(
+            page.getByRole("button", { name: "Primary after", exact: true }),
+          ).toBeFocused();
           await trigger.press(shortcut);
           await expect(panel).not.toHaveAttribute("inert");
         }
       }
     });
 
-    test("runtime regressions: an internal offcanvas trigger restores the outside trigger and preserves drafts", async ({ page }) => {
+    test("runtime regressions: an internal offcanvas trigger restores the outside trigger and preserves drafts", async ({
+      page,
+    }) => {
       await page.goto(`/sidebar-focus.html?mode=${mode}`);
       const trigger = page.getByRole("button", { name: "Primary toggle", exact: true });
-      await page.getByRole("textbox", { name: "Primary draft", exact: true }).fill("Keep this draft");
+      await page
+        .getByRole("textbox", { name: "Primary draft", exact: true })
+        .fill("Keep this draft");
       await page.getByRole("button", { name: "Primary inside toggle", exact: true }).press("Enter");
       await expect(trigger).toBeFocused();
       await expect(page.getByTestId("Primary-sidebar")).toHaveAttribute("inert", "");
       await trigger.press("Enter");
-      await expect(page.getByRole("textbox", { name: "Primary draft", exact: true })).toHaveValue("Keep this draft");
+      await expect(page.getByRole("textbox", { name: "Primary draft", exact: true })).toHaveValue(
+        "Keep this draft",
+      );
     });
 
-    test("runtime regressions: controlled offcanvas closure restores only its owner and never steals outside focus", async ({ page }) => {
+    test("runtime regressions: controlled offcanvas closure restores only its owner and never steals outside focus", async ({
+      page,
+    }) => {
       await page.goto(`/sidebar-focus.html?mode=${mode}&controlled&two`);
       const trigger = page.getByRole("button", { name: "Primary toggle", exact: true });
       const close = page.getByRole("button", { name: "Close Primary externally", exact: true });
@@ -200,7 +252,9 @@ for (const mode of ["light", "dark"] as const) {
       await expect(outside).toBeFocused();
     });
 
-    test("runtime regressions: collapsed icon and none modes keep their actions keyboard-operable", async ({ page }) => {
+    test("runtime regressions: collapsed icon and none modes keep their actions keyboard-operable", async ({
+      page,
+    }) => {
       for (const collapsible of ["icon", "none"]) {
         await page.goto(`/sidebar-focus.html?mode=${mode}&closed&collapsible=${collapsible}`);
         await expect(page.getByTestId("Primary-sidebar")).not.toHaveAttribute("inert");
@@ -212,7 +266,9 @@ for (const mode of ["light", "dark"] as const) {
       }
     });
 
-    test("runtime regressions: closed desktop offcanvas does not disable the mobile Sheet", async ({ page }) => {
+    test("runtime regressions: closed desktop offcanvas does not disable the mobile Sheet", async ({
+      page,
+    }) => {
       for (const width of [320, 390]) {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto(`/sidebar-focus.html?mode=${mode}&closed`);
@@ -233,11 +289,15 @@ for (const mode of ["light", "dark"] as const) {
         await page.setViewportSize({ width: 1440, height: 900 });
         await expect(page.getByTestId("Primary-sidebar")).toHaveAttribute("inert", "");
         await trigger.press("Tab");
-        await expect(page.getByRole("button", { name: "Primary after", exact: true })).toBeFocused();
+        await expect(
+          page.getByRole("button", { name: "Primary after", exact: true }),
+        ).toBeFocused();
       }
     });
 
-    test("runtime regressions: second Sidebar keeps focus ownership through repeated desktop-mobile round trips", async ({ page }) => {
+    test("runtime regressions: second Sidebar keeps focus ownership through repeated desktop-mobile round trips", async ({
+      page,
+    }) => {
       // One mounted pair: reloading between widths would hide stale portal/focus state.
       await page.goto(`/sidebar-focus.html?mode=${mode}&two&closed`);
       const primaryPanel = page.locator('aside[data-testid="Primary-sidebar"]');
@@ -245,7 +305,10 @@ for (const mode of ["light", "dark"] as const) {
       const primaryTrigger = page.getByRole("button", { name: "Primary toggle", exact: true });
       const secondaryTrigger = page.getByRole("button", { name: "Secondary toggle", exact: true });
       const secondaryAfter = page.getByRole("button", { name: "Secondary after", exact: true });
-      const secondarySheet = page.getByRole("dialog", { name: "Secondary navigation", exact: true });
+      const secondarySheet = page.getByRole("dialog", {
+        name: "Secondary navigation",
+        exact: true,
+      });
       await expect(primaryPanel).toHaveAttribute("inert", "");
       await expect(secondaryPanel).toHaveAttribute("inert", "");
 
@@ -254,7 +317,9 @@ for (const mode of ["light", "dark"] as const) {
         await expect(secondaryPanel).toHaveAttribute("data-state", "expanded");
         await expect(secondaryPanel).not.toHaveAttribute("inert");
         await expect(primaryPanel).toHaveAttribute("inert", "");
-        await secondaryPanel.getByRole("button", { name: "Secondary inside toggle", exact: true }).press("Enter");
+        await secondaryPanel
+          .getByRole("button", { name: "Secondary inside toggle", exact: true })
+          .press("Enter");
         await expect(secondaryPanel).toHaveAttribute("inert", "");
         // Assert the real return target before sending keys; do not repair it with focus().
         await expect(secondaryTrigger).toBeFocused();
@@ -272,7 +337,9 @@ for (const mode of ["light", "dark"] as const) {
         await expect(secondarySheet).toBeVisible();
         await expect(secondarySheet).not.toHaveAttribute("inert");
         await expect(page.getByRole("dialog")).toHaveCount(1);
-        await expect(page.getByRole("dialog", { name: "Primary navigation", exact: true })).toBeHidden();
+        await expect(
+          page.getByRole("dialog", { name: "Primary navigation", exact: true }),
+        ).toBeHidden();
         await secondarySheet.getByRole("button", { name: "Secondary action", exact: true }).click();
         await expect(page.getByTestId("Secondary-activations")).toHaveText(String(cycle + 1));
         await expect(page.getByTestId("Primary-activations")).toHaveText("0");
@@ -294,14 +361,18 @@ for (const mode of ["light", "dark"] as const) {
       }
     });
 
-    test("runtime regressions: focus return skips disabled and visually hidden outside triggers", async ({ page }) => {
+    test("runtime regressions: focus return skips disabled and visually hidden outside triggers", async ({
+      page,
+    }) => {
       await page.goto(`/sidebar-focus.html?mode=${mode}&unavailableTriggers`);
       await page.getByRole("button", { name: "Primary action", exact: true }).press("Control+b");
       await expect(page.getByTestId("Primary-sidebar")).toHaveAttribute("inert", "");
       await expect(page.getByRole("button", { name: "Primary toggle", exact: true })).toBeFocused();
     });
 
-    test("runtime regressions: explicit caller inert remains effective on an expanded Sidebar", async ({ page }) => {
+    test("runtime regressions: explicit caller inert remains effective on an expanded Sidebar", async ({
+      page,
+    }) => {
       await page.goto(`/sidebar-focus.html?mode=${mode}&callerInert`);
       await expect(page.getByTestId("Primary-sidebar")).toHaveAttribute("data-state", "expanded");
       await expect(page.getByTestId("Primary-sidebar")).toHaveAttribute("inert", "");

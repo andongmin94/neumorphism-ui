@@ -16,11 +16,7 @@ function assertManagedPath(root, candidate, label) {
   const resolvedCandidate = path.resolve(candidate);
   const relative = path.relative(resolvedRoot, resolvedCandidate);
 
-  if (
-    relative === "" ||
-    relative.startsWith("..") ||
-    path.isAbsolute(relative)
-  ) {
+  if (relative === "" || relative.startsWith("..") || path.isAbsolute(relative)) {
     throw new Error(`${label} must stay below ${resolvedRoot}: ${resolvedCandidate}`);
   }
 }

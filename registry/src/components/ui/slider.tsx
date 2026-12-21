@@ -5,15 +5,16 @@ import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 
 import { mergeClassName } from "@/lib/utils";
 
-type SliderProps<Value extends number | readonly number[] = number | readonly number[]> = SliderPrimitive.Root.Props<Value> & {
-  /**
-   * Accessible names applied to the thumb inputs in value order.
-   * Provide one label for a single-value slider and one per thumb for a range.
-   */
-  thumbLabels?: readonly string[];
-  /** Formats each thumb's value for assistive technology. */
-  getAriaValueText?: SliderPrimitive.Thumb.Props["getAriaValueText"];
-};
+type SliderProps<Value extends number | readonly number[] = number | readonly number[]> =
+  SliderPrimitive.Root.Props<Value> & {
+    /**
+     * Accessible names applied to the thumb inputs in value order.
+     * Provide one label for a single-value slider and one per thumb for a range.
+     */
+    thumbLabels?: readonly string[];
+    /** Formats each thumb's value for assistive technology. */
+    getAriaValueText?: SliderPrimitive.Thumb.Props["getAriaValueText"];
+  };
 
 function Slider<Value extends number | readonly number[]>({
   className,

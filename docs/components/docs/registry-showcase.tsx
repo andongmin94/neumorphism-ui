@@ -9,11 +9,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@neumorphism-ui/registry/ui/accordion";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@neumorphism-ui/registry/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@neumorphism-ui/registry/ui/alert";
 import {
   Avatar,
   AvatarFallback,
@@ -69,10 +65,7 @@ import {
   PaginationPrevious,
 } from "@neumorphism-ui/registry/ui/pagination";
 import { Progress } from "@neumorphism-ui/registry/ui/progress";
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from "@neumorphism-ui/registry/ui/radio-group";
+import { RadioGroup, RadioGroupItem } from "@neumorphism-ui/registry/ui/radio-group";
 import { Select, SelectItem } from "@neumorphism-ui/registry/ui/select";
 import { Slider } from "@neumorphism-ui/registry/ui/slider";
 import { Switch } from "@neumorphism-ui/registry/ui/switch";
@@ -84,21 +77,10 @@ import {
   TableHeader,
   TableRow,
 } from "@neumorphism-ui/registry/ui/table";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@neumorphism-ui/registry/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@neumorphism-ui/registry/ui/tabs";
 import { Textarea } from "@neumorphism-ui/registry/ui/textarea";
 
-function ShowcaseHeader({
-  description,
-  title,
-}: {
-  description: string;
-  title: string;
-}) {
+function ShowcaseHeader({ description, title }: { description: string; title: string }) {
   return (
     <header className="showcase-header">
       <div>
@@ -116,15 +98,27 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
   return (
     <section className="registry-showcase" aria-label={copy.ariaLabel}>
       <article className="showcase-card showcase-card-wide">
-        <ShowcaseHeader
-          title={copy.form.title}
-          description={copy.form.description}
-        />
+        <ShowcaseHeader title={copy.form.title} description={copy.form.description} />
         <div className="showcase-surface form-showcase-grid">
           <div className="showcase-field showcase-field-wide">
             <Label htmlFor="showcase-search">{copy.form.workspace}</Label>
             <InputGroup>
-              <InputGroupAddon aria-hidden="true"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></InputGroupAddon>
+              <InputGroupAddon aria-hidden="true">
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-4-4" />
+                </svg>
+              </InputGroupAddon>
               <InputGroupInput id="showcase-search" defaultValue="soft-interface" />
               <InputGroupButton>{copy.form.search}</InputGroupButton>
             </InputGroup>
@@ -159,9 +153,7 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
 
           <div className="showcase-field">
             <div className="field-heading">
-              <Label id="showcase-volume-label">
-                {copy.form.depthIntensity}
-              </Label>
+              <Label id="showcase-volume-label">{copy.form.depthIntensity}</Label>
               <output>{volume}%</output>
             </div>
             <Slider
@@ -169,11 +161,7 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
               thumbLabels={[copy.form.depthIntensity]}
               value={[volume]}
               onValueChange={(nextValue) => {
-                setVolume(
-                  Array.isArray(nextValue)
-                    ? (nextValue[0] ?? 0)
-                    : nextValue,
-                );
+                setVolume(Array.isArray(nextValue) ? (nextValue[0] ?? 0) : nextValue);
               }}
             />
           </div>
@@ -191,26 +179,18 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
 
           <div className="showcase-field showcase-field-wide">
             <Label htmlFor="showcase-note">{copy.form.note}</Label>
-            <Textarea
-              id="showcase-note"
-              defaultValue={copy.form.noteValue}
-            />
+            <Textarea id="showcase-note" defaultValue={copy.form.noteValue} />
           </div>
         </div>
       </article>
 
       <article className="showcase-card">
-        <ShowcaseHeader
-          title={copy.navigation.title}
-          description={copy.navigation.description}
-        />
+        <ShowcaseHeader title={copy.navigation.title} description={copy.navigation.description} />
         <div className="showcase-surface navigation-showcase">
           <Breadcrumb aria-label={copy.navigation.breadcrumb}>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#component-index">
-                  {copy.navigation.registry}
-                </BreadcrumbLink>
+                <BreadcrumbLink href="#component-index">{copy.navigation.registry}</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbSeparator />
@@ -227,15 +207,9 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
 
           <Tabs defaultValue="surface">
             <TabsList>
-              <TabsTrigger value="surface">
-                {copy.navigation.surface}
-              </TabsTrigger>
-              <TabsTrigger value="motion">
-                {copy.navigation.motion}
-              </TabsTrigger>
-              <TabsTrigger value="access">
-                {copy.navigation.access}
-              </TabsTrigger>
+              <TabsTrigger value="surface">{copy.navigation.surface}</TabsTrigger>
+              <TabsTrigger value="motion">{copy.navigation.motion}</TabsTrigger>
+              <TabsTrigger value="access">{copy.navigation.access}</TabsTrigger>
             </TabsList>
             <TabsContent value="surface" className="tab-demo-panel">
               {copy.navigation.surfaceDescription}
@@ -259,7 +233,9 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
                 </PaginationPrevious>
               </PaginationItem>
               <PaginationItem>
-                <PaginationLink href="#component-index" isActive>1</PaginationLink>
+                <PaginationLink href="#component-index" isActive>
+                  1
+                </PaginationLink>
               </PaginationItem>
               <PaginationItem>
                 <PaginationLink href="#component-index">2</PaginationLink>
@@ -268,10 +244,7 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
                 <PaginationEllipsis />
               </PaginationItem>
               <PaginationItem>
-                <PaginationNext
-                  aria-label={copy.navigation.nextPage}
-                  href="#component-index"
-                >
+                <PaginationNext aria-label={copy.navigation.nextPage} href="#component-index">
                   {copy.navigation.next}
                 </PaginationNext>
               </PaginationItem>
@@ -281,17 +254,24 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
       </article>
 
       <article className="showcase-card">
-        <ShowcaseHeader
-          title={copy.feedback.title}
-          description={copy.feedback.description}
-        />
+        <ShowcaseHeader title={copy.feedback.title} description={copy.feedback.description} />
         <div className="showcase-surface feedback-showcase">
           <Alert variant="success">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg>
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m5 12 4 4L19 6" />
+            </svg>
             <AlertTitle>{copy.feedback.registryConnected}</AlertTitle>
-            <AlertDescription>
-              {copy.feedback.registryDescription}
-            </AlertDescription>
+            <AlertDescription>{copy.feedback.registryDescription}</AlertDescription>
           </Alert>
 
           <div className="progress-demo">
@@ -299,20 +279,21 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
               <span>{copy.feedback.themeSetup}</span>
               <strong>72%</strong>
             </div>
-            <Progress
-              aria-label={copy.feedback.themeSetupProgress}
-              value={72}
-            />
+            <Progress aria-label={copy.feedback.themeSetupProgress} value={72} />
           </div>
 
           <div className="avatar-demo-row">
             <AvatarGroup>
-              <Avatar size="lg"><AvatarFallback>AM</AvatarFallback></Avatar>
-              <Avatar size="lg"><AvatarFallback>UI</AvatarFallback></Avatar>
-              <Avatar size="lg"><AvatarFallback>NE</AvatarFallback></Avatar>
-              <AvatarGroupCount aria-label={copy.feedback.additionalMembers}>
-                +8
-              </AvatarGroupCount>
+              <Avatar size="lg">
+                <AvatarFallback>AM</AvatarFallback>
+              </Avatar>
+              <Avatar size="lg">
+                <AvatarFallback>UI</AvatarFallback>
+              </Avatar>
+              <Avatar size="lg">
+                <AvatarFallback>NE</AvatarFallback>
+              </Avatar>
+              <AvatarGroupCount aria-label={copy.feedback.additionalMembers}>+8</AvatarGroupCount>
             </AvatarGroup>
             <div>
               <strong>{copy.feedback.designSystems}</strong>
@@ -323,10 +304,7 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
       </article>
 
       <article className="showcase-card showcase-card-wide">
-        <ShowcaseHeader
-          title={copy.actions.title}
-          description={copy.actions.description}
-        />
+        <ShowcaseHeader title={copy.actions.title} description={copy.actions.description} />
         <div className="showcase-surface overlay-showcase">
           <div className="overlay-actions">
             <Dialog>
@@ -336,9 +314,7 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>{copy.actions.dialogTitle}</DialogTitle>
-                  <DialogDescription>
-                    {copy.actions.dialogDescription}
-                  </DialogDescription>
+                  <DialogDescription>{copy.actions.dialogDescription}</DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                   <DialogClose render={<Button variant="soft" />}>
@@ -360,8 +336,7 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
                   <DropdownMenuLabel>{copy.actions.workspace}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem>
-                    {copy.actions.duplicate}{" "}
-                    <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
+                    {copy.actions.duplicate} <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
                   </DropdownMenuItem>
                   <DropdownMenuCheckboxItem
                     checked={showDepthGrid}
@@ -369,9 +344,7 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
                   >
                     {copy.actions.showDepthGrid}
                   </DropdownMenuCheckboxItem>
-                  <DropdownMenuItem variant="destructive">
-                    {copy.actions.delete}
-                  </DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive">{copy.actions.delete}</DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -412,12 +385,8 @@ export function RegistryShowcase({ copy }: { copy: ShowcaseMessages }) {
 
           <Accordion>
             <AccordionItem value="install">
-              <AccordionTrigger>
-                {copy.actions.accordionQuestion}
-              </AccordionTrigger>
-              <AccordionContent>
-                {copy.actions.accordionAnswer}
-              </AccordionContent>
+              <AccordionTrigger>{copy.actions.accordionQuestion}</AccordionTrigger>
+              <AccordionContent>{copy.actions.accordionAnswer}</AccordionContent>
             </AccordionItem>
           </Accordion>
         </div>

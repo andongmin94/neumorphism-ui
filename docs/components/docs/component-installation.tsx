@@ -4,12 +4,7 @@ import * as React from "react";
 
 import { DynamicCode } from "@/components/docs/dynamic-code";
 import { useLocale } from "@/i18n/locale-provider";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@neumorphism-ui/registry/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@neumorphism-ui/registry/ui/tabs";
 
 type RegistryFile = {
   content: string;
@@ -50,15 +45,10 @@ function getManualTarget(file: RegistryFile, itemSlug: string) {
       .replace(/^@hooks\//, "hooks/");
   }
 
-  return itemSlug === "utils"
-    ? "lib/utils.ts"
-    : `components/ui/${itemSlug}.tsx`;
+  return itemSlug === "utils" ? "lib/utils.ts" : `components/ui/${itemSlug}.tsx`;
 }
 
-function formatVariables(
-  selector: string,
-  variables: Record<string, string> | undefined,
-) {
+function formatVariables(selector: string, variables: Record<string, string> | undefined) {
   if (!variables) {
     return "";
   }
@@ -70,10 +60,7 @@ function formatVariables(
   return `${selector} {\n${declarations}\n}`;
 }
 
-function serializeCss(
-  rules: { [key: string]: RegistryCssNode },
-  level = 0,
-): string {
+function serializeCss(rules: { [key: string]: RegistryCssNode }, level = 0): string {
   const indentation = "  ".repeat(level);
 
   return Object.entries(rules)
@@ -82,14 +69,14 @@ function serializeCss(
         return `${indentation}${property}: ${value};`;
       }
 
-      if ((property.startsWith("@apply ") || property.startsWith("@import ")) && Object.keys(value).length === 0) {
+      if (
+        (property.startsWith("@apply ") || property.startsWith("@import ")) &&
+        Object.keys(value).length === 0
+      ) {
         return `${indentation}${property};`;
       }
 
-      return `${indentation}${property} {\n${serializeCss(
-        value,
-        level + 1,
-      )}\n${indentation}}`;
+      return `${indentation}${property} {\n${serializeCss(value, level + 1)}\n${indentation}}`;
     })
     .join("\n");
 }
@@ -117,12 +104,22 @@ async function fetchRegistryItem(name: string, signal: AbortSignal) {
   return (await response.json()) as RegistryItem;
 }
 
-export function ComponentInstallation({ slug, command }: { slug: string; command: React.ReactNode }) {
+export function ComponentInstallation({
+  slug,
+  command,
+}: {
+  slug: string;
+  command: React.ReactNode;
+}) {
   const { messages } = useLocale();
   const [ready, setReady] = React.useState(false);
   const [tab, setTab] = React.useState<{ slug: string; value: string | null } | null>(null);
   const [attempt, setAttempt] = React.useState(0);
-  const [source, setSource] = React.useState<{ slug: string; bundle: ManualBundle | null; error: boolean } | null>(null);
+  const [source, setSource] = React.useState<{
+    slug: string;
+    bundle: ManualBundle | null;
+    error: boolean;
+  } | null>(null);
   const cachedBundles = React.useRef(new Map<string, ManualBundle>());
   const selectedTab = tab?.slug === slug ? tab.value : "cli";
   const manualOpen = selectedTab === "manual";
@@ -151,11 +148,13 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
           if (visited.has(name)) return;
           visited.add(name);
           const dependency = await fetchRegistryItem(name, controller.signal);
-          for (const child of dependency.registryDependencies ?? []) await visit(getDependencySlug(child));
+          for (const child of dependency.registryDependencies ?? [])
+            await visit(getDependencySlug(child));
           dependencies.push(dependency);
         }
         await visit("neumorphism-ui");
-        for (const dependency of item.registryDependencies ?? []) await visit(getDependencySlug(dependency));
+        for (const dependency of item.registryDependencies ?? [])
+          await visit(getDependencySlug(dependency));
 
         if (!controller.signal.aborted) {
           const nextBundle = { dependencies, item };
@@ -163,10 +162,7 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
           setSource({ slug, bundle: nextBundle, error: false });
         }
       } catch (sourceError) {
-        if (
-          sourceError instanceof DOMException &&
-          sourceError.name === "AbortError"
-        ) {
+        if (sourceError instanceof DOMException && sourceError.name === "AbortError") {
           return;
         }
 
@@ -179,12 +175,25 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
     return () => controller.abort();
   }, [manualOpen, slug, attempt]);
 
-  const packages = Array.from(new Set([...(bundle?.dependencies ?? []), ...(bundle ? [bundle.item] : [])].flatMap(item => item.dependencies ?? [])));
+  const packages = Array.from(
+    new Set(
+      [...(bundle?.dependencies ?? []), ...(bundle ? [bundle.item] : [])].flatMap(
+        (item) => item.dependencies ?? [],
+      ),
+    ),
+  );
 
   return (
-    <Tabs className="component-installation" value={selectedTab} onValueChange={(value) => setTab({ slug, value })} aria-busy={!ready}>
+    <Tabs
+      className="component-installation"
+      value={selectedTab}
+      onValueChange={(value) => setTab({ slug, value })}
+      aria-busy={!ready}
+    >
       <TabsList aria-label={messages.installationPanel.methodsLabel}>
-        <TabsTrigger value="cli" disabled={!ready}>CLI</TabsTrigger>
+        <TabsTrigger value="cli" disabled={!ready}>
+          CLI
+        </TabsTrigger>
         <TabsTrigger value="manual" disabled={!ready}>
           {messages.installationPanel.componentSource}
         </TabsTrigger>
@@ -197,7 +206,11 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
         {error ? (
           <div className="component-source-status">
             <p role="alert">{messages.installationPanel.loadError}</p>
-            <button className="copy-button" type="button" onClick={() => setAttempt(value => value + 1)}>
+            <button
+              className="copy-button"
+              type="button"
+              onClick={() => setAttempt((value) => value + 1)}
+            >
               {messages.installationPanel.retry}
             </button>
           </div>
@@ -210,11 +223,7 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
               </div>
               <div>
                 <span>{messages.installationPanel.packages}</span>
-                <code>
-                  {packages.length
-                    ? packages.join(", ")
-                    : "—"}
-                </code>
+                <code>{packages.length ? packages.join(", ") : "—"}</code>
               </div>
               <div>
                 <span>{messages.installationPanel.localDependencies}</span>
@@ -240,7 +249,8 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
                 </div>
               </div>
               {packages.length ? (
-                <DynamicCode lang="bash"
+                <DynamicCode
+                  lang="bash"
                   code={`npm install ${packages.join(" ")}`}
                   label={`${slug} ${messages.installationPanel.packages}`}
                 />
@@ -254,10 +264,7 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
             {bundle.dependencies
               .filter((dependency) => dependency.type === "registry:base")
               .map((dependency) => (
-                <section
-                  className="component-manual-step"
-                  key={dependency.name}
-                >
+                <section className="component-manual-step" key={dependency.name}>
                   <div className="component-manual-step-heading">
                     <span>02</span>
                     <div>
@@ -270,7 +277,8 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
                       <span>components.json: tailwind.css</span>
                       <small>{dependency.name}.json / cssVars + css</small>
                     </div>
-                    <DynamicCode lang="css"
+                    <DynamicCode
+                      lang="css"
                       code={formatBaseCss(dependency)}
                       label={messages.installationPanel.baseTokens}
                       multiline
@@ -287,7 +295,8 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
                   <p>{messages.installationPanel.fontStylesBody}</p>
                 </div>
               </div>
-              <DynamicCode lang="tsx"
+              <DynamicCode
+                lang="tsx"
                 code={'import "pretendard/dist/web/variable/pretendardvariable.css";'}
                 label={messages.installationPanel.fontStyles}
               />
@@ -305,9 +314,7 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
                       <span>04</span>
                       <div>
                         <h3>{dependency.name}</h3>
-                        <p>
-                          {messages.installationPanel.localDependenciesBody}
-                        </p>
+                        <p>{messages.installationPanel.localDependenciesBody}</p>
                       </div>
                     </div>
                     <div className="component-source-file">
@@ -315,7 +322,8 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
                         <span>{getManualTarget(file, dependency.name)}</span>
                         <small>{file.path}</small>
                       </div>
-                      <DynamicCode lang={file.path.endsWith(".tsx") ? "tsx" : "ts"}
+                      <DynamicCode
+                        lang={file.path.endsWith(".tsx") ? "tsx" : "ts"}
                         code={file.content}
                         label={`${dependency.name} ${messages.installationPanel.localDependencies}`}
                         multiline
@@ -339,7 +347,8 @@ export function ComponentInstallation({ slug, command }: { slug: string; command
                     <span>{getManualTarget(file, slug)}</span>
                     <small>{file.path}</small>
                   </div>
-                  <DynamicCode lang={file.path.endsWith(".tsx") ? "tsx" : "ts"}
+                  <DynamicCode
+                    lang={file.path.endsWith(".tsx") ? "tsx" : "ts"}
                     code={file.content}
                     label={`${slug} ${messages.installationPanel.componentSource}`}
                     multiline

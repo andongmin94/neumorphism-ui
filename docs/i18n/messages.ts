@@ -2,8 +2,7 @@ import type { Locale } from "@/i18n/config";
 
 const ko = {
   site: {
-    description:
-      "뉴모피즘의 표면과 깊이를 shadcn 프로젝트에 설치하는 소스 기반 UI Registry.",
+    description: "뉴모피즘의 표면과 깊이를 shadcn 프로젝트에 설치하는 소스 기반 UI Registry.",
     ogAlt: "Neumorphism UI — 부드러운 표면, 설치 가능한 소스",
     skipToContent: "본문으로 건너뛰기",
     homeLabel: "Neumorphism UI 홈",
@@ -77,8 +76,7 @@ const ko = {
     registryJson: "Registry JSON",
   },
   home: {
-    metaDescription:
-      "Base UI 기반 컴포넌트를 소스 형태로 설치하는 shadcn 뉴모피즘 Registry.",
+    metaDescription: "Base UI 기반 컴포넌트를 소스 형태로 설치하는 shadcn 뉴모피즘 Registry.",
     intro:
       "shadcn의 Base UI 구성을 바탕으로 필요한 컴포넌트만 소스 형태로 설치하는 뉴모피즘 Registry입니다. 표면, 그림자, 상태 토큰을 함께 제공하며 설치 후에는 프로젝트 안에서 직접 수정할 수 있습니다.",
     install: "설치하기",
@@ -89,8 +87,7 @@ const ko = {
     buttonInstallLabel: "Button 설치 명령",
     firstConnectionPrefix: "처음 연결하는 경우에는",
     installationDocs: "설치 문서",
-    firstConnectionSuffix:
-      "에서 components.json 설정을 먼저 확인하세요.",
+    firstConnectionSuffix: "에서 components.json 설정을 먼저 확인하세요.",
     previewBody:
       "문서의 예제는 Registry에 포함된 실제 컴포넌트를 사용합니다. 아래 폼에서 입력, 스위치, 버튼 상태를 직접 확인할 수 있습니다.",
     structure: "구성",
@@ -109,25 +106,21 @@ const ko = {
     themesBody:
       "컴포넌트 소스는 그대로 두고 팔레트, 깊이, 모서리 반경을 style Registry item으로 교체할 수 있습니다.",
     examples: "예제",
-    examplesBody:
-      "여러 컴포넌트를 함께 놓았을 때의 상태, 밀도와 키보드 동작을 확인하세요.",
+    examplesBody: "여러 컴포넌트를 함께 놓았을 때의 상태, 밀도와 키보드 동작을 확인하세요.",
   },
   installationPage: {
     title: "설치",
-    metaDescription:
-      "Base UI 기반 Neumorphism UI Registry를 shadcn 프로젝트에 설치하는 방법.",
+    metaDescription: "Base UI 기반 Neumorphism UI Registry를 shadcn 프로젝트에 설치하는 방법.",
     intro:
       "Neumorphism UI는 Base UI primitive를 사용하는 shadcn Registry로 컴포넌트 소스와 CSS 토큰을 프로젝트에 복사합니다. React, Tailwind CSS와 shadcn CLI가 필요합니다.",
     projectTitle: "1. shadcn 초기화",
-    projectBody:
-      "프로젝트에 components.json이 없다면 먼저 shadcn을 초기화하세요.",
+    projectBody: "프로젝트에 components.json이 없다면 먼저 shadcn을 초기화하세요.",
     initLabel: "shadcn 초기화 명령",
     configureTitle: "2. Registry 연결",
     configureBody: "CLI로 namespace와 현재 Registry URL을 등록합니다.",
     registryCommandLabel: "Registry 등록 명령",
     manualSummary: "components.json에 직접 추가",
-    manualBody:
-      "namespace는 {namespace}, URL 템플릿은 {url}입니다.",
+    manualBody: "namespace는 {namespace}, URL 템플릿은 {url}입니다.",
     configLabel: "components.json Registry 설정",
     componentTitle: "3. 컴포넌트 추가",
     componentBody:
@@ -153,13 +146,13 @@ const ko = {
     firstUsePrefix: "Registry를 처음 사용한다면",
     baseSetup: "기본 설정과 공통 스타일 설치",
     firstUseSuffix: "을 먼저 완료하세요.",
-    exampleInstall: "미리보기와 사용 예제에 필요한 컴포넌트를 한 번에 설치하려면 아래 명령을 실행하세요.",
+    exampleInstall:
+      "미리보기와 사용 예제에 필요한 컴포넌트를 한 번에 설치하려면 아래 명령을 실행하세요.",
     docsPagination: "컴포넌트 문서 이동",
   },
   customizePage: {
     title: "Theme Studio",
-    metaDescription:
-      "뉴모피즘 프리셋과 깊이, 모서리, 광원 방향을 조절하고 CSS를 생성합니다.",
+    metaDescription: "뉴모피즘 프리셋과 깊이, 모서리, 광원 방향을 조절하고 CSS를 생성합니다.",
     intro:
       "프리셋과 깊이, 모서리, 광원 방향을 조절하고 실제 컴포넌트에서 바로 확인하세요. 설정한 값은 CSS로 복사하거나 Registry 프리셋으로 설치할 수 있습니다.",
   },
@@ -186,20 +179,21 @@ const ko = {
   },
   installationPanel: {
     methodsLabel: "설치 방법",
-    cli:
-      "공통 base를 한 번 설치한 뒤 CLI로 필요한 컴포넌트와 의존성을 추가합니다.",
-    loadError:
-      "소스를 불러오지 못했습니다. 우측 상단 Registry JSON 링크에서 원본을 확인하세요.",
+    cli: "공통 base를 한 번 설치한 뒤 CLI로 필요한 컴포넌트와 의존성을 추가합니다.",
+    loadError: "소스를 불러오지 못했습니다. 우측 상단 Registry JSON 링크에서 원본을 확인하세요.",
     retry: "소스 다시 불러오기",
     manualIntro:
       "아직 설정하지 않은 단계만 순서대로 적용하세요. 이미 설치한 공통 스타일, 테마와 직접 수정한 유틸리티는 유지하세요.",
     packages: "외부 패키지",
-    packagesBody: "공통 base, 컴포넌트 및 Registry 의존성에 필요한 외부 패키지 중 아직 없는 것을 설치합니다.",
+    packagesBody:
+      "공통 base, 컴포넌트 및 Registry 의존성에 필요한 외부 패키지 중 아직 없는 것을 설치합니다.",
     noPackages: "추가 npm 패키지가 필요하지 않습니다.",
     baseTokens: "Base 토큰",
-    baseTokensBody: "공통 스타일을 처음 설정할 때만 components.json의 tailwind.css에 지정된 전역 CSS 파일(예: Next.js의 app/globals.css 또는 Vite의 src/index.css)에 아래 Air 토큰과 utility layer를 병합하세요. base나 사용자 테마를 이미 적용했다면 이 단계를 건너뛰어 기존 테마를 유지하세요.",
+    baseTokensBody:
+      "공통 스타일을 처음 설정할 때만 components.json의 tailwind.css에 지정된 전역 CSS 파일(예: Next.js의 app/globals.css 또는 Vite의 src/index.css)에 아래 Air 토큰과 utility layer를 병합하세요. base나 사용자 테마를 이미 적용했다면 이 단계를 건너뛰어 기존 테마를 유지하세요.",
     fontStyles: "폰트 스타일시트",
-    fontStylesBody: "Next.js의 app/layout.tsx 또는 src/app/layout.tsx, Vite의 src/main.tsx에서 아래 CSS를 한 번 가져옵니다.",
+    fontStylesBody:
+      "Next.js의 app/layout.tsx 또는 src/app/layout.tsx, Vite의 src/main.tsx에서 아래 CSS를 한 번 가져옵니다.",
     localDependencies: "로컬 의존성",
     localDependenciesBody: "Registry 컴포넌트가 공유하는 로컬 의존성입니다.",
     componentSource: "컴포넌트 소스",
@@ -352,8 +346,7 @@ const en: Messages = {
     registryJson: "Registry JSON",
   },
   home: {
-    metaDescription:
-      "A shadcn neumorphism Registry for installing Base UI components as source.",
+    metaDescription: "A shadcn neumorphism Registry for installing Base UI components as source.",
     intro:
       "A neumorphism Registry built on shadcn’s Base UI setup. Install only the components you need as source, together with surface, shadow, and state tokens, then edit everything directly in your project.",
     install: "Get started",
@@ -376,8 +369,7 @@ const en: Messages = {
   },
   componentsPage: {
     title: "Components",
-    metaDescription:
-      "Fifty-six installable Neumorphism UI components with detailed documentation.",
+    metaDescription: "Fifty-six installable Neumorphism UI components with detailed documentation.",
     intro:
       "Fifty-six components covering forms, navigation, feedback, overlays, layout, and data UI. Each page includes a live preview, install command, usage code, and API reference.",
     themes: "Themes",
@@ -389,17 +381,14 @@ const en: Messages = {
   },
   installationPage: {
     title: "Installation",
-    metaDescription:
-      "Install the Base UI-powered Neumorphism UI Registry in a shadcn project.",
+    metaDescription: "Install the Base UI-powered Neumorphism UI Registry in a shadcn project.",
     intro:
       "Neumorphism UI is a shadcn Registry built with Base UI primitives. It copies component source and CSS tokens into your project. React, Tailwind CSS, and the shadcn CLI are required.",
     projectTitle: "1. Initialize shadcn",
-    projectBody:
-      "If your project does not have components.json, initialize shadcn first.",
+    projectBody: "If your project does not have components.json, initialize shadcn first.",
     initLabel: "Initialize shadcn",
     configureTitle: "2. Connect the Registry",
-    configureBody:
-      "Register the namespace and the current Registry URL with the CLI.",
+    configureBody: "Register the namespace and the current Registry URL with the CLI.",
     registryCommandLabel: "Register the Registry",
     manualSummary: "Add it to components.json manually",
     manualBody: "The namespace is {namespace}, and the URL template is {url}.",
@@ -428,7 +417,8 @@ const en: Messages = {
     firstUsePrefix: "New to this Registry?",
     baseSetup: "Complete the base setup",
     firstUseSuffix: "before continuing.",
-    exampleInstall: "Run this command to install all components used in the preview and usage example.",
+    exampleInstall:
+      "Run this command to install all components used in the preview and usage example.",
     docsPagination: "Component documentation",
   },
   customizePage: {
@@ -440,8 +430,7 @@ const en: Messages = {
   },
   directory: {
     title: "Components",
-    description:
-      "Search by name or purpose, then open a component page to install it.",
+    description: "Search by name or purpose, then open a component page to install it.",
     searchLabel: "Search components",
     searchPlaceholder: "Search components...",
     filtersLabel: "Category filters",
@@ -462,24 +451,24 @@ const en: Messages = {
   },
   installationPanel: {
     methodsLabel: "Installation method",
-    cli:
-      "Install the shared base once, then add components and their dependencies with the CLI.",
+    cli: "Install the shared base once, then add components and their dependencies with the CLI.",
     loadError:
       "Could not load the source. Open the Registry JSON link above to inspect the original.",
     retry: "Reload source",
     manualIntro:
       "Follow only the steps you have not already completed. Keep your installed shared styles, selected theme and customized utilities.",
     packages: "External packages",
-    packagesBody: "Install the missing packages required by the shared base, the component and its registry dependencies.",
+    packagesBody:
+      "Install the missing packages required by the shared base, the component and its registry dependencies.",
     noPackages: "No additional npm packages are required.",
     baseTokens: "Base tokens",
     baseTokensBody:
       "Only when setting up shared styles for the first time, merge these Air tokens and utility layers into the global stylesheet specified by tailwind.css in components.json (for example, app/globals.css in Next.js or src/index.css in Vite). Skip this step if you already have the base or a custom theme, so your current theme stays intact.",
     fontStyles: "Font stylesheet",
-    fontStylesBody: "Import this CSS once in app/layout.tsx or src/app/layout.tsx for Next.js, or src/main.tsx for Vite.",
+    fontStylesBody:
+      "Import this CSS once in app/layout.tsx or src/app/layout.tsx for Next.js, or src/main.tsx for Vite.",
     localDependencies: "Local dependencies",
-    localDependenciesBody:
-      "Local dependencies shared by Registry components.",
+    localDependenciesBody: "Local dependencies shared by Registry components.",
     componentSource: "Component source",
     componentSourceBody:
       "Save each file at its displayed target. Paths assume the default @/ alias; if your project uses different aliases, adapt both file paths and imports.",
@@ -631,11 +620,9 @@ const zh: Messages = {
     firstConnectionPrefix: "首次连接 Registry 时，请先阅读",
     installationDocs: "安装文档",
     firstConnectionSuffix: "并配置 components.json。",
-    previewBody:
-      "文档示例使用 Registry 中的真实组件。可在下方体验输入框、开关和按钮状态。",
+    previewBody: "文档示例使用 Registry 中的真实组件。可在下方体验输入框、开关和按钮状态。",
     structure: "工作方式",
-    structureBody:
-      "组件 API 遵循 shadcn 的 Base UI 方式，新拟态视觉规则则由 CSS 变量单独管理。",
+    structureBody: "组件 API 遵循 shadcn 的 Base UI 方式，新拟态视觉规则则由 CSS 变量单独管理。",
     componentsCard: "查看 56 个组件的预览、安装命令和 API",
     themesCard: "调整调色板、深度、圆角和光源",
     registryCard: "查看公开 Registry item 和依赖",
@@ -646,15 +633,13 @@ const zh: Messages = {
     intro:
       "共 56 个组件，覆盖表单、导航、反馈和浮层。每篇文档都包含实时预览、安装命令、用法代码和 API。",
     themes: "主题",
-    themesBody:
-      "无需改动组件源码，即可通过 style Registry item 替换调色板、深度和圆角。",
+    themesBody: "无需改动组件源码，即可通过 style Registry item 替换调色板、深度和圆角。",
     examples: "示例",
     examplesBody: "查看多个组件组合时的状态、密度和键盘操作。",
   },
   installationPage: {
     title: "安装",
-    metaDescription:
-      "在 shadcn 项目中安装基于 Base UI 的 Neumorphism UI Registry。",
+    metaDescription: "在 shadcn 项目中安装基于 Base UI 的 Neumorphism UI Registry。",
     intro:
       "Neumorphism UI 是使用 Base UI primitive 的 shadcn Registry，会把组件源码和 CSS token 复制到项目中。需要 React、Tailwind CSS 和 shadcn CLI。",
     projectTitle: "1. 初始化 shadcn",
@@ -725,19 +710,21 @@ const zh: Messages = {
     cli: "先安装一次共享 base，然后使用 CLI 添加组件及其依赖。",
     loadError: "无法加载源码。请通过上方 Registry JSON 链接查看原始内容。",
     retry: "重新加载源码",
-    manualIntro:
-      "请按顺序完成尚未配置的步骤。保留已安装的共享样式、所选主题和自定义工具函数。",
+    manualIntro: "请按顺序完成尚未配置的步骤。保留已安装的共享样式、所选主题和自定义工具函数。",
     packages: "外部包",
     packagesBody: "安装共享 base、组件及 Registry 依赖所需的尚未安装的外部包。",
     noPackages: "无需额外 npm 包。",
     baseTokens: "Base token",
-    baseTokensBody: "仅在首次配置共享样式时，将这些 Air token 和 utility layer 合并到 components.json 中 tailwind.css 指定的全局样式表（例如 Next.js 的 app/globals.css 或 Vite 的 src/index.css）。若已安装 base 或自定义主题，请跳过此步骤以保留当前主题。",
+    baseTokensBody:
+      "仅在首次配置共享样式时，将这些 Air token 和 utility layer 合并到 components.json 中 tailwind.css 指定的全局样式表（例如 Next.js 的 app/globals.css 或 Vite 的 src/index.css）。若已安装 base 或自定义主题，请跳过此步骤以保留当前主题。",
     fontStyles: "字体样式表",
-    fontStylesBody: "在 Next.js 的 app/layout.tsx 或 src/app/layout.tsx，或 Vite 的 src/main.tsx 中导入一次此 CSS。",
+    fontStylesBody:
+      "在 Next.js 的 app/layout.tsx 或 src/app/layout.tsx，或 Vite 的 src/main.tsx 中导入一次此 CSS。",
     localDependencies: "本地依赖",
     localDependenciesBody: "Registry 组件共享的本地依赖。",
     componentSource: "组件源码",
-    componentSourceBody: "将每个文件保存到显示的安装路径。路径以默认 @/ 别名为准；如果使用其他别名，请同时调整文件路径与 import。",
+    componentSourceBody:
+      "将每个文件保存到显示的安装路径。路径以默认 @/ 别名为准；如果使用其他别名，请同时调整文件路径与 import。",
     loading: "正在从 Registry 加载当前源码…",
   },
   themeStudio: {
@@ -793,8 +780,7 @@ const zh: Messages = {
     outputFormat: "主题输出格式",
     cssBody: "将当前设置复制为项目的全局 CSS 变量。",
     cssLabel: "生成的新拟态主题 CSS",
-    cliBody:
-      "将所选 preset 作为 shadcn Registry item 安装。细节调整可用 CSS 输出覆盖。",
+    cliBody: "将所选 preset 作为 shadcn Registry item 安装。细节调整可用 CSS 输出覆盖。",
     dryRun: "1. 预览变更",
     install: "2. 安装",
   },
@@ -867,7 +853,8 @@ const ja: Messages = {
     copied: "コピー済み",
     copiedAnnouncement: "クリップボードにコピーしました。",
     copyFailed: "コピーに失敗",
-    manualCopyHint: "クリップボードにコピーできませんでした。下のテキストを選択して手動でコピーしてください。",
+    manualCopyHint:
+      "クリップボードにコピーできませんでした。下のテキストを選択して手動でコピーしてください。",
     manualCopyLabel: "手動でコピーするテキスト",
     code: "コード",
     copyCommand: "コマンドをコピー",
@@ -899,8 +886,7 @@ const ja: Messages = {
   },
   componentsPage: {
     title: "コンポーネント",
-    metaDescription:
-      "Neumorphism UI の導入可能な 56 コンポーネントと詳細ドキュメント。",
+    metaDescription: "Neumorphism UI の導入可能な 56 コンポーネントと詳細ドキュメント。",
     intro:
       "フォーム、ナビゲーション、フィードバック、オーバーレイを含む 56 コンポーネントです。各ページでライブプレビュー、インストールコマンド、使用コード、API を確認できます。",
     themes: "テーマ",
@@ -917,19 +903,16 @@ const ja: Messages = {
     intro:
       "Neumorphism UI は Base UI primitive を使う shadcn Registry です。コンポーネントのソースと CSS token をプロジェクトへコピーします。React、Tailwind CSS、shadcn CLI が必要です。",
     projectTitle: "1. shadcn を初期化",
-    projectBody:
-      "components.json がない場合は、最初に shadcn を初期化してください。",
+    projectBody: "components.json がない場合は、最初に shadcn を初期化してください。",
     initLabel: "shadcn 初期化コマンド",
     configureTitle: "2. Registry を接続",
-    configureBody:
-      "CLI で namespace と現在の Registry URL を登録します。",
+    configureBody: "CLI で namespace と現在の Registry URL を登録します。",
     registryCommandLabel: "Registry 登録コマンド",
     manualSummary: "components.json に直接追加",
     manualBody: "namespace は {namespace}、URL テンプレートは {url} です。",
     configLabel: "components.json の Registry 設定",
     componentTitle: "3. コンポーネントを追加",
-    componentBody:
-      "共享基础主题只需首次安装。之后添加组件不会重新安装所选主题。",
+    componentBody: "共享基础主题只需首次安装。之后添加组件不会重新安装所选主题。",
     componentNote:
       "仅在替换初始生成的按钮时使用 --overwrite。替换自定义按钮前，请先提交并检查更改。",
     themeTitle: "4. テーマを適用",
@@ -951,7 +934,8 @@ const ja: Messages = {
     firstUsePrefix: "この Registry を初めて使う場合は、先に",
     baseSetup: "基本設定と共通スタイルの導入",
     firstUseSuffix: "を完了してください。",
-    exampleInstall: "プレビューと使用例で使うコンポーネントをまとめて導入するには、次のコマンドを実行してください。",
+    exampleInstall:
+      "プレビューと使用例で使うコンポーネントをまとめて導入するには、次のコマンドを実行してください。",
     docsPagination: "コンポーネントドキュメント",
   },
   customizePage: {
@@ -963,8 +947,7 @@ const ja: Messages = {
   },
   directory: {
     title: "コンポーネント",
-    description:
-      "名前や用途から検索し、詳細ドキュメントからインストールできます。",
+    description: "名前や用途から検索し、詳細ドキュメントからインストールできます。",
     searchLabel: "コンポーネント検索",
     searchPlaceholder: "コンポーネントを検索...",
     filtersLabel: "カテゴリーフィルター",
@@ -985,8 +968,7 @@ const ja: Messages = {
   },
   installationPanel: {
     methodsLabel: "インストール方法",
-    cli:
-      "共有 base を一度導入した後、CLI でコンポーネントと依存関係を追加します。",
+    cli: "共有 base を一度導入した後、CLI でコンポーネントと依存関係を追加します。",
     loadError:
       "ソースを読み込めませんでした。上部の Registry JSON リンクから原本を確認してください。",
     retry: "ソースを再読み込み",
@@ -1000,7 +982,8 @@ const ja: Messages = {
     baseTokensBody:
       "共有スタイルを初めて設定する場合にだけ、この Air token と utility layer を components.json の tailwind.css で指定したグローバルスタイルシート（例：Next.js の app/globals.css または Vite の src/index.css）に統合してください。base またはカスタムテーマを導入済みなら、この手順を省略して現在のテーマを維持してください。",
     fontStyles: "フォントスタイルシート",
-    fontStylesBody: "Next.js の app/layout.tsx または src/app/layout.tsx、Vite の src/main.tsx でこの CSS を一度読み込みます。",
+    fontStylesBody:
+      "Next.js の app/layout.tsx または src/app/layout.tsx、Vite の src/main.tsx でこの CSS を一度読み込みます。",
     localDependencies: "ローカル依存関係",
     localDependenciesBody: "Registry コンポーネントが共有するローカル依存関係です。",
     componentSource: "コンポーネントソース",
@@ -1084,8 +1067,6 @@ export function formatMessage(
   replacements: Record<string, string | number>,
 ): string {
   return value.replace(/\{(\w+)\}/g, (match, key: string) =>
-    Object.prototype.hasOwnProperty.call(replacements, key)
-      ? String(replacements[key])
-      : match,
+    Object.prototype.hasOwnProperty.call(replacements, key) ? String(replacements[key]) : match,
   );
 }

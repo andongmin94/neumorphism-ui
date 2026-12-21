@@ -11,12 +11,27 @@ const PopoverClose = Primitive.Close;
 type PopoverContentProps = Primitive.Popup.Props &
   Pick<Primitive.Positioner.Props, "side" | "align" | "sideOffset" | "alignOffset">;
 
-function PopoverContent({ className, side = "bottom", align = "center", sideOffset = 10, alignOffset = 0, ...props }: PopoverContentProps) {
+function PopoverContent({
+  className,
+  side = "bottom",
+  align = "center",
+  sideOffset = 10,
+  alignOffset = 0,
+  ...props
+}: PopoverContentProps) {
   const direction = useDirection();
   return (
     <Primitive.Portal>
-      <Primitive.Positioner dir={direction} side={side} align={align} sideOffset={sideOffset} alignOffset={alignOffset} className="z-50 outline-none">
-        <Primitive.Popup dir={direction}
+      <Primitive.Positioner
+        dir={direction}
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        alignOffset={alignOffset}
+        className="z-50 outline-none"
+      >
+        <Primitive.Popup
+          dir={direction}
           data-slot="popover-content"
           className={mergeClassName<Primitive.Popup.State>(
             "grid w-80 min-w-0 max-w-[min(calc(100vw-2rem),var(--available-width))] max-h-[var(--available-height)] gap-3 grid-cols-[minmax(0,1fr)] [overflow-wrap:anywhere] overflow-y-auto rounded-[var(--neu-radius-overlay)] border border-[color:var(--neu-edge)] bg-[var(--popover)] [background-image:var(--neu-fill-raised)] p-5 text-sm text-[var(--popover-foreground)] [box-shadow:var(--neu-shadow-floating)] outline-none origin-[var(--transform-origin)] transition-[opacity,transform] duration-[var(--neu-duration)] motion-reduce:transition-none data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
@@ -30,10 +45,28 @@ function PopoverContent({ className, side = "bottom", align = "center", sideOffs
 }
 
 function PopoverTitle({ className, ...props }: Primitive.Title.Props) {
-  return <Primitive.Title data-slot="popover-title" className={mergeClassName<Primitive.Title.State>("font-semibold tracking-tight text-[var(--foreground)]", className)} {...props} />;
+  return (
+    <Primitive.Title
+      data-slot="popover-title"
+      className={mergeClassName<Primitive.Title.State>(
+        "font-semibold tracking-tight text-[var(--foreground)]",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 function PopoverDescription({ className, ...props }: Primitive.Description.Props) {
-  return <Primitive.Description data-slot="popover-description" className={mergeClassName<Primitive.Description.State>("text-sm leading-relaxed text-[var(--muted-foreground)]", className)} {...props} />;
+  return (
+    <Primitive.Description
+      data-slot="popover-description"
+      className={mergeClassName<Primitive.Description.State>(
+        "text-sm leading-relaxed text-[var(--muted-foreground)]",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export { Popover, PopoverTrigger, PopoverClose, PopoverContent, PopoverTitle, PopoverDescription };

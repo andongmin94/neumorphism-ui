@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("directory slash respects canceled keys, composition, and native editable targets", async ({ page }) => {
+test("directory slash respects canceled keys, composition, and native editable targets", async ({
+  page,
+}) => {
   await page.goto("/en/components");
   await expect(page.getByRole("button", { name: /Search documentation/i })).toBeEnabled();
   const search = page.getByRole("textbox", { name: "Search components", exact: true });
@@ -18,14 +20,26 @@ test("directory slash respects canceled keys, composition, and native editable t
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await category.focus();
-  await category.evaluate(element => element.addEventListener("keydown", event => event.preventDefault(), { once: true }));
+  await category.evaluate((element) =>
+    element.addEventListener("keydown", (event) => event.preventDefault(), { once: true }),
+  );
   await page.keyboard.press("/");
   await expect(category).toBeFocused();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   for (const composition of [{ isComposing: true }, { keyCode: 229 }]) {
-    const allowed = await category.evaluate((element, details) => element.dispatchEvent(new KeyboardEvent("keydown", {
-      key: "/", code: "Slash", bubbles: true, cancelable: true, ...details,
-    })), composition);
+    const allowed = await category.evaluate(
+      (element, details) =>
+        element.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "/",
+            code: "Slash",
+            bubbles: true,
+            cancelable: true,
+            ...details,
+          }),
+        ),
+      composition,
+    );
     expect(allowed).toBe(true);
     await expect(category).toBeFocused();
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -46,10 +60,20 @@ test("directory slash respects canceled keys, composition, and native editable t
         <button id="editable-false" type="button" contenteditable="false">Read-only child</button>
       </div>`;
     document.body.append(controls);
-    window.addEventListener("keydown", event => { controls.dataset.prevented = String(event.defaultPrevented); });
+    window.addEventListener("keydown", (event) => {
+      controls.dataset.prevented = String(event.defaultPrevented);
+    });
   });
   const controls = page.locator("#shortcut-controls");
-  for (const selector of ["input", "textarea", "select", "#editable-true", "#editable-empty", "#editable-plain", "#editable-inherited"]) {
+  for (const selector of [
+    "input",
+    "textarea",
+    "select",
+    "#editable-true",
+    "#editable-empty",
+    "#editable-plain",
+    "#editable-inherited",
+  ]) {
     const target = controls.locator(selector);
     await target.focus();
     await page.keyboard.press("/");
@@ -82,11 +106,15 @@ test("mobile directory stays compact, readable and navigable in every locale", a
       await page.goto(`/${locale}/components`);
       const cards = page.locator(".component-directory-card");
       await expect(cards).toHaveCount(56);
-      const button = page.locator(`a.component-directory-card[href="/${locale}/components/button"]`);
+      const button = page.locator(
+        `a.component-directory-card[href="/${locale}/components/button"]`,
+      );
       await expect(button.locator("h3")).toHaveCSS("font-size", "20px");
       await expect(button.locator("p")).toHaveCSS("font-size", "14px");
       await expect.poll(async () => (await button.boundingBox())!.height).toBeLessThan(170);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      ).toBeLessThanOrEqual(1);
       await page.getByRole("textbox").fill("button");
       // Search also includes summaries, so related components may match "button".
       await expect.poll(() => cards.count()).toBeLessThan(56);
@@ -99,16 +127,24 @@ test("mobile directory stays compact, readable and navigable in every locale", a
   }
 });
 
-test("Air dark blue is shared by selected controls and readable accent text", async ({ page }, info) => {
+test("Air dark blue is shared by selected controls and readable accent text", async ({
+  page,
+}, info) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/en/components/button");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  const colors = await page.locator("html").evaluate(root => {
+  const colors = await page.locator("html").evaluate((root) => {
     const style = getComputedStyle(root);
-    return { primary: style.getPropertyValue("--primary").trim(), ink: style.getPropertyValue("--neu-accent-ink").trim() };
+    return {
+      primary: style.getPropertyValue("--primary").trim(),
+      ink: style.getPropertyValue("--neu-accent-ink").trim(),
+    };
   });
   expect(colors).toEqual({ primary: "#237bff", ink: "#68a8ff" });
-  await expect(page.locator('#preview [data-variant="primary"]')).toHaveCSS("color", "rgb(104, 168, 255)");
+  await expect(page.locator('#preview [data-variant="primary"]')).toHaveCSS(
+    "color",
+    "rgb(104, 168, 255)",
+  );
   if (!info.project.use.hasTouch) {
     await page.goto("/en/components/accordion");
     const trigger = page.locator('#preview [data-slot="accordion-trigger"]').first();

@@ -93,6 +93,10 @@
     /* Spend the outer documentation gutter on the frame, not workspace width. */
     margin-inline: -12px;
   }
-  .toolbar { padding: 12px; }
-  .canvas { padding: 20px 12px; }
+  .toolbar {
+    padding: 12px;
+  }
+  .canvas {
+    padding: 20px 12px;
+  }
 }

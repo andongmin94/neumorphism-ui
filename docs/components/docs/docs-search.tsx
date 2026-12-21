@@ -8,19 +8,48 @@ import { formatMessage } from "@/i18n/messages";
 import { getReferenceSearchEntries } from "@/i18n/reference-search-copy";
 import { templateCopy } from "./template-copy";
 import {
-  Dialog, DialogClose, DialogContent, DialogDescription,
-  DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@neumorphism-ui/registry/ui/dialog";
 import {
-  Command, CommandEmpty, CommandInput, CommandItem, CommandList,
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
 } from "@neumorphism-ui/registry/ui/command";
 import styles from "./docs-search.module.css";
 
 const referenceCopy = {
-  ko: { search: "검색", charts: "차트", chartKeywords: "Recharts 매출 전환율 운영 지표 CSV", navigate: "탐색" },
-  en: { search: "Search", charts: "Charts", chartKeywords: "Recharts revenue conversion operational charts CSV", navigate: "Navigate" },
-  ja: { search: "検索", charts: "チャート", chartKeywords: "Recharts 売上 転換率 運用 指標 CSV", navigate: "移動" },
-  zh: { search: "搜索", charts: "图表", chartKeywords: "Recharts 收入 转化率 运营 指标 CSV", navigate: "导航" },
+  ko: {
+    search: "검색",
+    charts: "차트",
+    chartKeywords: "Recharts 매출 전환율 운영 지표 CSV",
+    navigate: "탐색",
+  },
+  en: {
+    search: "Search",
+    charts: "Charts",
+    chartKeywords: "Recharts revenue conversion operational charts CSV",
+    navigate: "Navigate",
+  },
+  ja: {
+    search: "検索",
+    charts: "チャート",
+    chartKeywords: "Recharts 売上 転換率 運用 指標 CSV",
+    navigate: "移動",
+  },
+  zh: {
+    search: "搜索",
+    charts: "图表",
+    chartKeywords: "Recharts 收入 转化率 运营 指标 CSV",
+    navigate: "导航",
+  },
 } as const;
 
 type SearchEntry = {
@@ -33,7 +62,21 @@ type SearchEntry = {
 };
 
 function SearchIcon() {
-  return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>;
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    >
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </svg>
+  );
 }
 
 export function DocsSearch() {
@@ -48,20 +91,30 @@ export function DocsSearch() {
   const templates = templateCopy[locale];
   const entries = React.useMemo<SearchEntry[]>(() => {
     const componentDocs = componentDocGroups.flatMap(({ category, items }) =>
-      items.map(item => ({
-        href: localeHref(locale, `/components/${item.slug}`), key: item.slug,
-        title: item.title, summary: item.summary, category: category.label, search: item.search,
+      items.map((item) => ({
+        href: localeHref(locale, `/components/${item.slug}`),
+        key: item.slug,
+        title: item.title,
+        summary: item.summary,
+        category: category.label,
+        search: item.search,
       })),
     );
     const referencePages = getReferenceSearchEntries(locale);
     const reference = referencePages.map(({ slug, title, summary }) => ({
-      href: localeHref(locale, `/docs/${slug}`), key: `docs-${slug}`, title, summary,
+      href: localeHref(locale, `/docs/${slug}`),
+      key: `docs-${slug}`,
+      title,
+      summary,
       category: messages.search.gettingStarted,
     }));
     const referenceSections = referencePages.flatMap(({ slug, title: category, sections }) =>
       sections.map(({ id, title }) => ({
         href: `${localeHref(locale, `/docs/${slug}`)}#${id}`,
-        key: `docs-${slug}-${id}`, title, summary: "", category,
+        key: `docs-${slug}-${id}`,
+        title,
+        summary: "",
+        category,
       })),
     );
     const screens = [
@@ -74,17 +127,59 @@ export function DocsSearch() {
       ["blog-post", templates.blogPost, templates.blogPostBody],
       ["cms", templates.cms, templates.cmsBody],
     ].map(([slug, title, summary]) => ({
-      href: localeHref(locale, `/templates/${slug}`), key: `template-${slug}`,
-      title, summary, category: templates.title,
+      href: localeHref(locale, `/templates/${slug}`),
+      key: `template-${slug}`,
+      title,
+      summary,
+      category: templates.title,
     }));
     return [
-      { href: localeHref(locale, "/docs"), key: "introduction", title: messages.navigation.introduction, summary: messages.search.introSummary, category: messages.search.gettingStarted },
-      { href: localeHref(locale, "/docs/installation"), key: "installation", title: messages.navigation.installation, summary: messages.search.installSummary, category: messages.search.gettingStarted },
-      { href: localeHref(locale, "/components"), key: "components", title: messages.navigation.components, summary: messages.search.componentsSummary, category: messages.navigation.components },
-      { href: localeHref(locale, "/customize"), key: "theme-studio", title: messages.navigation.themeStudio, summary: messages.search.themeSummary, category: messages.search.customization },
-      { href: localeHref(locale, "/charts"), key: "charts", title: copy.charts, summary: copy.chartKeywords, category: messages.navigation.components },
-      { href: localeHref(locale, "/templates"), key: "templates", title: templates.title, summary: templates.intro, category: templates.title },
-      ...reference, ...componentDocs, ...screens, ...referenceSections,
+      {
+        href: localeHref(locale, "/docs"),
+        key: "introduction",
+        title: messages.navigation.introduction,
+        summary: messages.search.introSummary,
+        category: messages.search.gettingStarted,
+      },
+      {
+        href: localeHref(locale, "/docs/installation"),
+        key: "installation",
+        title: messages.navigation.installation,
+        summary: messages.search.installSummary,
+        category: messages.search.gettingStarted,
+      },
+      {
+        href: localeHref(locale, "/components"),
+        key: "components",
+        title: messages.navigation.components,
+        summary: messages.search.componentsSummary,
+        category: messages.navigation.components,
+      },
+      {
+        href: localeHref(locale, "/customize"),
+        key: "theme-studio",
+        title: messages.navigation.themeStudio,
+        summary: messages.search.themeSummary,
+        category: messages.search.customization,
+      },
+      {
+        href: localeHref(locale, "/charts"),
+        key: "charts",
+        title: copy.charts,
+        summary: copy.chartKeywords,
+        category: messages.navigation.components,
+      },
+      {
+        href: localeHref(locale, "/templates"),
+        key: "templates",
+        title: templates.title,
+        summary: templates.intro,
+        category: templates.title,
+      },
+      ...reference,
+      ...componentDocs,
+      ...screens,
+      ...referenceSections,
     ];
   }, [componentDocGroups, locale, messages, copy, templates]);
 
@@ -100,9 +195,14 @@ export function DocsSearch() {
       // this window listener runs; never steal composition or an editable field.
       if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
       const target = event.target as HTMLElement | null;
-      const typing = Boolean(target?.isContentEditable || target?.closest("input, textarea, select"));
+      const typing = Boolean(
+        target?.isContentEditable || target?.closest("input, textarea, select"),
+      );
       const modifier = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
-      if (modifier || (!typing && !event.metaKey && !event.ctrlKey && !event.altKey && event.key === "/")) {
+      if (
+        modifier ||
+        (!typing && !event.metaKey && !event.ctrlKey && !event.altKey && event.key === "/")
+      ) {
         event.preventDefault();
         handleOpenChange(!open);
       }
@@ -113,36 +213,95 @@ export function DocsSearch() {
 
   const normalized = query.trim().toLocaleLowerCase(locale);
   const results = normalized
-    ? entries.flatMap(entry => {
-      const lower = (value: string) => value.toLocaleLowerCase(locale);
-      const names = [entry.title, entry.key].map(lower);
-      const nameScore = names.includes(normalized) ? 6 : names.some(value => value.includes(normalized)) ? 4 : 0;
-      const matchedProp = entry.search?.props.find(prop => prop.name.split(" / ").some(name => lower(name) === normalized))
-        ?? entry.search?.props.find(prop => lower(prop.name).includes(normalized));
-      const propScore = matchedProp
-        ? matchedProp.name.split(" / ").some(name => lower(name) === normalized) ? 5 : 3
-        : 0;
-      if (matchedProp && propScore > nameScore) return [{ score: propScore, entry: {
-        ...entry, href: `${entry.href}#api-reference`, title: `${entry.title} · ${matchedProp.name}`,
-      } }];
-      if (nameScore) return [{ score: nameScore, entry }];
-      if (entry.search?.props.some(prop => lower(prop.description).includes(normalized))) {
-        return [{ score: 2, entry: { ...entry, href: `${entry.href}#api-reference`, title: `${entry.title} · ${messages.common.apiReference}` } }];
-      }
-      if (entry.search?.accessibility.some(value => lower(value).includes(normalized))) {
-        return [{ score: 2, entry: { ...entry, href: `${entry.href}#accessibility`, title: `${entry.title} · ${messages.common.accessibility}` } }];
-      }
-      if (entry.search && lower(entry.search.description).includes(normalized)) {
-        return [{ score: 2, entry: { ...entry, href: `${entry.href}#api-reference`, title: `${entry.title} · ${messages.common.apiReference}` } }];
-      }
-      return [entry.summary, entry.category].some(value => lower(value).includes(normalized)) ? [{ score: 1, entry }] : [];
-    }).sort((a, b) => b.score - a.score).map(result => result.entry)
+    ? entries
+        .flatMap((entry) => {
+          const lower = (value: string) => value.toLocaleLowerCase(locale);
+          const names = [entry.title, entry.key].map(lower);
+          const nameScore = names.includes(normalized)
+            ? 6
+            : names.some((value) => value.includes(normalized))
+              ? 4
+              : 0;
+          const matchedProp =
+            entry.search?.props.find((prop) =>
+              prop.name.split(" / ").some((name) => lower(name) === normalized),
+            ) ?? entry.search?.props.find((prop) => lower(prop.name).includes(normalized));
+          const propScore = matchedProp
+            ? matchedProp.name.split(" / ").some((name) => lower(name) === normalized)
+              ? 5
+              : 3
+            : 0;
+          if (matchedProp && propScore > nameScore)
+            return [
+              {
+                score: propScore,
+                entry: {
+                  ...entry,
+                  href: `${entry.href}#api-reference`,
+                  title: `${entry.title} · ${matchedProp.name}`,
+                },
+              },
+            ];
+          if (nameScore) return [{ score: nameScore, entry }];
+          if (entry.search?.props.some((prop) => lower(prop.description).includes(normalized))) {
+            return [
+              {
+                score: 2,
+                entry: {
+                  ...entry,
+                  href: `${entry.href}#api-reference`,
+                  title: `${entry.title} · ${messages.common.apiReference}`,
+                },
+              },
+            ];
+          }
+          if (entry.search?.accessibility.some((value) => lower(value).includes(normalized))) {
+            return [
+              {
+                score: 2,
+                entry: {
+                  ...entry,
+                  href: `${entry.href}#accessibility`,
+                  title: `${entry.title} · ${messages.common.accessibility}`,
+                },
+              },
+            ];
+          }
+          if (entry.search && lower(entry.search.description).includes(normalized)) {
+            return [
+              {
+                score: 2,
+                entry: {
+                  ...entry,
+                  href: `${entry.href}#api-reference`,
+                  title: `${entry.title} · ${messages.common.apiReference}`,
+                },
+              },
+            ];
+          }
+          return [entry.summary, entry.category].some((value) => lower(value).includes(normalized))
+            ? [{ score: 1, entry }]
+            : [];
+        })
+        .sort((a, b) => b.score - a.score)
+        .map((result) => result.entry)
     : entries.slice(0, 12);
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<button aria-label={messages.search.trigger} className="docs-search-trigger" disabled={!ready} type="button" />}>
-        <span aria-hidden="true"><SearchIcon /></span>
+      <DialogTrigger
+        render={
+          <button
+            aria-label={messages.search.trigger}
+            className="docs-search-trigger"
+            disabled={!ready}
+            type="button"
+          />
+        }
+      >
+        <span aria-hidden="true">
+          <SearchIcon />
+        </span>
         <span>{copy.search}</span>
         <kbd>Ctrl K</kbd>
       </DialogTrigger>
@@ -153,7 +312,9 @@ export function DocsSearch() {
           if (!selectedResult.current) return true;
           // Focus the persistent main landmark after the dialog releases focus,
           // without moving the router's scroll position for section results.
-          queueMicrotask(() => document.getElementById("main-content")?.focus({ preventScroll: true }));
+          queueMicrotask(() =>
+            document.getElementById("main-content")?.focus({ preventScroll: true }),
+          );
           return false;
         }}
       >
@@ -179,15 +340,36 @@ export function DocsSearch() {
         >
           <div className={styles.inputRow}>
             <SearchIcon />
-            <CommandInput aria-label={messages.search.label} placeholder={messages.search.placeholder} value={query} onValueChange={setQuery} autoFocus />
+            <CommandInput
+              aria-label={messages.search.label}
+              placeholder={messages.search.placeholder}
+              value={query}
+              onValueChange={setQuery}
+              autoFocus
+            />
             <DialogClose className={styles.close} aria-label={messages.search.close}>
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m6 6 12 12M6 18 18 6" /></svg>
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              >
+                <path d="m6 6 12 12M6 18 18 6" />
+              </svg>
             </DialogClose>
           </div>
-          <p className={styles.resultCount} aria-live="polite">{normalized ? formatMessage(messages.search.resultCount, { count: results.length }) : messages.search.quickJump}</p>
+          <p className={styles.resultCount} aria-live="polite">
+            {normalized
+              ? formatMessage(messages.search.resultCount, { count: results.length })
+              : messages.search.quickJump}
+          </p>
           <CommandList className={styles.list}>
             <CommandEmpty>{messages.search.empty}</CommandEmpty>
-            {results.map(entry => (
+            {results.map((entry) => (
               <CommandItem
                 className={styles.result}
                 key={entry.key}
@@ -199,16 +381,38 @@ export function DocsSearch() {
                   void router.push(entry.href);
                 }}
               >
-                <span><small>{entry.category}</small><strong>{entry.title}</strong></span>
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+                <span>
+                  <small>{entry.category}</small>
+                  <strong>{entry.title}</strong>
+                </span>
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M4 12h16m-6-6 6 6-6 6" />
+                </svg>
               </CommandItem>
             ))}
           </CommandList>
         </Command>
         <footer className={styles.footer}>
-          <span><kbd>↑</kbd><kbd>↓</kbd> {copy.navigate}</span>
-          <span><kbd>Enter</kbd> {messages.search.open}</span>
-          <span><kbd>Esc</kbd> {messages.search.closeAction}</span>
+          <span>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd> {copy.navigate}
+          </span>
+          <span>
+            <kbd>Enter</kbd> {messages.search.open}
+          </span>
+          <span>
+            <kbd>Esc</kbd> {messages.search.closeAction}
+          </span>
         </footer>
       </DialogContent>
     </Dialog>

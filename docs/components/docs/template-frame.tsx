@@ -10,14 +10,22 @@ const copy = {
 } as const;
 
 // Documentation framing only. The installed workspace keeps its own layout/state.
-export function TemplateFrame({ locale, name, children }: {
+export function TemplateFrame({
+  locale,
+  name,
+  children,
+}: {
   locale: Locale;
   name: string;
   children: ReactNode;
 }) {
   const t = copy[locale];
   return (
-    <section className={styles.frame} data-template-frame aria-labelledby="template-preview-heading">
+    <section
+      className={styles.frame}
+      data-template-frame
+      aria-labelledby="template-preview-heading"
+    >
       <header className={styles.toolbar} data-template-toolbar>
         <div className={styles.identity}>
           <h2 id="template-preview-heading">{t.preview}</h2>
@@ -28,7 +36,9 @@ export function TemplateFrame({ locale, name, children }: {
           <a href="#installed-source">{t.source}</a>
         </nav>
       </header>
-      <div className={styles.canvas} data-template-canvas>{children}</div>
+      <div className={styles.canvas} data-template-canvas>
+        {children}
+      </div>
     </section>
   );
 }

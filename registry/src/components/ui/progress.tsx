@@ -11,8 +11,7 @@ function Progress({
   max = 100,
   ...props
 }: Omit<ProgressPrimitive.Root.Props, "children">) {
-  const normalizedMin =
-    typeof min === "number" && Number.isFinite(min) ? min : 0;
+  const normalizedMin = typeof min === "number" && Number.isFinite(min) ? min : 0;
   const normalizedMax =
     typeof max === "number" && Number.isFinite(max) && max > normalizedMin
       ? max

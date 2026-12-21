@@ -9,58 +9,25 @@
   ],
   "compilerOptions": {
     "target": "esnext",
-    "lib": [
-      "DOM",
-      "DOM.Iterable",
-      "ES2022"
-    ],
-    "types": [
-      "node",
-      "vite/client"
-    ],
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "types": ["node", "vite/client"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "paths": {
-      "@neumorphism-ui/registry/ui/*": [
-        "./src/registry/components/ui/*"
-      ],
-      "@neumorphism-ui/registry/blocks/*": [
-        "./src/registry/components/blocks/*"
-      ],
-      "@neumorphism-ui/registry/theme": [
-        "./src/registry/theme.ts"
-      ],
-      "@neumorphism-ui/registry/analytics-model": [
-        "./src/registry/lib/analytics-model.ts"
-      ],
-      "@neumorphism-ui/registry/analytics-copy": [
-        "./src/registry/lib/analytics-copy.ts"
-      ],
-      "@neumorphism-ui/registry/utils": [
-        "./src/registry/lib/utils.ts"
-      ],
-      "@/lib/utils": [
-        "./src/registry/lib/utils.ts"
-      ],
-      "@/components/ui/*": [
-        "./src/registry/components/ui/*"
-      ],
-      "@/components/blocks/*": [
-        "./src/registry/components/blocks/*"
-      ],
-      "@/lib/analytics-model": [
-        "./src/registry/lib/analytics-model.ts"
-      ],
-      "@/lib/analytics-copy": [
-        "./src/registry/lib/analytics-copy.ts"
-      ],
-      "@/*": [
-        "./*"
-      ],
-      "@/hooks/*": [
-        "./src/registry/hooks/*"
-      ]
+      "@neumorphism-ui/registry/ui/*": ["./src/registry/components/ui/*"],
+      "@neumorphism-ui/registry/blocks/*": ["./src/registry/components/blocks/*"],
+      "@neumorphism-ui/registry/theme": ["./src/registry/theme.ts"],
+      "@neumorphism-ui/registry/analytics-model": ["./src/registry/lib/analytics-model.ts"],
+      "@neumorphism-ui/registry/analytics-copy": ["./src/registry/lib/analytics-copy.ts"],
+      "@neumorphism-ui/registry/utils": ["./src/registry/lib/utils.ts"],
+      "@/lib/utils": ["./src/registry/lib/utils.ts"],
+      "@/components/ui/*": ["./src/registry/components/ui/*"],
+      "@/components/blocks/*": ["./src/registry/components/blocks/*"],
+      "@/lib/analytics-model": ["./src/registry/lib/analytics-model.ts"],
+      "@/lib/analytics-copy": ["./src/registry/lib/analytics-copy.ts"],
+      "@/*": ["./*"],
+      "@/hooks/*": ["./src/registry/hooks/*"]
     },
     "esModuleInterop": true,
     "verbatimModuleSyntax": false,

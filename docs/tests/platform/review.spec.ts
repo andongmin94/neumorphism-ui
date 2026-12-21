@@ -2,11 +2,24 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 const fullCatalog = process.env.PLATFORM_FULL_CATALOG === "true";
-const catalog = JSON.parse(readFileSync(new URL("../../../registry/catalog.json", import.meta.url), "utf8")) as {
+const catalog = JSON.parse(
+  readFileSync(new URL("../../../registry/catalog.json", import.meta.url), "utf8"),
+) as {
   items: { name: string; type: string }[];
 };
-const components = catalog.items.filter(item => item.type === "registry:ui").map(item => item.name);
-const templateSlugs = ["dashboard", "settings", "data-manager", "link-hub", "portfolio", "blog", "blog-post", "cms"];
+const components = catalog.items
+  .filter((item) => item.type === "registry:ui")
+  .map((item) => item.name);
+const templateSlugs = [
+  "dashboard",
+  "settings",
+  "data-manager",
+  "link-hub",
+  "portfolio",
+  "blog",
+  "blog-post",
+  "cms",
+];
 
 async function noDocumentOverflow(page: Page) {
   const result = await page.evaluate(() => ({
@@ -26,8 +39,8 @@ async function tapCenter(page: Page, target: Locator) {
 function contrastRatio(a: string, b: string) {
   const luminance = (hex: string) => {
     expect(hex).toMatch(/^#[0-9a-f]{6}$/i);
-    const channels = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
-    const rgb = channels.map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const rgb = channels.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
     return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
   };
   const light = luminance(a);
@@ -37,7 +50,12 @@ function contrastRatio(a: string, b: string) {
 
 for (const preset of ["air", "lavender", "sage", "clay", "graphite"]) {
   test(`theme text contrast: ${preset} light and dark`, async () => {
-    const theme = JSON.parse(readFileSync(new URL(`../../../registry/public/r/style-${preset}.json`, import.meta.url), "utf8")) as {
+    const theme = JSON.parse(
+      readFileSync(
+        new URL(`../../../registry/public/r/style-${preset}.json`, import.meta.url),
+        "utf8",
+      ),
+    ) as {
       cssVars: Record<string, Record<string, string>>;
     };
     for (const mode of ["light", "dark"]) {
@@ -46,8 +64,10 @@ for (const preset of ["air", "lavender", "sage", "clay", "graphite"]) {
         const ratio = contrastRatio(vars[foreground], vars["neu-surface"]);
         expect(ratio, `${preset}/${mode}/${foreground} on surface`).toBeGreaterThanOrEqual(4.5);
       }
-      expect(contrastRatio(vars["primary-foreground"], vars.primary),
-        `${preset}/${mode}/primary text`).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(vars["primary-foreground"], vars.primary),
+        `${preset}/${mode}/primary text`,
+      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 }
@@ -62,15 +82,19 @@ test("public home and documentation chrome render on this platform", async ({ pa
     await expect(page.locator("h1").first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await noDocumentOverflow(page);
-    expect(await page.locator("body").evaluate(node => getComputedStyle(node).fontFamily.toLowerCase()))
-      .toContain("pretendard");
+    expect(
+      await page
+        .locator("body")
+        .evaluate((node) => getComputedStyle(node).fontFamily.toLowerCase()),
+    ).toContain("pretendard");
     const cta = page.locator(".directory-hero-actions");
     for (const action of await cta.locator("a").all()) {
       await expect(action).toHaveAccessibleName(/\S/);
-      const stroke = await action.evaluate(node => getComputedStyle(node).borderTopColor);
+      const stroke = await action.evaluate((node) => getComputedStyle(node).borderTopColor);
       expect(stroke).toBe("rgba(0, 0, 0, 0)");
     }
-    if (locale === "en") await cta.screenshot({ path: info.outputPath("home-cta.png"), animations: "disabled" });
+    if (locale === "en")
+      await cta.screenshot({ path: info.outputPath("home-cta.png"), animations: "disabled" });
     expect(errors).toEqual([]);
     page.off("pageerror", listener);
   }
@@ -78,7 +102,9 @@ test("public home and documentation chrome render on this platform", async ({ pa
 
 test("keyboard operation, visible focus, and overlay focus recovery", async ({ page }, info) => {
   await page.goto("/en/components/button");
-  const button = page.locator(".component-example-panel [data-slot=button][data-variant=default]").first();
+  const button = page
+    .locator(".component-example-panel [data-slot=button][data-variant=default]")
+    .first();
   await expect(button).toBeVisible();
   await button.focus();
   await page.keyboard.press("Tab");
@@ -91,7 +117,10 @@ test("keyboard operation, visible focus, and overlay focus recovery", async ({ p
   }
   await expect(button).toBeFocused();
   await expect(button).toHaveCSS("outline-width", "2px");
-  await button.screenshot({ path: info.outputPath("button-keyboard-focus.png"), animations: "disabled" });
+  await button.screenshot({
+    path: info.outputPath("button-keyboard-focus.png"),
+    animations: "disabled",
+  });
 
   await page.goto("/en/components/dialog");
   const trigger = page.getByRole("button", { name: "Edit profile", exact: true });
@@ -101,10 +130,17 @@ test("keyboard operation, visible focus, and overlay focus recovery", async ({ p
   for (let index = 0; index < 4; index++) {
     await page.keyboard.press("Tab");
     // Focus guards may briefly receive Tab before returning focus inside the modal.
-    await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]'))),
-      { timeout: 3_000 }).toBe(true);
+    await expect
+      .poll(
+        () => page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]'))),
+        { timeout: 3_000 },
+      )
+      .toBe(true);
   }
-  await dialog.screenshot({ path: info.outputPath("dialog-focus-trap.png"), animations: "disabled" });
+  await dialog.screenshot({
+    path: info.outputPath("dialog-focus-trap.png"),
+    animations: "disabled",
+  });
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -155,7 +191,9 @@ test("reduced motion, responsive reflow, and forced colors", async ({ page }, in
   }
 });
 
-test("real touch emulation opens navigation and modal without losing overlay targets", async ({ page }, info) => {
+test("real touch emulation opens navigation and modal without losing overlay targets", async ({
+  page,
+}, info) => {
   test.skip(!info.project.use.hasTouch, "This profile has no touch digitizer.");
   await page.goto("/en/components/button");
   const open = page.getByRole("button", { name: "Open docs menu" });
@@ -190,7 +228,7 @@ if (fullCatalog) {
   for (const name of components) {
     test(`cross-engine catalog: ${name}`, async ({ page }, info) => {
       const errors: string[] = [];
-      page.on("pageerror", error => errors.push(error.message));
+      page.on("pageerror", (error) => errors.push(error.message));
       const response = await page.goto(`/en/components/${name}`);
       expect(response?.status()).toBe(200);
       await expect(page.locator("h1").first()).toBeVisible();
@@ -199,13 +237,17 @@ if (fullCatalog) {
       await page.evaluate(() => document.fonts.ready);
       await noDocumentOverflow(page);
       // Base UI renders focus-inert aria-hidden native mirrors; these are not in the accessibility tree.
-      const controls = panel.locator('button:not([aria-hidden="true"]), [role="button"]:not(button):not([aria-hidden="true"]), input:not([type="hidden"]):not([aria-hidden="true"]), textarea:not([aria-hidden="true"]), select:not([aria-hidden="true"]), [role="switch"]:not([aria-hidden="true"]), [role="slider"]:not([aria-hidden="true"])');
+      const controls = panel.locator(
+        'button:not([aria-hidden="true"]), [role="button"]:not(button):not([aria-hidden="true"]), input:not([type="hidden"]):not([aria-hidden="true"]), textarea:not([aria-hidden="true"]), select:not([aria-hidden="true"]), [role="switch"]:not([aria-hidden="true"]), [role="slider"]:not([aria-hidden="true"])',
+      );
       const count = await controls.count();
       for (let i = 0; i < count; i++) {
         const control = controls.nth(i);
         if (await control.isVisible()) await expect(control).toHaveAccessibleName(/\S/);
       }
-      if (["button", "card", "checkbox", "input", "select", "tabs", "toggle", "dialog"].includes(name)) {
+      if (
+        ["button", "card", "checkbox", "input", "select", "tabs", "toggle", "dialog"].includes(name)
+      ) {
         await panel.screenshot({ path: info.outputPath(`${name}.png`), animations: "disabled" });
       }
       expect(errors).toEqual([]);
@@ -215,12 +257,15 @@ if (fullCatalog) {
   for (const slug of templateSlugs) {
     test(`cross-engine template: ${slug}`, async ({ page }, info) => {
       const errors: string[] = [];
-      page.on("pageerror", e => errors.push(e.message));
+      page.on("pageerror", (e) => errors.push(e.message));
       const response = await page.goto(`/en/templates/${slug}`);
       expect(response?.status()).toBe(200);
       await expect(page.locator("h1").first()).toBeVisible();
       await noDocumentOverflow(page);
-      await page.screenshot({ path: info.outputPath(`template-${slug}.png`), animations: "disabled" });
+      await page.screenshot({
+        path: info.outputPath(`template-${slug}.png`),
+        animations: "disabled",
+      });
       expect(errors).toEqual([]);
     });
   }

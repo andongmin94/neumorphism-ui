@@ -68,9 +68,6 @@ export function stripLocalePrefix(pathname: string): string {
   return stripped === "/" ? "/" : stripped.replace(/\/+$/, "");
 }
 
-export function switchLocaleHref(
-  pathname: string,
-  nextLocale: Locale,
-): string {
+export function switchLocaleHref(pathname: string, nextLocale: Locale): string {
   return localeHref(nextLocale, stripLocalePrefix(pathname));
 }

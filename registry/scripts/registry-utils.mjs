@@ -2,9 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const registryRoot = path.resolve(
-  fileURLToPath(new URL("..", import.meta.url)),
-);
+export const registryRoot = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 export const registryPath = path.join(registryRoot, "registry.json");
 
 const allowedItemTypes = new Set([
@@ -114,7 +112,10 @@ export function validateRegistry(registry) {
 
           const sourcePath = resolveSourcePath(file.path);
           assert(fs.existsSync(sourcePath), `${item.name} source file not found: ${file.path}`);
-          assert(fs.statSync(sourcePath).isFile(), `${item.name} source is not a file: ${file.path}`);
+          assert(
+            fs.statSync(sourcePath).isFile(),
+            `${item.name} source is not a file: ${file.path}`,
+          );
         }
       }
     }
@@ -150,16 +151,20 @@ export function validateRegistry(registry) {
         assert(dependencyName !== item.name, `${item.name} cannot depend on itself.`);
       }
     }
-    const byName = new Map(registry.items.map(item => [item.name, item]));
+    const byName = new Map(registry.items.map((item) => [item.name, item]));
     const visited = new Set();
     const visiting = [];
     function visit(name) {
       const cycleStart = visiting.indexOf(name);
-      assert(cycleStart === -1, `Registry dependency cycle: ${[...visiting.slice(cycleStart), name].join(" -> ")}`);
+      assert(
+        cycleStart === -1,
+        `Registry dependency cycle: ${[...visiting.slice(cycleStart), name].join(" -> ")}`,
+      );
       if (visited.has(name)) return;
       visiting.push(name);
       for (const dependency of byName.get(name).registryDependencies ?? []) {
-        if (dependency.startsWith("@neumorphism-ui/")) visit(dependency.slice("@neumorphism-ui/".length));
+        if (dependency.startsWith("@neumorphism-ui/"))
+          visit(dependency.slice("@neumorphism-ui/".length));
       }
       visiting.pop();
       visited.add(name);

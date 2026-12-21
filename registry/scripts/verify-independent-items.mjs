@@ -153,8 +153,16 @@ function fixture(directory, target, registryOrigin) {
     },
     registries: { "@neumorphism-ui": registryOrigin + "/r/{name}.json" },
   });
-  write(directory, "postcss.config.mjs", 'export default { plugins: { "@tailwindcss/postcss": {} } };\n');
-  write(directory, "src/globals.css", '@import "tailwindcss";\n@custom-variant dark (&:is(.dark *));\n');
+  write(
+    directory,
+    "postcss.config.mjs",
+    'export default { plugins: { "@tailwindcss/postcss": {} } };\n',
+  );
+  write(
+    directory,
+    "src/globals.css",
+    '@import "tailwindcss";\n@custom-variant dark (&:is(.dark *));\n',
+  );
 
   if (next) {
     write(
@@ -165,7 +173,7 @@ function fixture(directory, target, registryOrigin) {
     write(
       directory,
       "src/app/page.tsx",
-      'export default function Page() { return <main>Independent registry item</main>; }\n',
+      "export default function Page() { return <main>Independent registry item</main>; }\n",
     );
   } else {
     write(
@@ -178,11 +186,7 @@ function fixture(directory, target, registryOrigin) {
       "src/main.tsx",
       'import { createRoot } from "react-dom/client"; import "./globals.css"; import "pretendard/dist/web/variable/pretendardvariable.css"; createRoot(document.getElementById("root")!).render(<main>Independent registry item</main>);\n',
     );
-    write(
-      directory,
-      "src/vite-env.d.ts",
-      '/// <reference types="vite/client" />\n',
-    );
+    write(directory, "src/vite-env.d.ts", '/// <reference types="vite/client" />\n');
     write(
       directory,
       "vite.config.ts",
@@ -201,8 +205,16 @@ async function verifyItem(item, target, registryOrigin) {
     fixture(directory, target, registryOrigin);
     await run(npm, ["install", "--no-audit", "--no-fund"], directory, log);
     // Match the documented initialization: install the shared base once first.
-    await run(process.execPath, [cli, "add", "--yes", "--cwd", directory, "@neumorphism-ui/neumorphism-ui"], root, log);
-    assert.ok(fs.readFileSync(path.join(directory, "src/globals.css"), "utf8").includes("--neu-surface"), "Shared base tokens must be installed");
+    await run(
+      process.execPath,
+      [cli, "add", "--yes", "--cwd", directory, "@neumorphism-ui/neumorphism-ui"],
+      root,
+      log,
+    );
+    assert.ok(
+      fs.readFileSync(path.join(directory, "src/globals.css"), "utf8").includes("--neu-surface"),
+      "Shared base tokens must be installed",
+    );
     await run(
       process.execPath,
       [cli, "add", "--yes", "--cwd", directory, "@neumorphism-ui/" + item.name],
@@ -223,10 +235,18 @@ async function verifyItem(item, target, registryOrigin) {
 const records = [];
 const queue = [...selected];
 async function worker(registryOrigin) {
-  for (let item; (item = queue.shift()); ) {
-    const targets = item.name.startsWith("template-") || item.categories?.includes("template") ? ["next"] : ["next", "vite"];
+  for (let item; (item = queue.shift());) {
+    const targets =
+      item.name.startsWith("template-") || item.categories?.includes("template")
+        ? ["next"]
+        : ["next", "vite"];
     for (const target of targets) {
-      const record = { ...await verifyItem(item, target, registryOrigin), registryOrigin, source: "generated", sourceCommit: process.env.GITHUB_SHA ?? null };
+      const record = {
+        ...(await verifyItem(item, target, registryOrigin)),
+        registryOrigin,
+        source: "generated",
+        sourceCommit: process.env.GITHUB_SHA ?? null,
+      };
       records.push(record);
       console.log(
         (record.passed ? "PASS" : "FAIL") +

@@ -3,10 +3,13 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const cardVariants = {
-  raised: "border-transparent bg-[var(--neu-surface)] [background-image:var(--neu-fill-raised)] shadow-[var(--neu-shadow-plate)]",
-  accent: "border-transparent bg-[var(--primary)] [background-image:var(--neu-fill-primary)] shadow-[var(--neu-shadow-plate)] [--card-foreground:var(--primary-foreground)] [&_[data-slot=card-description]]:text-[var(--primary-foreground)]",
+  raised:
+    "border-transparent bg-[var(--neu-surface)] [background-image:var(--neu-fill-raised)] shadow-[var(--neu-shadow-plate)]",
+  accent:
+    "border-transparent bg-[var(--primary)] [background-image:var(--neu-fill-primary)] shadow-[var(--neu-shadow-plate)] [--card-foreground:var(--primary-foreground)] [&_[data-slot=card-description]]:text-[var(--primary-foreground)]",
   soft: "bg-[var(--neu-surface-soft)] shadow-none",
-  inset: "bg-[var(--neu-surface)] [background-image:var(--neu-fill-inset)] shadow-[var(--neu-shadow-inset)]",
+  inset:
+    "bg-[var(--neu-surface)] [background-image:var(--neu-fill-inset)] shadow-[var(--neu-shadow-inset)]",
   flat: "border border-[color:var(--border)] bg-[var(--neu-surface)]",
 } as const;
 
@@ -48,7 +51,10 @@ function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
   return (
     <h3
       data-slot="card-title"
-      className={cn("min-w-0 text-base font-semibold leading-6 tracking-tight [overflow-wrap:anywhere]", className)}
+      className={cn(
+        "min-w-0 text-base font-semibold leading-6 tracking-tight [overflow-wrap:anywhere]",
+        className,
+      )}
       {...props}
     />
   );
@@ -58,7 +64,10 @@ function CardDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="card-description"
-      className={cn("min-w-0 text-sm leading-relaxed text-[var(--muted-foreground)] [overflow-wrap:anywhere]", className)}
+      className={cn(
+        "min-w-0 text-sm leading-relaxed text-[var(--muted-foreground)] [overflow-wrap:anywhere]",
+        className,
+      )}
       {...props}
     />
   );

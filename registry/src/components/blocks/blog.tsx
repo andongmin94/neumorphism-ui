@@ -105,12 +105,7 @@ function postHref(basePath: string, slug: string) {
   return basePath.replace(/\/$/, "") + "/" + encodeURIComponent(slug);
 }
 
-export function Blog({
-  posts,
-  basePath = "/blog",
-  locale = "en",
-  className,
-}: BlogProps) {
+export function Blog({ posts, basePath = "/blog", locale = "en", className }: BlogProps) {
   const t = copy[locale];
   const [query, setQuery] = React.useState("");
   const [topic, setTopic] = React.useState<string | null>(null);
@@ -121,10 +116,7 @@ export function Blog({
   const searchId = React.useId();
   const searchRef = React.useRef<HTMLInputElement>(null);
 
-  const topics = React.useMemo(
-    () => Array.from(new Set(posts.map((post) => post.topic))),
-    [posts],
-  );
+  const topics = React.useMemo(() => Array.from(new Set(posts.map((post) => post.topic))), [posts]);
 
   React.useEffect(() => {
     if (topic !== null && !topics.includes(topic)) setTopic(null);
@@ -140,8 +132,10 @@ export function Blog({
       })
       .sort((a, b) => {
         if (sort === "shortest") {
-          return (a.readTimeMinutes ?? Number.MAX_SAFE_INTEGER) -
-            (b.readTimeMinutes ?? Number.MAX_SAFE_INTEGER);
+          return (
+            (a.readTimeMinutes ?? Number.MAX_SAFE_INTEGER) -
+            (b.readTimeMinutes ?? Number.MAX_SAFE_INTEGER)
+          );
         }
         return sort === "oldest"
           ? Date.parse(a.publishedAt) - Date.parse(b.publishedAt)
@@ -163,12 +157,13 @@ export function Blog({
     >
       <header className="grid gap-3">
         <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t.title}</h2>
-        <p className="max-w-xl text-sm leading-relaxed text-[var(--muted-foreground)]">
-          {t.intro}
-        </p>
+        <p className="max-w-xl text-sm leading-relaxed text-[var(--muted-foreground)]">{t.intro}</p>
       </header>
 
-      <section aria-busy={!hydrated} className="grid gap-4 rounded-[var(--neu-radius-surface)] border border-[color:var(--neu-edge)] bg-transparent py-4 shadow-none">
+      <section
+        aria-busy={!hydrated}
+        className="grid gap-4 rounded-[var(--neu-radius-surface)] border border-[color:var(--neu-edge)] bg-transparent py-4 shadow-none"
+      >
         <div className="grid gap-2">
           <label htmlFor={searchId} className="text-xs font-semibold">
             {t.search}
@@ -185,7 +180,15 @@ export function Blog({
               placeholder={t.placeholder}
             />
             {query ? (
-              <Button type="button" variant="soft" disabled={!hydrated} onClick={() => { setQuery(""); searchRef.current?.focus(); }}>
+              <Button
+                type="button"
+                variant="soft"
+                disabled={!hydrated}
+                onClick={() => {
+                  setQuery("");
+                  searchRef.current?.focus();
+                }}
+              >
                 {t.clear}
               </Button>
             ) : null}
@@ -221,7 +224,11 @@ export function Blog({
 
           <label className="grid min-w-44 gap-1 text-xs font-semibold">
             {t.sort}
-            <Select disabled={!hydrated} value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}>
+            <Select
+              disabled={!hydrated}
+              value={sort}
+              onChange={(event) => setSort(event.target.value as typeof sort)}
+            >
               <SelectItem value="newest">{t.newest}</SelectItem>
               <SelectItem value="oldest">{t.oldest}</SelectItem>
               <SelectItem value="shortest">{t.shortest}</SelectItem>
@@ -241,7 +248,10 @@ export function Blog({
               <article className="grid gap-3 rounded-[var(--neu-radius-surface)] border border-[color:var(--neu-edge)] bg-[var(--neu-surface)] p-5 [box-shadow:var(--neu-shadow-raised-sm)]">
                 <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
                   <time dateTime={post.publishedAt}>{post.publishedLabel ?? post.publishedAt}</time>
-                  <span>{post.topic}{post.readTimeMinutes ? " · " + post.readTimeMinutes + " " + t.read : ""}</span>
+                  <span>
+                    {post.topic}
+                    {post.readTimeMinutes ? " · " + post.readTimeMinutes + " " + t.read : ""}
+                  </span>
                 </div>
                 <h3 className="text-xl font-semibold">
                   <a
@@ -251,7 +261,9 @@ export function Blog({
                     {post.title}
                   </a>
                 </h3>
-                <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">{post.summary}</p>
+                <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
+                  {post.summary}
+                </p>
               </article>
             </li>
           ))}
@@ -259,7 +271,9 @@ export function Blog({
       ) : (
         <div className="grid justify-items-center gap-4 rounded-[var(--neu-radius-surface)] border border-dashed border-[var(--border)] py-10">
           <p className="text-sm text-[var(--muted-foreground)]">{t.noResults}</p>
-          <Button type="button" disabled={!hydrated} onClick={resetFilters}>{t.reset}</Button>
+          <Button type="button" disabled={!hydrated} onClick={resetFilters}>
+            {t.reset}
+          </Button>
         </div>
       )}
     </section>

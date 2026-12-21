@@ -11,8 +11,7 @@ type DropdownMenuPositionerProps = Pick<
   "align" | "alignOffset" | "side" | "sideOffset"
 >;
 
-type DropdownMenuContentProps = DropdownMenuPrimitive.Popup.Props &
-  DropdownMenuPositionerProps;
+type DropdownMenuContentProps = DropdownMenuPrimitive.Popup.Props & DropdownMenuPositionerProps;
 
 function DropdownMenu<Payload>(props: DropdownMenuPrimitive.Root.Props<Payload>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
@@ -105,7 +104,19 @@ function DropdownMenuCheckboxItem({
     >
       <span className="pointer-events-none absolute start-2.5 grid size-4 place-items-center text-[var(--neu-accent-ink)]">
         <DropdownMenuPrimitive.CheckboxItemIndicator>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m5 12 4 4L19 6" />
+          </svg>
         </DropdownMenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -133,7 +144,9 @@ function DropdownMenuRadioItem({
     >
       <span className="pointer-events-none absolute start-2.5 grid size-4 place-items-center text-[var(--neu-accent-ink)]">
         <DropdownMenuPrimitive.RadioItemIndicator>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4" /></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="4" />
+          </svg>
         </DropdownMenuPrimitive.RadioItemIndicator>
       </span>
       {children}
@@ -161,10 +174,7 @@ function DropdownMenuLabel({
   );
 }
 
-function DropdownMenuSeparator({
-  className,
-  ...props
-}: DropdownMenuPrimitive.Separator.Props) {
+function DropdownMenuSeparator({ className, ...props }: DropdownMenuPrimitive.Separator.Props) {
   return (
     <DropdownMenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
@@ -213,7 +223,18 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <svg aria-hidden="true" className="ms-auto size-4 shrink-0 text-[var(--muted-foreground)] rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+      <svg
+        aria-hidden="true"
+        className="ms-auto size-4 shrink-0 text-[var(--muted-foreground)] rtl:rotate-180"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m9 5 7 7-7 7" />
+      </svg>
     </DropdownMenuPrimitive.SubmenuTrigger>
   );
 }

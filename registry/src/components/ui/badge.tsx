@@ -5,12 +5,10 @@ import { cn } from "@/lib/utils";
 const badgeVariants = {
   default:
     "border-[color:var(--neu-edge)] bg-[var(--neu-surface)] text-[var(--foreground)] shadow-none",
-  primary:
-    "border-transparent bg-[var(--neu-selected)] text-[var(--neu-accent-ink)] shadow-none",
+  primary: "border-transparent bg-[var(--neu-selected)] text-[var(--neu-accent-ink)] shadow-none",
   soft: "border-transparent bg-[var(--neu-surface-low)] text-[var(--muted-foreground)]",
   outline: "border-[color:var(--border)] bg-transparent text-[var(--foreground)]",
-  destructive:
-    "border-transparent bg-[color:var(--destructive)]/12 text-[var(--neu-error-text)]",
+  destructive: "border-transparent bg-[color:var(--destructive)]/12 text-[var(--neu-error-text)]",
 } as const;
 
 type BadgeVariant = keyof typeof badgeVariants;

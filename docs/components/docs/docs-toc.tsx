@@ -9,13 +9,7 @@ type DocsTocItem = {
   label: string;
 };
 
-export function DocsToc({
-  items,
-  label,
-}: {
-  items: readonly DocsTocItem[];
-  label?: string;
-}) {
+export function DocsToc({ items, label }: { items: readonly DocsTocItem[]; label?: string }) {
   const { messages } = useLocale();
   const [activeHref, setActiveHref] = React.useState(items[0]?.href ?? "");
   const visibleLabel = label ?? messages.common.onThisPage;
@@ -27,9 +21,10 @@ export function DocsToc({
     if (!sections.length) return;
 
     // Native anchors include document padding as well as the section margin.
-    const scrollOffset = Number.parseFloat(
-      getComputedStyle(document.documentElement).scrollPaddingTop,
-    ) + Number.parseFloat(getComputedStyle(sections[0]).scrollMarginTop) + 1;
+    const scrollOffset =
+      Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) +
+      Number.parseFloat(getComputedStyle(sections[0]).scrollMarginTop) +
+      1;
     const updateActive = () => {
       let current = sections[0];
       for (const section of sections) {
@@ -40,7 +35,8 @@ export function DocsToc({
       if (
         window.location.hash === `#${last.id}` &&
         window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
-      ) current = last;
+      )
+        current = last;
       if (current) setActiveHref(`#${current.id}`);
     };
     const observer = new IntersectionObserver(updateActive, {

@@ -28,13 +28,38 @@ export default function TemplatesPage({ lang }: { lang: string }) {
   const t = templateCopy[locale];
   const page = pageCopy[locale];
   const items: TemplateCard[] = [
-    { slug: "dashboard", registry: "template-analytics", title: t.dashboard, description: t.dashboardBody },
-    { slug: "settings", registry: "template-settings", title: t.settings, description: t.settingsBody },
-    { slug: "data-manager", registry: "template-data-manager", title: t.records, description: t.recordsBody },
+    {
+      slug: "dashboard",
+      registry: "template-analytics",
+      title: t.dashboard,
+      description: t.dashboardBody,
+    },
+    {
+      slug: "settings",
+      registry: "template-settings",
+      title: t.settings,
+      description: t.settingsBody,
+    },
+    {
+      slug: "data-manager",
+      registry: "template-data-manager",
+      title: t.records,
+      description: t.recordsBody,
+    },
     { slug: "link-hub", registry: "template-link-hub", title: t.links, description: t.linksBody },
-    { slug: "portfolio", registry: "template-portfolio", title: t.portfolio, description: t.portfolioBody },
+    {
+      slug: "portfolio",
+      registry: "template-portfolio",
+      title: t.portfolio,
+      description: t.portfolioBody,
+    },
     { slug: "blog", registry: "template-blog", title: t.blog, description: t.blogBody },
-    { slug: "blog-post", registry: "template-blog-post", title: t.blogPost, description: t.blogPostBody },
+    {
+      slug: "blog-post",
+      registry: "template-blog-post",
+      title: t.blogPost,
+      description: t.blogPostBody,
+    },
     { slug: "cms", registry: "template-cms", title: t.cms, description: t.cmsBody },
   ];
 
@@ -64,11 +89,21 @@ export default function TemplatesPage({ lang }: { lang: string }) {
               <p className={styles.description}>{item.description}</p>
               <div className={styles.footer}>
                 <code className={styles.identifier}>@neumorphism-ui/{item.registry}</code>
-                <Link className={`template-card-link ${styles.link}`}
+                <Link
+                  className={`template-card-link ${styles.link}`}
                   href={localeHref(locale, `/templates/${item.slug}`)}
-                  aria-label={`${page.open}: ${item.title}`}>
+                  aria-label={`${page.open}: ${item.title}`}
+                >
                   {page.open}
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="M5 12h14m-6-6 6 6-6 6" />
                   </svg>
                 </Link>

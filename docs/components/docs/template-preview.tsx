@@ -22,13 +22,7 @@ export type TemplateSlug =
   | "blog-post"
   | "cms";
 
-export function TemplatePreview({
-  slug,
-  locale,
-}: {
-  slug: TemplateSlug;
-  locale: Locale;
-}) {
+export function TemplatePreview({ slug, locale }: { slug: TemplateSlug; locale: Locale }) {
   let content;
 
   switch (slug) {
@@ -48,10 +42,22 @@ export function TemplatePreview({
       content = <PortfolioExample locale={locale} />;
       break;
     case "blog":
-      content = <Blog posts={demoBlogArticles[locale]} locale={locale} basePath={localeHref(locale, "/templates/blog")} />;
+      content = (
+        <Blog
+          posts={demoBlogArticles[locale]}
+          locale={locale}
+          basePath={localeHref(locale, "/templates/blog")}
+        />
+      );
       break;
     case "blog-post":
-      content = <BlogPost post={demoBlogArticles[locale][0]} locale={locale} backHref={localeHref(locale, "/templates/blog")} />;
+      content = (
+        <BlogPost
+          post={demoBlogArticles[locale][0]}
+          locale={locale}
+          backHref={localeHref(locale, "/templates/blog")}
+        />
+      );
       break;
     case "cms":
       content = <CmsExample locale={locale} />;

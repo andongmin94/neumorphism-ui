@@ -23,7 +23,6 @@ import {
   themePresets,
 } from "@/components/docs/theme-config";
 
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@neumorphism-ui/registry/ui/tabs";
 
 import { ToggleGroup, ToggleGroupItem } from "@neumorphism-ui/registry/ui/toggle-group";
@@ -38,13 +37,7 @@ const sectionNavigationLabel = {
   zh: "主题工作区",
 } as const;
 
-function ControlGroup({
-  children,
-  label,
-}: {
-  children: React.ReactNode;
-  label: string;
-}) {
+function ControlGroup({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <fieldset className="theme-control-group">
       <legend>{label}</legend>
@@ -92,16 +85,12 @@ export function ThemeStudio() {
     { id: "bottom-left", label: copy.bottomLeft, path: "M6 18 18 6M8 6h10v10" },
     { id: "bottom-right", label: copy.bottomRight, path: "M18 18 6 6M6 16V6h10" },
   ];
-  const [settings, setSettings] =
-    React.useState<ThemeSettings>(defaultThemeSettings);
+  const [settings, setSettings] = React.useState<ThemeSettings>(defaultThemeSettings);
   const [ready, setReady] = React.useState(false);
   const [previewMode, setPreviewMode] = React.useState<PreviewMode>("light");
   const preset = getThemePreset(settings.presetId);
   const accent = settings.accent ?? preset[previewMode].primary;
-  const generatedCss = React.useMemo(
-    () => buildThemeCss(settings),
-    [settings],
-  );
+  const generatedCss = React.useMemo(() => buildThemeCss(settings), [settings]);
   const previewStyle = React.useMemo(
     () =>
       ({
@@ -160,11 +149,7 @@ export function ThemeStudio() {
           <div>
             <h2>{copy.settings}</h2>
             <span>
-              {preset.name} ·{" "}
-              {
-                depthOptions.find((option) => option.id === settings.depth)
-                  ?.summary
-              }
+              {preset.name} · {depthOptions.find((option) => option.id === settings.depth)?.summary}
             </span>
           </div>
           <button onClick={resetTheme} type="button">
@@ -200,7 +185,21 @@ export function ThemeStudio() {
                 />
                 <strong>{item.name}</strong>
                 {settings.presetId === item.id ? (
-                  <span className="theme-preset-check" aria-hidden="true"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg></span>
+                  <span className="theme-preset-check" aria-hidden="true">
+                    <svg
+                      aria-hidden="true"
+                      width="10"
+                      height="10"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="m5 12 4 4L19 6" />
+                    </svg>
+                  </span>
                 ) : null}
               </button>
             ))}
@@ -213,19 +212,14 @@ export function ThemeStudio() {
               <span className="sr-only">{copy.accent}</span>
               <input
                 aria-label={copy.accent}
-                onChange={(event) =>
-                  updateSettings({ accent: event.target.value })
-                }
+                onChange={(event) => updateSettings({ accent: event.target.value })}
                 type="color"
                 value={accent}
               />
               <code>{accent.toUpperCase()}</code>
             </label>
             {settings.accent ? (
-              <button
-                onClick={() => updateSettings({ accent: null })}
-                type="button"
-              >
+              <button onClick={() => updateSettings({ accent: null })} type="button">
                 {copy.defaultValue}
               </button>
             ) : null}
@@ -233,22 +227,52 @@ export function ThemeStudio() {
         </ControlGroup>
 
         <ControlGroup label={copy.depth}>
-          <ToggleGroup className={styles.choices} aria-label={copy.depth} data-theme-choice="depth"
-            value={[String(settings.depth)]} onValueChange={(value) => { if (value[0]) updateSettings({ depth: value[0] as ThemeDepth }); }}>
+          <ToggleGroup
+            className={styles.choices}
+            aria-label={copy.depth}
+            data-theme-choice="depth"
+            value={[String(settings.depth)]}
+            onValueChange={(value) => {
+              if (value[0]) updateSettings({ depth: value[0] as ThemeDepth });
+            }}
+          >
             {depthOptions.map((option) => (
-              <ToggleGroupItem key={option.id} value={option.id}>{option.label}</ToggleGroupItem>
+              <ToggleGroupItem key={option.id} value={option.id}>
+                {option.label}
+              </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </ControlGroup>
 
         <ControlGroup label={copy.light}>
-          <ToggleGroup className={`theme-direction-grid ${styles.directions}`} aria-label={copy.light}
-            value={[settings.lightDirection]} onValueChange={(value) => {
+          <ToggleGroup
+            className={`theme-direction-grid ${styles.directions}`}
+            aria-label={copy.light}
+            value={[settings.lightDirection]}
+            onValueChange={(value) => {
               if (value[0]) updateSettings({ lightDirection: value[0] as ThemeLightDirection });
-            }}>
+            }}
+          >
             {directionOptions.map((option) => (
-              <ToggleGroupItem key={option.id} value={option.id} aria-label={option.label} title={option.label}>
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={option.path} /></svg>
+              <ToggleGroupItem
+                key={option.id}
+                value={option.id}
+                aria-label={option.label}
+                title={option.label}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d={option.path} />
+                </svg>
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
@@ -260,9 +284,7 @@ export function ThemeStudio() {
               aria-label={copy.radius}
               max="32"
               min="8"
-              onChange={(event) =>
-                updateSettings({ surfaceRadius: Number(event.target.value) })
-              }
+              onChange={(event) => updateSettings({ surfaceRadius: Number(event.target.value) })}
               step="2"
               type="range"
               value={settings.surfaceRadius}
@@ -272,19 +294,37 @@ export function ThemeStudio() {
         </ControlGroup>
 
         <ControlGroup label={copy.controlShape}>
-          <ToggleGroup className={styles.choices} aria-label={copy.controlShape} data-theme-choice="controlShape"
-            value={[String(settings.controlShape)]} onValueChange={(value) => { if (value[0]) updateSettings({ controlShape: value[0] as ThemeControlShape }); }}>
+          <ToggleGroup
+            className={styles.choices}
+            aria-label={copy.controlShape}
+            data-theme-choice="controlShape"
+            value={[String(settings.controlShape)]}
+            onValueChange={(value) => {
+              if (value[0]) updateSettings({ controlShape: value[0] as ThemeControlShape });
+            }}
+          >
             {shapeOptions.map((option) => (
-              <ToggleGroupItem key={option.id} value={option.id}>{option.label}</ToggleGroupItem>
+              <ToggleGroupItem key={option.id} value={option.id}>
+                {option.label}
+              </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </ControlGroup>
 
         <ControlGroup label={copy.motion}>
-          <ToggleGroup className={styles.choices} aria-label={copy.motion} data-theme-choice="motion"
-            value={[String(settings.motion)]} onValueChange={(value) => { if (value[0]) updateSettings({ motion: Number(value[0]) as ThemeMotion }); }}>
+          <ToggleGroup
+            className={styles.choices}
+            aria-label={copy.motion}
+            data-theme-choice="motion"
+            value={[String(settings.motion)]}
+            onValueChange={(value) => {
+              if (value[0]) updateSettings({ motion: Number(value[0]) as ThemeMotion });
+            }}
+          >
             {([120, 180, 260] as ThemeMotion[]).map((motion) => (
-              <ToggleGroupItem key={motion} value={String(motion)}>{motion}ms</ToggleGroupItem>
+              <ToggleGroupItem key={motion} value={String(motion)}>
+                {motion}ms
+              </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </ControlGroup>
@@ -296,14 +336,20 @@ export function ThemeStudio() {
             <strong>{copy.preview}</strong>
             <small>{copy.previewCaption}</small>
           </div>
-          <ToggleGroup className="theme-preview-mode" aria-label={copy.previewTheme}
-            value={[previewMode]} onValueChange={(value) => {
+          <ToggleGroup
+            className="theme-preview-mode"
+            aria-label={copy.previewTheme}
+            value={[previewMode]}
+            onValueChange={(value) => {
               if (value[0]) setThemeMode(value[0] as PreviewMode);
-            }}>
+            }}
+          >
             <ToggleGroupItem value="light">Light</ToggleGroupItem>
             <ToggleGroupItem value="dark">Dark</ToggleGroupItem>
           </ToggleGroup>
-          <span>{preset.name} · {depthOptions.find((option) => option.id === settings.depth)?.label}</span>
+          <span>
+            {preset.name} · {depthOptions.find((option) => option.id === settings.depth)?.label}
+          </span>
         </div>
 
         <ThemePreview copy={copy} locale={locale} previewMode={previewMode} style={previewStyle} />
@@ -319,11 +365,7 @@ export function ThemeStudio() {
           <TabsContent value="css">
             <p>{copy.cssBody}</p>
             <div className="theme-output-code">
-              <DynamicCode lang="css"
-                code={generatedCss}
-                label={copy.cssLabel}
-                multiline
-              />
+              <DynamicCode lang="css" code={generatedCss} label={copy.cssLabel} multiline />
             </div>
           </TabsContent>
           <TabsContent value="registry">
@@ -331,14 +373,16 @@ export function ThemeStudio() {
             <div className="theme-registry-commands">
               <div>
                 <span>{copy.dryRun}</span>
-                <DynamicCode lang="bash"
+                <DynamicCode
+                  lang="bash"
                   code={`${getInstallCommand(preset.registryName)} --dry-run`}
                   label={`${preset.name} · ${copy.dryRun}`}
                 />
               </div>
               <div>
                 <span>{copy.install}</span>
-                <DynamicCode lang="bash"
+                <DynamicCode
+                  lang="bash"
                   code={getInstallCommand(preset.registryName)}
                   label={`${preset.name} · ${copy.install}`}
                 />

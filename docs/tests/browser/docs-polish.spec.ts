@@ -14,18 +14,27 @@ test("GitHub cache shares concurrent requests, expires at one hour and permits r
   let requests = 0;
   let stored: string | null = null;
   let finish!: (response: Response) => void;
-  const response = new Promise<Response>(resolve => { finish = resolve; });
+  const response = new Promise<Response>((resolve) => {
+    finish = resolve;
+  });
   try {
     Reflect.deleteProperty(globalThis, "window");
-    globalThis.fetch = async () => { requests++; return response; };
+    globalThis.fetch = async () => {
+      requests++;
+      return response;
+    };
     expect(await getGitHubStars()).toBeNull();
     expect(requests).toBe(0);
     Object.defineProperty(globalThis, "window", {
       configurable: true,
-      value: { localStorage: {
-        getItem: () => stored,
-        setItem: (_key: string, value: string) => { stored = value; },
-      } },
+      value: {
+        localStorage: {
+          getItem: () => stored,
+          setItem: (_key: string, value: string) => {
+            stored = value;
+          },
+        },
+      },
     });
     Date.now = () => now;
     const first = getGitHubStars();
@@ -39,11 +48,17 @@ test("GitHub cache shares concurrent requests, expires at one hour and permits r
     expect(await getGitHubStars()).toBe(1287);
     expect(requests).toBe(1);
     now++;
-    globalThis.fetch = async () => { requests++; return new Response(null, { status: 403 }); };
+    globalThis.fetch = async () => {
+      requests++;
+      return new Response(null, { status: 403 });
+    };
     expect(await getGitHubStars()).toBe(1287);
     expect(requests).toBe(2);
     expect(JSON.parse(stored!).fetchedAt).toBe(now - starsCacheDuration);
-    globalThis.fetch = async () => { requests++; return Response.json({ stargazers_count: 1288 }); };
+    globalThis.fetch = async () => {
+      requests++;
+      return Response.json({ stargazers_count: 1288 });
+    };
     expect(await getGitHubStars()).toBe(1288);
     expect(requests).toBe(3);
     expect(JSON.parse(stored!)).toEqual({ count: 1288, fetchedAt: now });
@@ -55,12 +70,19 @@ test("GitHub cache shares concurrent requests, expires at one hour and permits r
   }
 });
 
-for (const [count, displayed] of [[0, "0"], [1287, "1.3K"]] as const) {
-  test(`GitHub action renders ${count} actual stars without hiding the mobile count`, async ({ page }) => {
-    await page.route(githubStarsUrl, route => route.fulfill({
-      headers: githubApiHeaders,
-      json: { stargazers_count: count },
-    }));
+for (const [count, displayed] of [
+  [0, "0"],
+  [1287, "1.3K"],
+] as const) {
+  test(`GitHub action renders ${count} actual stars without hiding the mobile count`, async ({
+    page,
+  }) => {
+    await page.route(githubStarsUrl, (route) =>
+      route.fulfill({
+        headers: githubApiHeaders,
+        json: { stargazers_count: count },
+      }),
+    );
     await page.goto("/en");
     const link = page.locator("[data-github-repository]");
     await expect(link).toHaveAttribute("data-state", "ready");
@@ -75,13 +97,17 @@ for (const [count, displayed] of [[0, "0"], [1287, "1.3K"]] as const) {
     const size = await mark.boundingBox();
     expect(size?.width).toBe(20);
     expect(size?.height).toBe(20);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
   });
 }
 
 for (const count of [null, -1]) {
   test(`GitHub unavailable count remains honest: ${count}`, async ({ page }) => {
-    await page.route(githubStarsUrl, route => route.fulfill({ headers: githubApiHeaders, json: { stargazers_count: count } }));
+    await page.route(githubStarsUrl, (route) =>
+      route.fulfill({ headers: githubApiHeaders, json: { stargazers_count: count } }),
+    );
     await page.goto("/en");
     const link = page.locator("[data-github-repository]");
     await expect(link).toHaveAttribute("data-state", "unavailable");
@@ -93,14 +119,17 @@ for (const count of [null, -1]) {
 
 test("GitHub count is cached for a reload without another upstream request", async ({ page }) => {
   let requests = 0;
-  await page.route(githubStarsUrl, route => {
+  await page.route(githubStarsUrl, (route) => {
     requests++;
     return route.fulfill({ headers: githubApiHeaders, json: { stargazers_count: 1287 } });
   });
   await page.goto("/en");
   const link = page.locator("[data-github-repository]");
   await expect(link).toHaveAccessibleName(/1,287 stars/);
-  const stored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), starsCacheKey);
+  const stored = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)!),
+    starsCacheKey,
+  );
   expect(stored.count).toBe(1287);
   expect(Date.now() - stored.fetchedAt).toBeLessThan(starsCacheDuration);
   await page.reload();
@@ -110,54 +139,82 @@ test("GitHub count is cached for a reload without another upstream request", asy
 });
 
 test("GitHub count refreshes an expired persisted cache", async ({ page }) => {
-  await page.addInitScript(({ key, duration }) => {
-    localStorage.setItem(key, JSON.stringify({ count: 12, fetchedAt: Date.now() - duration - 1000 }));
-  }, { key: starsCacheKey, duration: starsCacheDuration });
+  await page.addInitScript(
+    ({ key, duration }) => {
+      localStorage.setItem(
+        key,
+        JSON.stringify({ count: 12, fetchedAt: Date.now() - duration - 1000 }),
+      );
+    },
+    { key: starsCacheKey, duration: starsCacheDuration },
+  );
   let requests = 0;
-  await page.route(githubStarsUrl, route => {
+  await page.route(githubStarsUrl, (route) => {
     requests++;
     return route.fulfill({ headers: githubApiHeaders, json: { stargazers_count: 1287 } });
   });
   await page.goto("/en");
   await expect(page.locator("[data-github-repository]")).toHaveAccessibleName(/1,287 stars/);
-  const stored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), starsCacheKey);
+  const stored = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)!),
+    starsCacheKey,
+  );
   expect(stored.count).toBe(1287);
   expect(Date.now() - stored.fetchedAt).toBeLessThan(starsCacheDuration);
   expect(requests).toBe(1);
 });
 
 for (const failure of ["http", "network"] as const) {
-  test(`GitHub ${failure} failure keeps the expired last success and repository link`, async ({ page }) => {
-    await page.addInitScript(({ key, duration }) => {
-      localStorage.setItem(key, JSON.stringify({ count: 1287, fetchedAt: Date.now() - duration - 1000 }));
-    }, { key: starsCacheKey, duration: starsCacheDuration });
-    await page.route(githubStarsUrl, route => failure === "http"
-      ? route.fulfill({ status: 403, headers: githubApiHeaders, json: { message: "API rate limit exceeded" } })
-      : route.abort("failed"));
+  test(`GitHub ${failure} failure keeps the expired last success and repository link`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      ({ key, duration }) => {
+        localStorage.setItem(
+          key,
+          JSON.stringify({ count: 1287, fetchedAt: Date.now() - duration - 1000 }),
+        );
+      },
+      { key: starsCacheKey, duration: starsCacheDuration },
+    );
+    await page.route(githubStarsUrl, (route) =>
+      failure === "http"
+        ? route.fulfill({
+            status: 403,
+            headers: githubApiHeaders,
+            json: { message: "API rate limit exceeded" },
+          })
+        : route.abort("failed"),
+    );
     await page.goto("/en");
     const link = page.locator("[data-github-repository]");
     await expect(link).toHaveAttribute("data-state", "ready");
     await expect(link).toHaveAccessibleName(/1,287 stars/);
     await expect(link.locator("[data-github-stars]")).toHaveText("1.3K");
     await expect(link).toHaveAttribute("href", "https://github.com/andongmin94/neumorphism-ui");
-    const stored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), starsCacheKey);
+    const stored = await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key)!),
+      starsCacheKey,
+    );
     expect(stored.count).toBe(1287);
     expect(Date.now() - stored.fetchedAt).toBeGreaterThanOrEqual(starsCacheDuration);
   });
 }
 
 test("GitHub failure without a cached success stays unavailable", async ({ page }) => {
-  await page.route(githubStarsUrl, route => route.abort("failed"));
+  await page.route(githubStarsUrl, (route) => route.abort("failed"));
   await page.goto("/en");
   const link = page.locator("[data-github-repository]");
   await expect(link).toHaveAttribute("data-state", "unavailable");
   await expect(link.locator("[data-github-stars]")).toHaveText("—");
   await expect(link).toHaveAccessibleName(/Star count unavailable/);
   await expect(link).toHaveAttribute("href", "https://github.com/andongmin94/neumorphism-ui");
-  expect(await page.evaluate(key => localStorage.getItem(key), starsCacheKey)).toBeNull();
+  expect(await page.evaluate((key) => localStorage.getItem(key), starsCacheKey)).toBeNull();
 });
 
-test("home uses installable controls and saves or resets the same workspace", async ({ page }, info) => {
+test("home uses installable controls and saves or resets the same workspace", async ({
+  page,
+}, info) => {
   await page.goto("/en");
   const showcase = page.locator("[data-home-showcase]");
   await expect(showcase.locator('[data-slot="card"]')).toHaveCount(1);
@@ -171,7 +228,9 @@ test("home uses installable controls and saves or resets the same workspace", as
   await expect(toggle).not.toBeChecked();
   await expect(showcase.getByRole("status")).toHaveText("Unsaved changes");
   await showcase.getByRole("button", { name: "Save workspace" }).click();
-  await expect(showcase.getByRole("status")).toHaveText("Saved for this page view. Nothing was sent.");
+  await expect(showcase.getByRole("status")).toHaveText(
+    "Saved for this page view. Nothing was sent.",
+  );
   await expect(reset).toBeDisabled();
   await input.fill("Not saved");
   await toggle.click();
@@ -180,7 +239,10 @@ test("home uses installable controls and saves or resets the same workspace", as
   await expect(input).toHaveValue("New studio");
   await expect(toggle).not.toBeChecked();
   await expect(showcase.getByRole("status")).toContainText("Changes discarded");
-  await expect(showcase.getByRole("link", { name: /CMS demo/ })).toHaveAttribute("href", "/en/templates/cms");
+  await expect(showcase.getByRole("link", { name: /CMS demo/ })).toHaveAttribute(
+    "href",
+    "/en/templates/cms",
+  );
   await showcase.screenshot({ path: info.outputPath("polish-workspace-saved.png") });
   await input.fill("   ");
   await showcase.getByRole("button", { name: "Save workspace" }).click();
@@ -196,7 +258,11 @@ test("home uses installable controls and saves or resets the same workspace", as
 test("directory slash and global search have one shortcut owner", async ({ page }, info) => {
   await page.goto("/en");
   // Static HTML is not proof that client keyboard listeners are installed.
-  await expect(page.locator("[data-github-repository]")).toHaveAttribute("data-state", /^(ready|unavailable)$/, { timeout: 10000 });
+  await expect(page.locator("[data-github-repository]")).toHaveAttribute(
+    "data-state",
+    /^(ready|unavailable)$/,
+    { timeout: 10000 },
+  );
   await page.keyboard.press("/");
   await expect(page.locator(".component-directory-search input")).toBeFocused();
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -247,7 +313,9 @@ test("search includes templates and recovers from an empty query result", async 
   await expect(dialog).toHaveCount(0);
 });
 
-test("search ranks API properties and opens the matching documentation section", async ({ page }) => {
+test("search ranks API properties and opens the matching documentation section", async ({
+  page,
+}) => {
   await page.goto("/en");
   await page.locator(".docs-search-trigger").click();
   const dialog = page.getByRole("dialog");
@@ -259,14 +327,18 @@ test("search ranks API properties and opens the matching documentation section",
   const accordion = dialog.locator('[data-href="/en/components/accordion#api-reference"]');
   await expect(accordion).toBeVisible();
   await accordion.click();
-  await expect(page).toHaveURL(url => url.pathname === "/en/components/accordion" && url.hash === "#api-reference");
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/en/components/accordion" && url.hash === "#api-reference",
+  );
   await expect(page.locator("#main-content")).toBeFocused();
   await expect(page.locator("#api-reference")).toBeInViewport();
 
   await page.locator(".docs-search-trigger").click();
   await input.fill("focusableWhenDisabled");
   await dialog.locator('[data-href="/en/components/toolbar#accessibility"]').click();
-  await expect(page).toHaveURL(url => url.pathname === "/en/components/toolbar" && url.hash === "#accessibility");
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/en/components/toolbar" && url.hash === "#accessibility",
+  );
   await expect(page.locator("#main-content")).toBeFocused();
   await expect(page.locator("#accessibility")).toBeInViewport();
 });
@@ -277,7 +349,9 @@ test("search includes localized documentation prose", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox").fill("비활성 항목도 기본적으로");
   await dialog.locator('[data-href="/ko/components/toolbar#accessibility"]').click();
-  await expect(page).toHaveURL(url => url.pathname === "/ko/components/toolbar" && url.hash === "#accessibility");
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/ko/components/toolbar" && url.hash === "#accessibility",
+  );
   await expect(page.locator("#accessibility")).toBeInViewport();
 });
 
@@ -289,9 +363,14 @@ test("header and showcase reflow at four widths in both modes", async ({ page },
       await page.emulateMedia({ colorScheme: mode });
       await page.goto("/en");
       await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator("[data-github-repository]")).toHaveAttribute("data-state", /ready|unavailable/);
+      await expect(page.locator("[data-github-repository]")).toHaveAttribute(
+        "data-state",
+        /ready|unavailable/,
+      );
       await expect(page.locator("[data-github-stars]")).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
       const brand = await page.locator(".site-brand").boundingBox();
       const actions = await page.locator(".site-actions").boundingBox();
       expect(brand!.x + brand!.width).toBeLessThanOrEqual(actions!.x);
@@ -305,18 +384,24 @@ test("header and showcase reflow at four widths in both modes", async ({ page },
   }
 });
 
-test("sidebar filter keeps a visible recessed target and keyboard focus", async ({ page }, info) => {
+test("sidebar filter keeps a visible recessed target and keyboard focus", async ({
+  page,
+}, info) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/en/components/button");
   const field = page.locator(".docs-site-sidebar .sidebar-filter");
   const input = field.getByRole("searchbox");
   await expect(input).toBeVisible();
-  expect(await field.evaluate(e => getComputedStyle(e).boxShadow)).toContain("inset");
+  expect(await field.evaluate((e) => getComputedStyle(e).boxShadow)).toContain("inset");
   await input.focus();
   await expect(field).toHaveCSS("outline-style", "solid");
   await expect(field).toHaveCSS("outline-width", "2px");
   await input.fill("dialog");
-  await expect(page.locator(".docs-site-sidebar .component-nav-list").getByRole("link", { name: "Dialog", exact: true })).toBeVisible();
+  await expect(
+    page
+      .locator(".docs-site-sidebar .component-nav-list")
+      .getByRole("link", { name: "Dialog", exact: true }),
+  ).toBeVisible();
   await field.screenshot({ path: info.outputPath("sidebar-search-focus.png") });
   await input.fill("no-such-component-1379");
   await expect(page.locator(".docs-site-sidebar .component-nav-list a")).toHaveCount(0);

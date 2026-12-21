@@ -185,7 +185,8 @@ export function Example() {
               <details>
                 <summary>{page.source}</summary>
                 {recipe.source.files.map((file) => (
-                  <CopyableCode lang="tsx"
+                  <CopyableCode
+                    lang="tsx"
                     code={file.content}
                     key={file.path}
                     label={file.target ?? file.path}

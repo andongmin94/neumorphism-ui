@@ -1,6 +1,10 @@
 import { localeDetails, type Locale } from "@/i18n/config";
 
-export function PageMetadata({ locale, title, description }: {
+export function PageMetadata({
+  locale,
+  title,
+  description,
+}: {
   locale: Locale;
   title: string;
   description: string;

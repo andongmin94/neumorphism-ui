@@ -10,13 +10,11 @@ const ko = {
       },
       {
         question: "설치 후 소스를 수정할 수 있나요?",
-        answer:
-          "네. 패키지 안에 감추지 않고 실제 TSX 파일을 프로젝트로 복사합니다.",
+        answer: "네. 패키지 안에 감추지 않고 실제 TSX 파일을 프로젝트로 복사합니다.",
       },
       {
         question: "키보드 조작을 지원하나요?",
-        answer:
-          "Tab으로 trigger에 접근하고 Enter 또는 Space로 내용을 열 수 있습니다.",
+        answer: "Tab으로 trigger에 접근하고 Enter 또는 Space로 내용을 열 수 있습니다.",
       },
     ],
   },
@@ -146,7 +144,7 @@ const ko = {
   },
   separator: {
     title: "컴포넌트 문서",
-      description: "예제, 설치 방법, 속성 정보를 확인하세요.",
+    description: "예제, 설치 방법, 속성 정보를 확인하세요.",
     preview: "미리보기",
     installation: "설치",
   },
@@ -234,8 +232,7 @@ const en: ComponentPreviewMessages = {
       },
       {
         question: "Does it support keyboard controls?",
-        answer:
-          "Use Tab to reach a trigger, then press Enter or Space to open its content.",
+        answer: "Use Tab to reach a trigger, then press Enter or Space to open its content.",
       },
     ],
   },
@@ -365,7 +362,7 @@ const en: ComponentPreviewMessages = {
   },
   separator: {
     title: "Component documentation",
-      description: "Examples, installation steps and component properties.",
+    description: "Examples, installation steps and component properties.",
     preview: "Preview",
     installation: "Installation",
   },
@@ -409,8 +406,7 @@ const en: ComponentPreviewMessages = {
   },
   textarea: {
     investmentNote: "Investment note",
-    investmentNoteValue:
-      "Review trading volume and support levels after the earnings report.",
+    investmentNoteValue: "Review trading volume and support levels after the earnings report.",
     validationState: "Validation state",
     invalidValue: "This note is too short",
     error: "Add more detail to this note.",
@@ -573,7 +569,7 @@ const zh: ComponentPreviewMessages = {
   },
   separator: {
     title: "组件文档",
-      description: "查看示例、安装步骤和组件属性。",
+    description: "查看示例、安装步骤和组件属性。",
     preview: "预览",
     installation: "安装",
   },
@@ -646,13 +642,11 @@ const ja: ComponentPreviewMessages = {
       },
       {
         question: "インストール後にソースを編集できますか？",
-        answer:
-          "はい。package 内に隠さず、実際の TSX ファイルをプロジェクトへコピーします。",
+        answer: "はい。package 内に隠さず、実際の TSX ファイルをプロジェクトへコピーします。",
       },
       {
         question: "キーボード操作に対応していますか？",
-        answer:
-          "Tab で trigger に移動し、Enter または Space で内容を開けます。",
+        answer: "Tab で trigger に移動し、Enter または Space で内容を開けます。",
       },
     ],
   },
@@ -782,7 +776,7 @@ const ja: ComponentPreviewMessages = {
   },
   separator: {
     title: "コンポーネントの説明",
-      description: "使用例、インストール手順、プロパティを確認できます。",
+    description: "使用例、インストール手順、プロパティを確認できます。",
     preview: "プレビュー",
     installation: "インストール",
   },
@@ -845,10 +839,7 @@ const ja: ComponentPreviewMessages = {
   },
 };
 
-export const componentPreviewMessages: Record<
-  Locale,
-  ComponentPreviewMessages
-> = {
+export const componentPreviewMessages: Record<Locale, ComponentPreviewMessages> = {
   ko,
   en,
   zh,
@@ -860,8 +851,6 @@ export function formatComponentPreviewMessage(
   replacements: Record<string, string>,
 ): string {
   return value.replace(/\{(\w+)\}/g, (match, key: string) =>
-    Object.prototype.hasOwnProperty.call(replacements, key)
-      ? replacements[key]
-      : match,
+    Object.prototype.hasOwnProperty.call(replacements, key) ? replacements[key] : match,
   );
 }

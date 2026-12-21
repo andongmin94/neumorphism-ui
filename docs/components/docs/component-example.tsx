@@ -5,12 +5,7 @@ import styles from "./component-example.module.css";
 import { ComponentDetailPreview } from "@/components/docs/component-detail-preview";
 import type { ComponentPreviewMessages } from "@/i18n/component-preview-messages";
 import { useLocale } from "@/i18n/locale-provider";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@neumorphism-ui/registry/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@neumorphism-ui/registry/ui/tabs";
 
 type ComponentExampleProps = {
   code: ReactNode;
@@ -18,11 +13,7 @@ type ComponentExampleProps = {
   slug: string;
 };
 
-export function ComponentExample({
-  code,
-  copy,
-  slug,
-}: ComponentExampleProps) {
+export function ComponentExample({ code, copy, slug }: ComponentExampleProps) {
   const { locale, messages } = useLocale();
   const [ready, setReady] = useState(false);
 
@@ -30,16 +21,28 @@ export function ComponentExample({
   useEffect(() => setReady(true), []);
 
   return (
-    <Tabs className={`component-example ${styles.example}`} defaultValue="preview" aria-busy={!ready}>
+    <Tabs
+      className={`component-example ${styles.example}`}
+      defaultValue="preview"
+      aria-busy={!ready}
+    >
       <div className={`component-example-toolbar ${styles.toolbar}`}>
         <TabsList aria-label={messages.common.preview}>
-          <TabsTrigger value="preview" disabled={!ready}>{messages.common.preview}</TabsTrigger>
-          <TabsTrigger value="code" disabled={!ready}>{messages.common.code}</TabsTrigger>
+          <TabsTrigger value="preview" disabled={!ready}>
+            {messages.common.preview}
+          </TabsTrigger>
+          <TabsTrigger value="code" disabled={!ready}>
+            {messages.common.code}
+          </TabsTrigger>
         </TabsList>
       </div>
       <TabsContent className={`component-example-panel ${styles.preview}`} value="preview">
         {/* The stage owns the documentation width, not the installed control. */}
-        <div className="grid min-w-0 place-items-center" data-component-stage inert={!ready && slug !== "chart"}>
+        <div
+          className="grid min-w-0 place-items-center"
+          data-component-stage
+          inert={!ready && slug !== "chart"}
+        >
           <ComponentDetailPreview copy={copy} locale={locale} slug={slug} />
         </div>
       </TabsContent>

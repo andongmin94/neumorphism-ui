@@ -11,35 +11,66 @@ export function decorateWorkflowFixture(directory) {
   const demoRoot = path.join(directory, "src/workflow-examples");
   fs.mkdirSync(demoRoot, { recursive: true });
   for (const slug of workflowItems) {
-    const source = fs.readFileSync(path.join(root, `../docs/components/examples/${slug}.tsx`), "utf8");
-    fs.writeFileSync(path.join(demoRoot, `${slug}.tsx`), source.replaceAll("@neumorphism-ui/registry/ui/", "@/design-system/ui/"));
+    const source = fs.readFileSync(
+      path.join(root, `../docs/components/examples/${slug}.tsx`),
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(demoRoot, `${slug}.tsx`),
+      source.replaceAll("@neumorphism-ui/registry/ui/", "@/design-system/ui/"),
+    );
   }
   // Follow the documented one-time application entry import, not a fixture-only CSS patch.
-  const entry = fs.existsSync(path.join(directory, "src/app/layout.tsx")) ? "src/app/layout.tsx" : "src/main.tsx";
+  const entry = fs.existsSync(path.join(directory, "src/app/layout.tsx"))
+    ? "src/app/layout.tsx"
+    : "src/main.tsx";
   const entryPath = path.join(directory, entry);
-  fs.writeFileSync(entryPath, 'import "pretendard/dist/web/variable/pretendardvariable.css";\n' + fs.readFileSync(entryPath, "utf8"));
+  fs.writeFileSync(
+    entryPath,
+    'import "pretendard/dist/web/variable/pretendardvariable.css";\n' +
+      fs.readFileSync(entryPath, "utf8"),
+  );
   const file = path.join(directory, "src/consumer.tsx");
   let source = fs.readFileSync(file, "utf8");
-  source = source.replace("export default function Consumer()", 'import CalendarExample from "./workflow-examples/calendar";\nimport DatePickerExample from "./workflow-examples/date-picker";\nimport DataTableExample from "./workflow-examples/data-table";\nimport ToastExample from "./workflow-examples/toast";\nexport default function Consumer()');
-  source = source.replace("  </main>;", `
+  source = source.replace(
+    "export default function Consumer()",
+    'import CalendarExample from "./workflow-examples/calendar";\nimport DatePickerExample from "./workflow-examples/date-picker";\nimport DataTableExample from "./workflow-examples/data-table";\nimport ToastExample from "./workflow-examples/toast";\nexport default function Consumer()',
+  );
+  source = source.replace(
+    "  </main>;",
+    `
     <section aria-label="Workflow collection" className="mt-12 grid gap-6">
       <header><h2 className="text-3xl font-semibold tracking-tight">Dates, data and feedback.</h2><p className="mt-2 text-sm text-[var(--muted-foreground)]">Independent installation · Pretendard UI / <code data-testid="code-font">Consolas code</code></p></header>
       <section data-example="calendar" className="min-w-0 rounded-[var(--neu-radius-surface)] border border-[var(--border)] bg-[var(--neu-surface)] p-4"><CalendarExample /></section>
       <div className="grid min-w-0 gap-6 md:grid-cols-2"><section data-example="date-picker" className="min-w-0 rounded-[var(--neu-radius-surface)] border border-[var(--border)] bg-[var(--neu-surface)] p-4"><DatePickerExample /></section><section data-example="toast" className="min-w-0 rounded-[var(--neu-radius-surface)] border border-[var(--border)] bg-[var(--neu-surface)] p-4"><ToastExample /></section></div>
       <section data-example="data-table" className="min-w-0 rounded-[var(--neu-radius-surface)] border border-[var(--border)] bg-[var(--neu-surface)] p-4"><DataTableExample /></section>
     </section>
-  </main>;`);
+  </main>;`,
+  );
   fs.writeFileSync(file, source);
 }
 
 export async function exerciseWorkflow(page, { target, scenario, engineName, mode, evidenceRoot }) {
-  const card = slug => page.locator(`[data-example="${slug}"]`);
-  const screenshot = async name => { fs.mkdirSync(evidenceRoot, { recursive: true }); await page.screenshot({ path: path.join(evidenceRoot, `${target}-${scenario}-${engineName}-${mode}-${name}.png`) }); };
+  const card = (slug) => page.locator(`[data-example="${slug}"]`);
+  const screenshot = async (name) => {
+    fs.mkdirSync(evidenceRoot, { recursive: true });
+    await page.screenshot({
+      path: path.join(evidenceRoot, `${target}-${scenario}-${engineName}-${mode}-${name}.png`),
+    });
+  };
   const fonts = await page.evaluate(async () => {
     const loaded = await document.fonts.load('16px "Pretendard Variable"');
-    return { faces: loaded.length, loaded: loaded.every(font => font.status === "loaded"), body: getComputedStyle(document.body).fontFamily, code: getComputedStyle(document.querySelector('[data-testid="code-font"]')).fontFamily };
+    return {
+      faces: loaded.length,
+      loaded: loaded.every((font) => font.status === "loaded"),
+      body: getComputedStyle(document.body).fontFamily,
+      code: getComputedStyle(document.querySelector('[data-testid="code-font"]')).fontFamily,
+    };
   });
-  assert.ok(fonts.faces > 0 && fonts.loaded, "Pretendard must actually load, not just appear in a font stack");
+  assert.ok(
+    fonts.faces > 0 && fonts.loaded,
+    "Pretendard must actually load, not just appear in a font stack",
+  );
   assert.match(fonts.body, /^"?Pretendard/);
   assert.match(fonts.code, /^Consolas/);
 
@@ -48,7 +79,8 @@ export async function exerciseWorkflow(page, { target, scenario, engineName, mod
   await single.locator('[data-day="2026-09-16"] button').click();
   await expect(single.getByTestId("calendar-value")).toHaveText("2026-09-16");
   await single.locator('[data-day="2026-09-16"] button').focus();
-  await page.keyboard.press("ArrowRight"); await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
   await expect(single.getByTestId("calendar-value")).toHaveText("2026-09-17");
   await expect(single.locator('[data-day="2026-09-20"] button')).toBeDisabled();
   const range = calendar.locator('[data-calendar="range"]');
@@ -56,7 +88,8 @@ export async function exerciseWorkflow(page, { target, scenario, engineName, mod
   await range.locator('[data-day="2026-09-21"] button').click();
   await range.locator('[data-day="2026-09-24"] button').click();
   await expect(range.getByTestId("calendar-range")).toHaveText("2026-09-21 / 2026-09-24");
-  await calendar.scrollIntoViewIfNeeded(); await screenshot("calendar-range");
+  await calendar.scrollIntoViewIfNeeded();
+  await screenshot("calendar-range");
   await single.getByRole("button", { name: /next month/i }).click();
   await expect(single.locator('[data-day="2026-10-15"] button')).toBeVisible();
 
@@ -69,7 +102,9 @@ export async function exerciseWorkflow(page, { target, scenario, engineName, mod
   await popup.locator('[data-day="2026-09-17"] button').click();
   await expect(picker.locator('input[name="dueDate"]')).toHaveValue("2026-09-17");
   await expect(trigger).toBeFocused();
-  await trigger.click(); await page.keyboard.press("Escape"); await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
   await picker.getByRole("button", { name: "Clear date", exact: true }).first().click();
   await expect(picker.locator('input[name="dueDate"]')).toHaveValue("");
   await picker.getByRole("button", { name: "Reset date" }).click();
@@ -114,14 +149,24 @@ export async function exerciseWorkflow(page, { target, scenario, engineName, mod
   await page.getByRole("button", { name: "Dismiss notification", exact: true }).click();
   await toastCard.getByRole("button", { name: "Archive draft", exact: true }).click();
   await page.locator('[data-slot="toast"]').hover();
-  await page.locator('[data-slot="toast"]').getByRole("button", { name: "Undo", exact: true }).click();
+  await page
+    .locator('[data-slot="toast"]')
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
   await expect(toastCard.getByRole("status")).toHaveText("Archive undone");
   await expect(page.locator('[data-slot="toast"]')).toHaveCount(0);
   await toastCard.getByRole("button", { name: "Show timed toast", exact: true }).click();
   await expect(page.locator('[data-slot="toast"]')).toContainText("Quick update");
   await page.mouse.move(0, 0);
   await expect(page.locator('[data-slot="toast"]')).toHaveCount(0, { timeout: 8000 });
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "workflow components overflow the viewport");
-  await table.scrollIntoViewIfNeeded(); await screenshot("table-complete");
-  fs.writeFileSync(path.join(evidenceRoot, `${target}-${scenario}-${engineName}-${mode}-fonts.json`), JSON.stringify(fonts, null, 2));
+  assert.ok(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    "workflow components overflow the viewport",
+  );
+  await table.scrollIntoViewIfNeeded();
+  await screenshot("table-complete");
+  fs.writeFileSync(
+    path.join(evidenceRoot, `${target}-${scenario}-${engineName}-${mode}-fonts.json`),
+    JSON.stringify(fonts, null, 2),
+  );
 }

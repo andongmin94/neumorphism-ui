@@ -2,9 +2,14 @@ import { expect, test } from "@playwright/test";
 
 test("a basic component does not download unrelated preview groups", async ({ page }) => {
   const groups: string[] = [];
-  page.on("request", request => {
+  page.on("request", (request) => {
     const pathname = new URL(request.url()).pathname;
-    if (/\/(?:chart-preview|workflow-component-preview|expanded-component-preview|navigation-preview)-[^/]+\.js$/.test(pathname)) groups.push(pathname);
+    if (
+      /\/(?:chart-preview|workflow-component-preview|expanded-component-preview|navigation-preview)-[^/]+\.js$/.test(
+        pathname,
+      )
+    )
+      groups.push(pathname);
   });
   await page.goto("/en/components/button");
   const preview = page.locator("#preview");
@@ -19,7 +24,7 @@ test("a basic component does not download unrelated preview groups", async ({ pa
 
 test("a deferred preview offers a working page reload after a chunk failure", async ({ page }) => {
   let blockedRequests = 0;
-  await page.route("**/assets/chart-preview-*.js", route => {
+  await page.route("**/assets/chart-preview-*.js", (route) => {
     blockedRequests++;
     return route.abort();
   });

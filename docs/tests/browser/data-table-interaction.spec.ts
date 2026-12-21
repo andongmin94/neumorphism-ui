@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-test("compiled documentation updates the caller-owned table across combined operations", async ({ page }, info) => {
+test("compiled documentation updates the caller-owned table across combined operations", async ({
+  page,
+}, info) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en/components/data-table");
   const table = page.locator("#preview");
@@ -10,8 +12,12 @@ test("compiled documentation updates the caller-owned table across combined oper
   const otherRow = table.locator('tbody tr:not([data-state="selected"])').first();
   await expect(selectedRow).toHaveCount(1);
   await otherRow.hover();
-  const selectedColor = await selectedRow.evaluate(element => getComputedStyle(element).backgroundColor);
-  const hoverColor = await otherRow.evaluate(element => getComputedStyle(element).backgroundColor);
+  const selectedColor = await selectedRow.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+  const hoverColor = await otherRow.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
   expect(selectedColor).not.toBe(hoverColor);
   await selectedRow.hover();
   await expect(selectedRow).toHaveCSS("background-color", selectedColor);
@@ -24,7 +30,9 @@ test("compiled documentation updates the caller-owned table across combined oper
   await table.getByRole("textbox", { name: "Search projects", exact: true }).fill("Atlas");
   await expect(table.locator("tbody tr")).toHaveCount(1);
   await expect(table.getByRole("checkbox", { name: "Select Atlas", exact: true })).toBeChecked();
-  await table.getByRole("textbox", { name: "Search projects", exact: true }).fill("nothing-matches");
+  await table
+    .getByRole("textbox", { name: "Search projects", exact: true })
+    .fill("nothing-matches");
   await expect(table.getByText("No matching projects.", { exact: true })).toBeVisible();
   await expect(table.getByText("Page 0 / 0", { exact: true })).toBeVisible();
   await expect(table.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
@@ -38,11 +46,15 @@ test("compiled documentation updates the caller-owned table across combined oper
   await page.screenshot({ path: info.outputPath("table-recovered.png") });
 });
 
-
-test("table checkbox spacing follows reading direction and the scroll region shows focus", async ({ page }) => {
+test("table checkbox spacing follows reading direction and the scroll region shows focus", async ({
+  page,
+}) => {
   await page.goto("/en/components/data-table");
   const preview = page.locator("#preview");
-  const region = preview.getByRole("region", { name: "Workspace projects — illustrative data", exact: true });
+  const region = preview.getByRole("region", {
+    name: "Workspace projects — illustrative data",
+    exact: true,
+  });
   const selectionHead = region.locator("thead th").first();
   const selectionCell = region.locator("tbody td").first();
   const statusHead = region.getByRole("columnheader", { name: "Status", exact: true });

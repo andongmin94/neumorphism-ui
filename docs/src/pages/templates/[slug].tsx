@@ -204,13 +204,7 @@ export async function getConfig() {
   return { staticPaths: [...templateSlugs] } satisfies WakuRouteConfig;
 }
 
-export default function TemplatePage({
-  lang,
-  slug,
-}: {
-  lang: string;
-  slug: string;
-}) {
+export default function TemplatePage({ lang, slug }: { lang: string; slug: string }) {
   if (!isLocale(lang) || !isTemplateSlug(slug)) notFound();
 
   const locale = lang;
@@ -220,7 +214,11 @@ export default function TemplatePage({
 
   return (
     <div className={`${styles.page} mx-auto w-full max-w-7xl px-5 pt-8 pb-16 sm:px-8`}>
-      <PageMetadata locale={locale} title={templateTitle(slug, locale)} description={templateDescription(slug, locale)} />
+      <PageMetadata
+        locale={locale}
+        title={templateTitle(slug, locale)}
+        description={templateDescription(slug, locale)}
+      />
       <article className="docs-content docs-article">
         <header className={`docs-page-header ${styles.header}`}>
           <Link href={localeHref(locale, "/templates")} className="text-sm">
@@ -242,9 +240,7 @@ export default function TemplatePage({
           <CopyableCode lang="tsx" code={usage} label={t.use} multiline />
           <h3>{t.integration}</h3>
           <p>{templateNote(slug, locale)}</p>
-          {(slug === "settings" || slug === "data-manager" || slug === "cms") && (
-            <p>{t.imports}</p>
-          )}
+          {(slug === "settings" || slug === "data-manager" || slug === "cms") && <p>{t.imports}</p>}
         </section>
 
         <section className="docs-content-section" id="installed-source">
@@ -254,7 +250,12 @@ export default function TemplatePage({
               <summary>
                 <code>{file.target ?? file.path}</code>
               </summary>
-              <CopyableCode lang="tsx" code={file.content} label={file.target ?? file.path} multiline />
+              <CopyableCode
+                lang="tsx"
+                code={file.content}
+                label={file.target ?? file.path}
+                multiline
+              />
             </details>
           ))}
         </section>

@@ -35,16 +35,17 @@ export default function ComponentDetailPage({ lang, slug }: { lang: string; slug
 
   const guide = getComponentGuide(locale, slug);
   const usageCode = getComponentUsageExample(slug);
-  const exampleImports = `${component.importCode}\n${usageCode}`.matchAll(/from\s+["']@\/components\/ui\/([a-z0-9-]+)["']/g);
-  const exampleItems = new Set(Array.from(exampleImports, match => match[1]));
+  const exampleImports = `${component.importCode}\n${usageCode}`.matchAll(
+    /from\s+["']@\/components\/ui\/([a-z0-9-]+)["']/g,
+  );
+  const exampleItems = new Set(Array.from(exampleImports, (match) => match[1]));
   exampleItems.delete(slug);
   const messages = getMessages(locale);
   const groups = getLocalizedComponentDocGroups(locale);
-  const navigationComponents = groups.flatMap(({ items }) => items)
+  const navigationComponents = groups
+    .flatMap(({ items }) => items)
     .sort((a, b) => a.title.localeCompare(b.title, "en"));
-  const componentIndex = navigationComponents.findIndex(
-    (item) => item.slug === slug,
-  );
+  const componentIndex = navigationComponents.findIndex((item) => item.slug === slug);
   const previous = navigationComponents[componentIndex - 1];
   const next = navigationComponents[componentIndex + 1];
   const componentTocItems = [
@@ -74,7 +75,9 @@ export default function ComponentDetailPage({ lang, slug }: { lang: string; slug
 
           <nav className="component-doc-quicknav" aria-label={messages.common.pageToc}>
             {componentTocItems.map((item) => (
-              <a href={item.href} key={item.href}>{item.label}</a>
+              <a href={item.href} key={item.href}>
+                {item.label}
+              </a>
             ))}
           </nav>
         </header>
@@ -88,7 +91,14 @@ export default function ComponentDetailPage({ lang, slug }: { lang: string; slug
             <p>{guide.exampleDescription}</p>
           </div>
           <ComponentExample
-            code={<CopyableCode lang="tsx" code={`${component.importCode}\n\n${component.usageCode}`} label={`${slug} ${messages.common.code}`} multiline />}
+            code={
+              <CopyableCode
+                lang="tsx"
+                code={`${component.importCode}\n\n${component.usageCode}`}
+                label={`${slug} ${messages.common.code}`}
+                multiline
+              />
+            }
             copy={componentPreviewMessages[locale]}
             slug={component.slug}
           />
@@ -99,11 +109,18 @@ export default function ComponentDetailPage({ lang, slug }: { lang: string; slug
             <h2>{messages.common.installation}</h2>
           </div>
           <BaseSetupNote locale={locale} />
-          <ComponentInstallation slug={component.slug} command={<InstallCommand locale={locale} name={component.slug} />} />
+          <ComponentInstallation
+            slug={component.slug}
+            command={<InstallCommand locale={locale} name={component.slug} />}
+          />
           {exampleItems.size > 0 && (
             <div className="component-doc-example-dependencies">
               <p>{messages.componentDetail.exampleInstall}</p>
-              <CopyableCode lang="bash" code={getInstallCommand(slug, ...exampleItems)} label={messages.componentDetail.exampleInstall} />
+              <CopyableCode
+                lang="bash"
+                code={getInstallCommand(slug, ...exampleItems)}
+                label={messages.componentDetail.exampleInstall}
+              />
             </div>
           )}
           <a
@@ -112,7 +129,8 @@ export default function ComponentDetailPage({ lang, slug }: { lang: string; slug
             target="_blank"
             rel="noreferrer"
           >
-            {messages.common.registryJson}<span aria-hidden="true">↗</span>
+            {messages.common.registryJson}
+            <span aria-hidden="true">↗</span>
           </a>
         </section>
 
@@ -122,7 +140,8 @@ export default function ComponentDetailPage({ lang, slug }: { lang: string; slug
           </div>
           <p>{guide.usage}</p>
           <div className="component-doc-code-block">
-            <CopyableCode lang="tsx"
+            <CopyableCode
+              lang="tsx"
               code={usageCode}
               label={`${component.title}: ${messages.common.usage}`}
               multiline
@@ -135,7 +154,12 @@ export default function ComponentDetailPage({ lang, slug }: { lang: string; slug
             <h2 id="component-api-heading">{messages.common.apiReference}</h2>
           </div>
           <p>{component.description}</p>
-          <div className="component-api-table-wrap" role="region" aria-labelledby="component-api-heading" tabIndex={0}>
+          <div
+            className="component-api-table-wrap"
+            role="region"
+            aria-labelledby="component-api-heading"
+            tabIndex={0}
+          >
             <table className="component-api-table">
               <thead>
                 <tr>
@@ -155,9 +179,7 @@ export default function ComponentDetailPage({ lang, slug }: { lang: string; slug
                     <td>
                       <code>{prop.name}</code>
                       {prop.required ? (
-                        <span className="api-required">
-                          {messages.common.required}
-                        </span>
+                        <span className="api-required">{messages.common.required}</span>
                       ) : null}
                     </td>
                     <td>

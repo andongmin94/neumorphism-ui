@@ -3,7 +3,8 @@ import { defineComponentDocCopy } from "@/i18n/component-doc-copy";
 export const componentDocCopyEn = defineComponentDocCopy({
   "image-card": {
     summary: "A content card that combines an image and description on one raised surface.",
-    description: "Keeps native img and figure/figcaption semantics while grouping the image and description on a neumorphic surface. Image loading and optimization remain application or framework concerns.",
+    description:
+      "Keeps native img and figure/figcaption semantics while grouping the image and description on a neumorphic surface. Image loading and optimization remain application or framework concerns.",
     props: [
       "The image URL to render.",
       "Alternative text that explains the image purpose.",
@@ -19,7 +20,8 @@ export const componentDocCopyEn = defineComponentDocCopy({
   },
   marquee: {
     summary: "A repeating information strip with pause controls and reduced-motion support.",
-    description: "Duplicates the visual item set for continuous movement while hiding the second copy from assistive technology. Users can pause or resume movement, and prefers-reduced-motion stops the animation automatically.",
+    description:
+      "Duplicates the visual item set for continuous movement while hiding the second copy from assistive technology. Users can pause or resume movement, and prefers-reduced-motion stops the animation automatically.",
     props: [
       "The items that repeat through the strip.",
       "Sets one animation cycle in seconds.",
@@ -35,7 +37,8 @@ export const componentDocCopyEn = defineComponentDocCopy({
   },
   sidebar: {
     summary: "Application navigation with desktop collapse and a mobile Sheet.",
-    description: "SidebarProvider owns desktop and mobile state. Ctrl/Cmd+B toggles its Sidebar while focus is within its content, including its mobile Sheet. Desktop can collapse off-canvas or to icon width, while mobile reuses the existing Sheet. Menus, tooltips, and focus states stay on the existing neumorphic token system.",
+    description:
+      "SidebarProvider owns desktop and mobile state. Ctrl/Cmd+B toggles its Sidebar while focus is within its content, including its mobile Sheet. Desktop can collapse off-canvas or to icon width, while mobile reuses the existing Sheet. Menus, tooltips, and focus states stay on the existing neumorphic token system.",
     props: [
       "Controls the initial or controlled desktop open state.",
       "On desktop, offcanvas hides a collapsed sidebar; icon retains icon width. none keeps the full width and menu labels.",
@@ -52,7 +55,8 @@ export const componentDocCopyEn = defineComponentDocCopy({
   },
   carousel: {
     summary: "A sequential content view navigated by touch, buttons, and arrow keys.",
-    description: "Uses Embla Carousel for scroll position and dragging while neumorphism is limited to the slide surfaces and controls. Previous and next buttons disable automatically at the ends.",
+    description:
+      "Uses Embla Carousel for scroll position and dragging while neumorphism is limited to the slide surfaces and controls. Previous and next buttons disable automatically at the ends.",
     props: [
       "Sets the scroll axis and matching arrow-key behavior.",
       "Passes Embla options such as loop and align.",
@@ -69,7 +73,8 @@ export const componentDocCopyEn = defineComponentDocCopy({
   },
   resizable: {
     summary: "Split panels whose proportions can be adjusted with pointer or keyboard.",
-    description: "Uses react-resizable-panels for size calculation and separator accessibility. Neumorphism styles only the panel boundary and handle instead of reimplementing panel state.",
+    description:
+      "Uses react-resizable-panels for size calculation and separator accessibility. Neumorphism styles only the panel boundary and handle instead of reimplementing panel state.",
     props: [
       "Sets the panel split direction.",
       "Sets the initial panel size.",
@@ -86,7 +91,8 @@ export const componentDocCopyEn = defineComponentDocCopy({
   },
   "input-otp": {
     summary: "A verification-code input that combines one real input with multiple visual slots.",
-    description: "Uses input-otp for focus, paste, and automatic advancement while styling only the visual slots with neumorphic surfaces. Multiple boxes are visible, but the accessibility tree and form value remain a single input.",
+    description:
+      "Uses input-otp for focus, paste, and automatic advancement while styling only the visual slots with neumorphic surfaces. Multiple boxes are visible, but the accessibility tree and form value remain a single input.",
     props: [
       "Sets the allowed verification-code length.",
       "Sets the controlled or initial uncontrolled code value.",
@@ -102,7 +108,8 @@ export const componentDocCopyEn = defineComponentDocCopy({
   },
   drawer: {
     summary: "A bottom or side task panel that can be dismissed with a swipe.",
-    description: "Uses Base UI Drawer gestures and focus management. Sheet is a fixed task panel; Drawer is better for temporary touch-first surfaces that users can swipe away or open from another edge.",
+    description:
+      "Uses Base UI Drawer gestures and focus management. Sheet is a fixed task panel; Drawer is better for temporary touch-first surfaces that users can swipe away or open from another edge.",
     props: [
       "Sets the opening, closing, and swipe direction.",
       "Controls the Drawer open state.",
@@ -118,7 +125,8 @@ export const componentDocCopyEn = defineComponentDocCopy({
   },
   "context-menu": {
     summary: "A pointer-positioned action menu with checkbox, radio, and submenu items.",
-    description: "Preserves Base UI pointer anchoring and keyboard navigation while rendering the popup as a floating neumorphic surface. Compose ordinary, checkable, radio, submenu, and destructive items.",
+    description:
+      "Preserves Base UI pointer anchoring and keyboard navigation while rendering the popup as a floating neumorphic surface. Compose ordinary, checkable, radio, submenu, and destructive items.",
     props: [
       "Controls the menu open state.",
       "Sets placement and distance in pixels relative to the pointer anchor. By default, dir or DirectionProvider opens it to the right in LTR and left in RTL. A sideOffset function receives anchor and positioner width and height, side, and align, and returns the distance.",
@@ -135,7 +143,8 @@ export const componentDocCopyEn = defineComponentDocCopy({
   },
   command: {
     summary: "A searchable command palette and quick-navigation list with keyboard selection.",
-    description: "Preserves cmdk filtering, active-item state, and keyboard navigation while rendering the input as inset and the active item as pressed. CommandDialog composes it with the existing Dialog.",
+    description:
+      "Preserves cmdk filtering, active-item state, and keyboard navigation while rendering the input as inset and the active item as pressed. CommandDialog composes it with the existing Dialog.",
     props: [
       "Controls whether cmdk applies its built-in search filtering.",
       "Controls the currently active item.",
@@ -149,12 +158,59 @@ export const componentDocCopyEn = defineComponentDocCopy({
       "Provide an explicit CommandEmpty state when filtering returns no items.",
     ],
   },
-"chart": {"summary":"Responsive chart surfaces, tooltips and exact-data tables.","description":"Compose Recharts axes and series directly. Data marks stay flat and legible; neumorphic depth belongs to the surrounding surface.","props":["Readable chart title and description.","A table from the same data and its disclosure label.","The state to display when no records are available.","The Recharts chart rendered in the responsive container.","Summary above the plot and controls beside the title.","Applies neumorphic styles by default and forwards Recharts options. Animation is disabled by default.","Adds a reference line entry to the default legend.","Replaces the default legend with a custom renderer. That renderer also owns any reference line entry."],"accessibility":["Use accessibilityLayer, redundant line styles and labels, and an exact-data table.","Examples disable animation. Applications own the motion policy of custom series."]},
-"navigation-menu": {"summary":"Keyboard-aware website navigation with links and floating panels.","description":"Preserves Base UI navigation behavior and uses inset open states. Place one NavigationMenuViewport inside the root.","props":["Controls the open item value with value or sets its initial value with defaultValue. null closes the menu.","Receives the open item value and eventDetails. The value is null when the menu closes.","Compose your framework link through render.","Sets popup side, alignment, and distance from the trigger in pixels. A sideOffset function receives anchor and positioner width and height, side, and align, and returns the distance.","Offset along the alignment axis in pixels. A function receives the same positioning data as sideOffset.","Closes the menu when the link is activated.","Marks the current destination with selected styling and aria-current=page."],"accessibility":["Use real href links for destinations and label the nav landmark.","Test Tab, arrow keys and Escape, and retain visible focus."]},
-"menubar": {"summary":"Application command menus with roving keyboard focus.","description":"Menubar owns focus navigation; the existing Dropdown Menu parts own popup and selection behavior.","props":["Sets both trigger layout and keyboard navigation: Left/Right for horizontal, Up/Down for vertical.","Disables the menu trigger.","Controlled state of a checkable item."],"accessibility":["Use for application commands, not ordinary page links, and label the menubar.","Arrow keys move between menus. Disabled items cannot execute."]},
+  chart: {
+    summary: "Responsive chart surfaces, tooltips and exact-data tables.",
+    description:
+      "Compose Recharts axes and series directly. Data marks stay flat and legible; neumorphic depth belongs to the surrounding surface.",
+    props: [
+      "Readable chart title and description.",
+      "A table from the same data and its disclosure label.",
+      "The state to display when no records are available.",
+      "The Recharts chart rendered in the responsive container.",
+      "Summary above the plot and controls beside the title.",
+      "Applies neumorphic styles by default and forwards Recharts options. Animation is disabled by default.",
+      "Adds a reference line entry to the default legend.",
+      "Replaces the default legend with a custom renderer. That renderer also owns any reference line entry.",
+    ],
+    accessibility: [
+      "Use accessibilityLayer, redundant line styles and labels, and an exact-data table.",
+      "Examples disable animation. Applications own the motion policy of custom series.",
+    ],
+  },
+  "navigation-menu": {
+    summary: "Keyboard-aware website navigation with links and floating panels.",
+    description:
+      "Preserves Base UI navigation behavior and uses inset open states. Place one NavigationMenuViewport inside the root.",
+    props: [
+      "Controls the open item value with value or sets its initial value with defaultValue. null closes the menu.",
+      "Receives the open item value and eventDetails. The value is null when the menu closes.",
+      "Compose your framework link through render.",
+      "Sets popup side, alignment, and distance from the trigger in pixels. A sideOffset function receives anchor and positioner width and height, side, and align, and returns the distance.",
+      "Offset along the alignment axis in pixels. A function receives the same positioning data as sideOffset.",
+      "Closes the menu when the link is activated.",
+      "Marks the current destination with selected styling and aria-current=page.",
+    ],
+    accessibility: [
+      "Use real href links for destinations and label the nav landmark.",
+      "Test Tab, arrow keys and Escape, and retain visible focus.",
+    ],
+  },
+  menubar: {
+    summary: "Application command menus with roving keyboard focus.",
+    description:
+      "Menubar owns focus navigation; the existing Dropdown Menu parts own popup and selection behavior.",
+    props: [
+      "Sets both trigger layout and keyboard navigation: Left/Right for horizontal, Up/Down for vertical.",
+      "Disables the menu trigger.",
+      "Controlled state of a checkable item.",
+    ],
+    accessibility: [
+      "Use for application commands, not ordinary page links, and label the menubar.",
+      "Arrow keys move between menus. Disabled items cannot execute.",
+    ],
+  },
   accordion: {
-    summary:
-      "A disclosure group that expands one section at a time or multiple sections together.",
+    summary: "A disclosure group that expands one section at a time or multiple sections together.",
     description:
       "Preserves Base UI Accordion state management and accessibility relationships while rendering open items as inset surfaces. Supports both multiple selection and controlled or uncontrolled usage.",
     props: [
@@ -172,8 +228,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   alert: {
-    summary:
-      "A readable message surface for important status and outcomes.",
+    summary: "A readable message surface for important status and outcomes.",
     description:
       "A composable Alert that aligns an icon, title, and description. The default, success, and destructive variants retain a shared readable text surface and tint the supplied icon to distinguish status. Communicate the status in the title and description too. Long identifiers and URLs wrap in narrow containers.",
     props: [
@@ -188,8 +243,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   avatar: {
-    summary:
-      "A profile surface that preserves its fallback when an image fails to load.",
+    summary: "A profile surface that preserves its fallback when an image fails to load.",
     description:
       "Built on Base UI Avatar to manage image loading and fallback transitions. Provides three sizes, a status badge, overlapping groups, and a remaining-member count.",
     props: [
@@ -206,8 +260,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   badge: {
-    summary:
-      "A concise inline label for displaying status and classification clearly.",
+    summary: "A concise inline label for displaying status and classification clearly.",
     description:
       "A lightweight span-based component with five variants. It supplies visual emphasis without adding interaction or an implicit ARIA role.",
     props: [
@@ -222,8 +275,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   breadcrumb: {
-    summary:
-      "Displays the path to the current page as a meaningful ordered list.",
+    summary: "Displays the path to the current page as a meaningful ordered list.",
     description:
       "Preserves the native semantics of nav and ol while composing links, the current page, separators, and collapsed paths. The current page is automatically marked with aria-current=page.",
     props: [
@@ -239,8 +291,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   button: {
-    summary:
-      "The primary action control with raised, pressed, and primary states.",
+    summary: "The primary action control with raised, pressed, and primary states.",
     description:
       "Uses a native button to preserve form behavior and keyboard interaction. Provides five variants and four sizes, with an inset shadow representing the pressed state.",
     props: [
@@ -256,8 +307,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   card: {
-    summary:
-      "A raised, soft, inset, or flat content surface with an accent face for emphasis.",
+    summary: "A raised, soft, inset, or flat content surface with an accent face for emphasis.",
     description:
       "A layout component composed from Header, Title, Description, Action, Content, and Footer. The root is a div by default, so choose headings and interactive elements that match the content semantics.",
     props: [
@@ -273,8 +323,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   checkbox: {
-    summary:
-      "A native checkbox supporting boolean and indeterminate states.",
+    summary: "A native checkbox supporting boolean and indeterminate states.",
     description:
       "Layers a neumorphic surface over a transparent native input to preserve form submission and browser accessibility. Supports controlled, uncontrolled, and indeterminate states with a shadcn-style onCheckedChange callback.",
     props: [
@@ -292,8 +341,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   dialog: {
-    summary:
-      "A modal surface that safely traps focus and restores it to the original trigger.",
+    summary: "A modal surface that safely traps focus and restores it to the original trigger.",
     description:
       "Built on Base UI Dialog to compose a Portal, Backdrop, Popup, title, description, and close actions. The primitive handles Escape, outside clicks, focus trapping, and focus restoration.",
     props: [
@@ -312,8 +360,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   "dropdown-menu": {
-    summary:
-      "A contextual menu for keyboard navigation through actions, selections, and submenus.",
+    summary: "A contextual menu for keyboard navigation through actions, selections, and submenus.",
     description:
       "A complete composable API built on Base UI Menu. Combines regular items, checkboxes, radio groups, labels, separators, shortcuts, and nested submenus on one surface.",
     props: [
@@ -335,8 +382,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   input: {
-    summary:
-      "An inset single-line input with clear focus and validation states.",
+    summary: "An inset single-line input with clear focus and validation states.",
     description:
       "Forwards every native input attribute while consistently styling the neumorphic inset surface, file input, disabled state, and aria-invalid state.",
     props: [
@@ -353,8 +399,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   "input-group": {
-    summary:
-      "A composable field that groups an input, addons, and actions on one inset surface.",
+    summary: "A composable field that groups an input, addons, and actions on one inset surface.",
     description:
       "Combines InputGroupInput or InputGroupTextarea with leading or trailing addons, supporting text, and buttons. The root focus-within state gives the entire group one focus treatment.",
     props: [
@@ -371,8 +416,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   label: {
-    summary:
-      "A native label that connects a form control name to its click target.",
+    summary: "A native label that connects a form control name to its click target.",
     description:
       "A thin wrapper around native label that forwards all standard attributes. Provides text color and cursor styles that match the peer-disabled state.",
     props: [
@@ -404,8 +448,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   progress: {
-    summary:
-      "Progress status rendered as a primary fill inside an inset track.",
+    summary: "Progress status rendered as a primary fill inside an inset track.",
     description:
       "Uses Base UI Progress progressbar semantics. value is required; pass null for an indeterminate state. min and max define the range, and valid values are normalized within it. The track and indicator are rendered automatically; children are not accepted. Place visible labels outside the bar.",
     props: [
@@ -422,8 +465,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   "radio-group": {
-    summary:
-      "A group of native radio inputs for selecting a single value.",
+    summary: "A group of native radio inputs for selecting a single value.",
     description:
       "Shares the name and selected state through React context while rendering every item as a real input[type=radio]. Supports controlled and uncontrolled values, horizontal or vertical layout, disabled, and required.",
     props: [
@@ -441,14 +483,13 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   "scroll-area": {
-    summary:
-      "A themed overflow surface that preserves native browser scrolling.",
+    summary: "A themed overflow surface that preserves native browser scrolling.",
     description:
       "Uses overflow-auto and the native scrollbar to preserve wheel, touch, keyboard, and browser accessibility behavior.",
     props: [
       "Constrains height or width to create an overflow region.",
       "Provides a keyboard scrolling entry point when no focusable child is present.",
-      "Names an independently navigable region when used with role=\"region\".",
+      'Names an independently navigable region when used with role="region".',
     ],
     accessibility: [
       "Native overflow does not intercept screen-reader or touch scrolling behavior.",
@@ -456,8 +497,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   select: {
-    summary:
-      "A native select surface that preserves browser accessibility.",
+    summary: "A native select surface that preserves browser accessibility.",
     description:
       "Uses native select, optgroup, and option elements with an inset field and decorative chevron. Preserves the platform picker on mobile and native form submission.",
     props: [
@@ -490,8 +530,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   skeleton: {
-    summary:
-      "An inset placeholder that previews the size and position of content while it loads.",
+    summary: "An inset placeholder that previews the size and position of content while it loads.",
     description:
       "A simple div-based pulse placeholder. It only provides a visual loading shape and is hidden from assistive technology with aria-hidden=true.",
     props: [
@@ -505,8 +544,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   slider: {
-    summary:
-      "A range control for adjusting one or more values on a horizontal or vertical track.",
+    summary: "A range control for adjusting one or more values on a horizontal or vertical track.",
     description:
       "Built on Base UI Slider with both single-value and number[] range APIs. Creates one thumb per array item, names each input through thumbLabels, and supports horizontal or vertical orientation with controlled or uncontrolled values.",
     props: [
@@ -529,8 +567,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   switch: {
-    summary:
-      "An on-or-off control that presents immediately applied settings on a pressed track.",
+    summary: "An on-or-off control that presents immediately applied settings on a pressed track.",
     description:
       "Applies role=switch to a native checkbox input to preserve form and browser behavior. Supports checked, defaultChecked, and onCheckedChange.",
     props: [
@@ -547,13 +584,12 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   table: {
-    summary:
-      "A semantic data table that scrolls horizontally on smaller screens.",
+    summary: "A semantic data table that scrolls horizontally on smaller screens.",
     description:
       "Composes native table, caption, thead, tbody, tfoot, tr, th, and td elements. An outer container provides overflow-x-auto and a neumorphic raised surface. Headers and captions align to the reading start, and checkbox cells reduce padding at the reading end.",
     props: [
       "Arranges the caption and table sections.",
-      "Props for the outer scroll region. Set role=\"region\", an accessible name, and tabIndex=0 to provide a keyboard scrolling entry point. The wrapper includes a visible keyboard focus indicator.",
+      'Props for the outer scroll region. Set role="region", an accessible name, and tabIndex=0 to provide a keyboard scrolling entry point. The wrapper includes a visible keyboard focus indicator.',
       "Describes the purpose and data scope of the table.",
       "Specifies the direction of cells described by the header.",
       "Applies a persistent selection background distinct from hover.",
@@ -566,8 +602,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   tabs: {
-    summary:
-      "A tab interface for keyboard switching between panels in the same context.",
+    summary: "A tab interface for keyboard switching between panels in the same context.",
     description:
       "Built on Base UI Tabs with the active trigger rendered as a raised surface and the list as an inset track. Supports controlled and uncontrolled values, automatic or manual activation, and horizontal or vertical orientation.",
     props: [
@@ -587,8 +622,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   textarea: {
-    summary:
-      "A resizable inset field for entering multiline text.",
+    summary: "A resizable inset field for entering multiline text.",
     description:
       "Forwards every native textarea attribute while styling minimum height, vertical resizing, focus, and aria-invalid states with neumorphic tokens.",
     props: [
@@ -605,8 +639,7 @@ export const componentDocCopyEn = defineComponentDocCopy({
     ],
   },
   tooltip: {
-    summary:
-      "A popup that provides a short supporting description on hover and keyboard focus.",
+    summary: "A popup that provides a short supporting description on hover and keyboard focus.",
     description:
       "Built on Base UI Tooltip by composing Provider, Root, Trigger, Portal, Positioner, and Popup. The default provider delay is 250ms, and the popup automatically avoids collisions around the trigger.",
     props: [
@@ -624,24 +657,274 @@ export const componentDocCopyEn = defineComponentDocCopy({
       "Base UI opens Tooltip on keyboard focus as well as hover and closes it with Escape.",
     ],
   },
-"alert-dialog": {"summary":"An explicit confirmation for an irreversible action.","description":"An explicit confirmation for an irreversible action. Place Cancel first. AlertDialogAction is a Close primitive and does not await the handler. For asynchronous work, use a regular Button and controlled open state, and close explicitly after success.","props":["Set controlled or initial state.","Choose the focus target when opening.","Confirm synchronously and close immediately; use a regular Button for asynchronous work."],"accessibility":["Place Cancel first. AlertDialogAction is a Close primitive and does not await the handler. For asynchronous work, use a regular Button and controlled open state, and close explicitly after success.","Preserve labels and visible focus when customizing render or className."]},
-"popover": {"summary":"An anchored panel for contextual settings.","description":"An anchored panel for contextual settings. Provide a PopoverTitle and description, and check keyboard dismissal.","props":["Set controlled or initial state.","Sets the side and alignment of the panel relative to the trigger.","Sets the trigger gap and alignment-axis offset in pixels. A callback receives Base UI anchor and positioner dimensions, side, and align.","Compose an existing element, its events, and ref."],"accessibility":["Provide a PopoverTitle and description, and check keyboard dismissal.","Preserve labels and visible focus when customizing render or className."]},
-"hover-card": {"summary":"A supplemental preview of a link destination.","description":"A supplemental preview of a link destination. Do not hide essential content or actions behind hover. The original link must remain meaningful.","props":["Set controlled or initial state.","Opening and closing delay in milliseconds.","Sets the side and alignment of the card relative to the trigger.","Sets the trigger gap and alignment-axis offset in pixels. A callback receives Base UI anchor and positioner dimensions, side, and align."],"accessibility":["Do not hide essential content or actions behind hover. The original link must remain meaningful.","Preserve labels and visible focus when customizing render or className."]},
-"sheet": {"summary":"A scrollable task panel attached to a viewport edge.","description":"A scrollable task panel attached to a viewport edge. Include SheetTitle and a description. Keep dismissal and the final field reachable on small screens.","props":["Chooses the viewport edge from which the panel appears.","Accessible name of the close button.","Controls the open state with open or sets the initial open state with defaultOpen.","Receives the new open state and eventDetails when the state changes.","true traps focus and blocks background pointers and scrolling. false allows background interaction; trap-focus only traps focus."],"accessibility":["Include SheetTitle and a description. Keep dismissal and the final field reachable on small screens.","Preserve labels and visible focus when customizing render or className."]},
-"collapsible": {"summary":"Reveal or hide one group of optional settings.","description":"Reveal or hide one group of optional settings. Name the trigger for its content. Check expansion with Enter and Space.","props":["Set controlled or initial state.","Disable user interaction.","Keep the panel mounted while closed."],"accessibility":["Name the trigger for its content. Check expansion with Enter and Space.","Preserve labels and visible focus when customizing render or className."]},
-"toggle": {"summary":"A standalone button with a persistent pressed state.","description":"A standalone button with a persistent pressed state. Label icon-only buttons. Selection also uses an inset surface and border, not color alone.","props":["Set controlled or initial state.","Choose the control size.","Disable user interaction.","Receives the new pressed state and change event details."],"accessibility":["Label icon-only buttons. Selection also uses an inset surface and border, not color alone.","Preserve labels and visible focus when customizing render or className."]},
-"toggle-group": {"summary":"A keyboard-navigable group of single or multiple selections.","description":"A keyboard-navigable group of single or multiple selections. Label the group and every item. Distinguish arrow-key focus movement from selection.","props":["Set controlled or initial state.","Allow multiple selected items.","Set layout and keyboard-navigation orientation.","Receives the selected value array and change event details.","Wraps keyboard focus between the first and last items."],"accessibility":["Label the group and every item. Distinguish arrow-key focus movement from selection.","Preserve labels and visible focus when customizing render or className."]},
-"toolbar": {"summary":"An arrow-key-navigable set of document actions.","description":"An arrow-key-navigable set of document actions. Name the Toolbar. Disabled items remain arrow-key focusable but cannot activate. Set focusableWhenDisabled={false} to exclude them from navigation.","props":["Set layout and keyboard-navigation orientation.","Loop keyboard focus at the ends.","Disable user interaction."],"accessibility":["Name the Toolbar. Disabled items remain arrow-key focusable but cannot activate. Set focusableWhenDisabled={false} to exclude them from navigation.","Preserve labels and visible focus when customizing render or className."]},
-"field": {"summary":"Connect a control with its label, description, and validation errors.","description":"Connect a control with its label, description, and validation errors. Use FieldControl or compose it through render. Provide FieldError text as well as an error color.","props":["Field key for form values and external errors.","Validate the current value with all formValues and return an error string or array. Returning nothing, null, an empty string, or an empty array means valid. Async validation is supported, but does not delay submission in validationMode=\"onSubmit\".","Choose when validation runs, overriding Form. When omitted, inherit Form; its default is onSubmit."],"accessibility":["Use FieldControl or compose it through render. Provide FieldError text as well as an error color.","Preserve labels and visible focus when customizing render or className."]},
-"fieldset": {"summary":"Group related controls under a shared legend and disabled state.","description":"Group related controls under a shared legend and disabled state. Describe the group with FieldsetLegend and retain labels on individual controls.","props":["Disable user interaction.","Name the group of related fields.","Extend styling, optionally with a state callback."],"accessibility":["Describe the group with FieldsetLegend and retain labels on individual controls.","Preserve labels and visible focus when customizing render or className."]},
-"form": {"summary":"A native form coordinating field validation and submission errors.","description":"A native form coordinating field validation and submission errors. Separate save and reset actions. The demo updates local state; server persistence is not included.","props":["Receive validated form values; native submission is prevented.","Associate external errors with field names.","Choose when validation runs."],"accessibility":["Separate save and reset actions. The demo updates local state; server persistence is not included.","Preserve labels and visible focus when customizing render or className."]},
-"number-field": {"summary":"Numeric entry with bounds, steps, and locale-aware formatting.","description":"Numeric entry with bounds, steps, and locale-aware formatting. Name each increment/decrement button. Check boundaries and direct text input.","props":["Set the minimum and maximum bounds.","The increment/decrement amount. \"any\" disables step validation while using a base increment of 1. Alt and Shift use smallStep and largeStep.","locale accepts a language tag, Intl.Locale, or an array of them; format accepts number formatting options."],"accessibility":["Name each increment/decrement button. Check boundaries and direct text input.","Preserve labels and visible focus when customizing render or className."]},
-"meter": {"summary":"Represent a measurement within a known range.","description":"Represent a measurement within a known range. Use Progress for task completion. Pair MeterLabel with a visible numeric value.","props":["Current measurement within the range.","Set the minimum and maximum bounds.","Configure locale-aware number formatting."],"accessibility":["Use Progress for task completion. Pair MeterLabel with a visible numeric value.","Preserve labels and visible focus when customizing render or className."]},
-"combobox": {"summary":"Searchable selection with filtering, empty results, and keyboard interaction.","description":"Searchable selection with filtering, empty results, and keyboard interaction. Provide ComboboxLabel and an empty-result message. Check arrows, Enter, Escape, and real IME input.","props":["Source items available for filtering and selection.","Controls the selected value with value or sets its initial state with defaultValue. Single selection accepts Value or null; multiple selection accepts readonly Value[] or null.","Receives the selected value and eventDetails. With multiple=true the value is Value[]; otherwise it is Value or null.","Allows multiple selected items and returns an array of values.","Aligns the popup relative to the input.","The gap between the input and popup in pixels. Popup width is limited by the available space."],"accessibility":["Provide ComboboxLabel and an empty-result message. Check arrows, Enter, Escape, and real IME input.","Preserve labels and visible focus when customizing render or className."]},"calendar": {"summary":"A neumorphic calendar for single dates and ranges.","description":"Uses DayPicker v10 for date calculation and keyboard navigation. Selected dates and range endpoints use raised surfaces and accent text; dates inside a range share a continuous surface.","props":["Choose the selection mode.","Connect selection state and its change callback.","Set disabled dates, locale and navigable month bounds.","around places the buttons on either side of the caption; after groups them after it. With dropdown captions, choose either layout so Tab order follows the visible controls."],"accessibility":["Use arrow keys to move between dates and Enter or Space to select.","Retain the library's accessible labels for endpoints, today and disabled dates."]},
-"date-picker": {"summary":"Choose and clear a date in a focused popover.","description":"A controlled picker. With name set, a hidden input submits a local YYYY-MM-DD date instead of converting through UTC. The example handles form reset by updating parent state.","props":["Accessible name of the trigger and popover. The trigger also includes the selected date.","Parent-controlled date. The empty value is undefined.","Called when a date is selected or cleared.","Trigger ID, hidden form input name, and description element ID.","Localized empty prompt and clear-button label.","DayPicker locale. The displayed date uses the Gregorian calendar.","Disabling closes the popup and excludes the input from submission. invalid marks an error.","Disabled dates and bounds for month navigation."],"accessibility":["Opening focuses the calendar; closing restores trigger focus.","Validate required values in the parent form. Connect errors with invalid and describedBy; a hidden input is not native required-field validation."]},
-"data-table": {"summary":"Compose search, filters, sorting, row selection and pagination.","description":"The caller's TanStack Table instance owns data and state; these components render it. The illustrative example uses stable row IDs to retain selection across filtering and pages.","props":["The TanStack Table instance containing row models and state.","Table caption, empty-result text and a composed search/filter toolbar.","Localize navigation and page counts, and choose page sizes."],"accessibility":["Includes a caption, aria-sort on sortable headers and a keyboard-focusable scrolling region.","Distinguish current-page selection from the total selected count. Server pagination requires caller-managed selection state."]},
-"toast": {"summary":"Notifications with result messages and undo actions.","description":"Uses the existing Base UI Toast lifecycle and accessibility behavior. The local example shows success, error, undo and timed dismissal without claiming server persistence.","props":["Lifetime, visible limit and an optional external manager. timeout 0 disables automatic dismissal.","Create, close, update and track asynchronous toast states.","Accessible names for the notification region and close buttons."],"accessibility":["F6 enters the notification region. Communicate results through titles and descriptions, not color alone.","Keep critical recovery actions available outside transient messages. The example keeps notifications open for inspection unless a timeout is explicitly set."]},
-
+  "alert-dialog": {
+    summary: "An explicit confirmation for an irreversible action.",
+    description:
+      "An explicit confirmation for an irreversible action. Place Cancel first. AlertDialogAction is a Close primitive and does not await the handler. For asynchronous work, use a regular Button and controlled open state, and close explicitly after success.",
+    props: [
+      "Set controlled or initial state.",
+      "Choose the focus target when opening.",
+      "Confirm synchronously and close immediately; use a regular Button for asynchronous work.",
+    ],
+    accessibility: [
+      "Place Cancel first. AlertDialogAction is a Close primitive and does not await the handler. For asynchronous work, use a regular Button and controlled open state, and close explicitly after success.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  popover: {
+    summary: "An anchored panel for contextual settings.",
+    description:
+      "An anchored panel for contextual settings. Provide a PopoverTitle and description, and check keyboard dismissal.",
+    props: [
+      "Set controlled or initial state.",
+      "Sets the side and alignment of the panel relative to the trigger.",
+      "Sets the trigger gap and alignment-axis offset in pixels. A callback receives Base UI anchor and positioner dimensions, side, and align.",
+      "Compose an existing element, its events, and ref.",
+    ],
+    accessibility: [
+      "Provide a PopoverTitle and description, and check keyboard dismissal.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  "hover-card": {
+    summary: "A supplemental preview of a link destination.",
+    description:
+      "A supplemental preview of a link destination. Do not hide essential content or actions behind hover. The original link must remain meaningful.",
+    props: [
+      "Set controlled or initial state.",
+      "Opening and closing delay in milliseconds.",
+      "Sets the side and alignment of the card relative to the trigger.",
+      "Sets the trigger gap and alignment-axis offset in pixels. A callback receives Base UI anchor and positioner dimensions, side, and align.",
+    ],
+    accessibility: [
+      "Do not hide essential content or actions behind hover. The original link must remain meaningful.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  sheet: {
+    summary: "A scrollable task panel attached to a viewport edge.",
+    description:
+      "A scrollable task panel attached to a viewport edge. Include SheetTitle and a description. Keep dismissal and the final field reachable on small screens.",
+    props: [
+      "Chooses the viewport edge from which the panel appears.",
+      "Accessible name of the close button.",
+      "Controls the open state with open or sets the initial open state with defaultOpen.",
+      "Receives the new open state and eventDetails when the state changes.",
+      "true traps focus and blocks background pointers and scrolling. false allows background interaction; trap-focus only traps focus.",
+    ],
+    accessibility: [
+      "Include SheetTitle and a description. Keep dismissal and the final field reachable on small screens.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  collapsible: {
+    summary: "Reveal or hide one group of optional settings.",
+    description:
+      "Reveal or hide one group of optional settings. Name the trigger for its content. Check expansion with Enter and Space.",
+    props: [
+      "Set controlled or initial state.",
+      "Disable user interaction.",
+      "Keep the panel mounted while closed.",
+    ],
+    accessibility: [
+      "Name the trigger for its content. Check expansion with Enter and Space.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  toggle: {
+    summary: "A standalone button with a persistent pressed state.",
+    description:
+      "A standalone button with a persistent pressed state. Label icon-only buttons. Selection also uses an inset surface and border, not color alone.",
+    props: [
+      "Set controlled or initial state.",
+      "Choose the control size.",
+      "Disable user interaction.",
+      "Receives the new pressed state and change event details.",
+    ],
+    accessibility: [
+      "Label icon-only buttons. Selection also uses an inset surface and border, not color alone.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  "toggle-group": {
+    summary: "A keyboard-navigable group of single or multiple selections.",
+    description:
+      "A keyboard-navigable group of single or multiple selections. Label the group and every item. Distinguish arrow-key focus movement from selection.",
+    props: [
+      "Set controlled or initial state.",
+      "Allow multiple selected items.",
+      "Set layout and keyboard-navigation orientation.",
+      "Receives the selected value array and change event details.",
+      "Wraps keyboard focus between the first and last items.",
+    ],
+    accessibility: [
+      "Label the group and every item. Distinguish arrow-key focus movement from selection.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  toolbar: {
+    summary: "An arrow-key-navigable set of document actions.",
+    description:
+      "An arrow-key-navigable set of document actions. Name the Toolbar. Disabled items remain arrow-key focusable but cannot activate. Set focusableWhenDisabled={false} to exclude them from navigation.",
+    props: [
+      "Set layout and keyboard-navigation orientation.",
+      "Loop keyboard focus at the ends.",
+      "Disable user interaction.",
+    ],
+    accessibility: [
+      "Name the Toolbar. Disabled items remain arrow-key focusable but cannot activate. Set focusableWhenDisabled={false} to exclude them from navigation.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  field: {
+    summary: "Connect a control with its label, description, and validation errors.",
+    description:
+      "Connect a control with its label, description, and validation errors. Use FieldControl or compose it through render. Provide FieldError text as well as an error color.",
+    props: [
+      "Field key for form values and external errors.",
+      'Validate the current value with all formValues and return an error string or array. Returning nothing, null, an empty string, or an empty array means valid. Async validation is supported, but does not delay submission in validationMode="onSubmit".',
+      "Choose when validation runs, overriding Form. When omitted, inherit Form; its default is onSubmit.",
+    ],
+    accessibility: [
+      "Use FieldControl or compose it through render. Provide FieldError text as well as an error color.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  fieldset: {
+    summary: "Group related controls under a shared legend and disabled state.",
+    description:
+      "Group related controls under a shared legend and disabled state. Describe the group with FieldsetLegend and retain labels on individual controls.",
+    props: [
+      "Disable user interaction.",
+      "Name the group of related fields.",
+      "Extend styling, optionally with a state callback.",
+    ],
+    accessibility: [
+      "Describe the group with FieldsetLegend and retain labels on individual controls.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  form: {
+    summary: "A native form coordinating field validation and submission errors.",
+    description:
+      "A native form coordinating field validation and submission errors. Separate save and reset actions. The demo updates local state; server persistence is not included.",
+    props: [
+      "Receive validated form values; native submission is prevented.",
+      "Associate external errors with field names.",
+      "Choose when validation runs.",
+    ],
+    accessibility: [
+      "Separate save and reset actions. The demo updates local state; server persistence is not included.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  "number-field": {
+    summary: "Numeric entry with bounds, steps, and locale-aware formatting.",
+    description:
+      "Numeric entry with bounds, steps, and locale-aware formatting. Name each increment/decrement button. Check boundaries and direct text input.",
+    props: [
+      "Set the minimum and maximum bounds.",
+      'The increment/decrement amount. "any" disables step validation while using a base increment of 1. Alt and Shift use smallStep and largeStep.',
+      "locale accepts a language tag, Intl.Locale, or an array of them; format accepts number formatting options.",
+    ],
+    accessibility: [
+      "Name each increment/decrement button. Check boundaries and direct text input.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  meter: {
+    summary: "Represent a measurement within a known range.",
+    description:
+      "Represent a measurement within a known range. Use Progress for task completion. Pair MeterLabel with a visible numeric value.",
+    props: [
+      "Current measurement within the range.",
+      "Set the minimum and maximum bounds.",
+      "Configure locale-aware number formatting.",
+    ],
+    accessibility: [
+      "Use Progress for task completion. Pair MeterLabel with a visible numeric value.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  combobox: {
+    summary: "Searchable selection with filtering, empty results, and keyboard interaction.",
+    description:
+      "Searchable selection with filtering, empty results, and keyboard interaction. Provide ComboboxLabel and an empty-result message. Check arrows, Enter, Escape, and real IME input.",
+    props: [
+      "Source items available for filtering and selection.",
+      "Controls the selected value with value or sets its initial state with defaultValue. Single selection accepts Value or null; multiple selection accepts readonly Value[] or null.",
+      "Receives the selected value and eventDetails. With multiple=true the value is Value[]; otherwise it is Value or null.",
+      "Allows multiple selected items and returns an array of values.",
+      "Aligns the popup relative to the input.",
+      "The gap between the input and popup in pixels. Popup width is limited by the available space.",
+    ],
+    accessibility: [
+      "Provide ComboboxLabel and an empty-result message. Check arrows, Enter, Escape, and real IME input.",
+      "Preserve labels and visible focus when customizing render or className.",
+    ],
+  },
+  calendar: {
+    summary: "A neumorphic calendar for single dates and ranges.",
+    description:
+      "Uses DayPicker v10 for date calculation and keyboard navigation. Selected dates and range endpoints use raised surfaces and accent text; dates inside a range share a continuous surface.",
+    props: [
+      "Choose the selection mode.",
+      "Connect selection state and its change callback.",
+      "Set disabled dates, locale and navigable month bounds.",
+      "around places the buttons on either side of the caption; after groups them after it. With dropdown captions, choose either layout so Tab order follows the visible controls.",
+    ],
+    accessibility: [
+      "Use arrow keys to move between dates and Enter or Space to select.",
+      "Retain the library's accessible labels for endpoints, today and disabled dates.",
+    ],
+  },
+  "date-picker": {
+    summary: "Choose and clear a date in a focused popover.",
+    description:
+      "A controlled picker. With name set, a hidden input submits a local YYYY-MM-DD date instead of converting through UTC. The example handles form reset by updating parent state.",
+    props: [
+      "Accessible name of the trigger and popover. The trigger also includes the selected date.",
+      "Parent-controlled date. The empty value is undefined.",
+      "Called when a date is selected or cleared.",
+      "Trigger ID, hidden form input name, and description element ID.",
+      "Localized empty prompt and clear-button label.",
+      "DayPicker locale. The displayed date uses the Gregorian calendar.",
+      "Disabling closes the popup and excludes the input from submission. invalid marks an error.",
+      "Disabled dates and bounds for month navigation.",
+    ],
+    accessibility: [
+      "Opening focuses the calendar; closing restores trigger focus.",
+      "Validate required values in the parent form. Connect errors with invalid and describedBy; a hidden input is not native required-field validation.",
+    ],
+  },
+  "data-table": {
+    summary: "Compose search, filters, sorting, row selection and pagination.",
+    description:
+      "The caller's TanStack Table instance owns data and state; these components render it. The illustrative example uses stable row IDs to retain selection across filtering and pages.",
+    props: [
+      "The TanStack Table instance containing row models and state.",
+      "Table caption, empty-result text and a composed search/filter toolbar.",
+      "Localize navigation and page counts, and choose page sizes.",
+    ],
+    accessibility: [
+      "Includes a caption, aria-sort on sortable headers and a keyboard-focusable scrolling region.",
+      "Distinguish current-page selection from the total selected count. Server pagination requires caller-managed selection state.",
+    ],
+  },
+  toast: {
+    summary: "Notifications with result messages and undo actions.",
+    description:
+      "Uses the existing Base UI Toast lifecycle and accessibility behavior. The local example shows success, error, undo and timed dismissal without claiming server persistence.",
+    props: [
+      "Lifetime, visible limit and an optional external manager. timeout 0 disables automatic dismissal.",
+      "Create, close, update and track asynchronous toast states.",
+      "Accessible names for the notification region and close buttons.",
+    ],
+    accessibility: [
+      "F6 enters the notification region. Communicate results through titles and descriptions, not color alone.",
+      "Keep critical recovery actions available outside transient messages. The example keeps notifications open for inspection unless a timeout is explicitly set.",
+    ],
+  },
 });
 
 export default componentDocCopyEn;

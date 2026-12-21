@@ -64,7 +64,9 @@
   .studio .controls,
   .studio .workbench,
   .studio .output {
-    scroll-margin-top: calc(var(--docs-header-height, 72px) + var(--theme-section-navigation-height) + 16px);
+    scroll-margin-top: calc(
+      var(--docs-header-height, 72px) + var(--theme-section-navigation-height) + 16px
+    );
   }
 
   .sectionNavigation a {

@@ -26,7 +26,9 @@ function ComponentSwatch({ slug }: { slug: string }) {
   if (!swatchComponents.has(slug)) return null;
   return (
     <span aria-hidden="true" className={styles.swatch} data-preview={slug}>
-      <span /><span /><span />
+      <span />
+      <span />
+      <span />
     </span>
   );
 }
@@ -76,7 +78,11 @@ export function ComponentDirectory() {
   }
 
   return (
-    <section className="component-directory" aria-labelledby="component-directory-title" id="components">
+    <section
+      className="component-directory"
+      aria-labelledby="component-directory-title"
+      id="components"
+    >
       <div className="component-directory-toolbar">
         <div>
           <h2 id="component-directory-title">{messages.directory.title}</h2>
@@ -96,7 +102,28 @@ export function ComponentDirectory() {
             value={query}
           />
           {query ? (
-            <button aria-label={messages.directory.reset} onClick={() => { setQuery(""); searchRef.current?.focus(); }} type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M6 18 18 6" /></svg></button>
+            <button
+              aria-label={messages.directory.reset}
+              onClick={() => {
+                setQuery("");
+                searchRef.current?.focus();
+              }}
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m6 6 12 12M6 18 18 6" />
+              </svg>
+            </button>
           ) : (
             <kbd>/</kbd>
           )}
@@ -104,7 +131,10 @@ export function ComponentDirectory() {
       </div>
 
       <div className="component-directory-browser">
-        <aside aria-label={messages.directory.filtersLabel} className="component-directory-categories">
+        <aside
+          aria-label={messages.directory.filtersLabel}
+          className="component-directory-categories"
+        >
           <h2>{categoryCopy[locale]}</h2>
           <div>
             <button
@@ -131,13 +161,29 @@ export function ComponentDirectory() {
           </div>
         </aside>
 
-        <section className="component-directory-results" aria-label={messages.navigation.components}>
+        <section
+          className="component-directory-results"
+          aria-label={messages.navigation.components}
+        >
           <div className="component-directory-results-head">
             <p aria-live="polite">
               {formatMessage(messages.directory.resultCount, { count: visibleItems.length })}
             </p>
             <Link href={localeHref(locale, "/templates")}>
-              {templateCopy[locale].title} <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+              {templateCopy[locale].title}{" "}
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" />
+              </svg>
             </Link>
           </div>
 
@@ -161,7 +207,19 @@ export function ComponentDirectory() {
                   </div>
                   <div className={styles.footer}>
                     <code>@neumorphism-ui/{component.slug}</code>
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+                    <svg
+                      aria-hidden="true"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M4 12h16m-6-6 6 6-6 6" />
+                    </svg>
                   </div>
                 </Link>
               ))}

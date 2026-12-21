@@ -5,17 +5,8 @@ import { useDirection } from "@base-ui/react/direction-provider";
 
 import { mergeClassName } from "@/lib/utils";
 
-function TooltipProvider({
-  delay = 250,
-  ...props
-}: TooltipPrimitive.Provider.Props) {
-  return (
-    <TooltipPrimitive.Provider
-      data-slot="tooltip-provider"
-      delay={delay}
-      {...props}
-    />
-  );
+function TooltipProvider({ delay = 250, ...props }: TooltipPrimitive.Provider.Props) {
+  return <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />;
 }
 
 function Tooltip<Payload>(props: TooltipPrimitive.Root.Props<Payload>) {

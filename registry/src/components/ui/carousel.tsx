@@ -112,11 +112,14 @@ function Carousel({
         target.closest('[data-slot="carousel"]') !== event.currentTarget ||
         (target !== event.currentTarget &&
           !target.matches('[data-slot="carousel-previous"], [data-slot="carousel-next"]'))
-      ) return;
+      )
+        return;
 
       const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-      const previousKey = orientation === "horizontal" ? rtl ? "ArrowRight" : "ArrowLeft" : "ArrowUp";
-      const nextKey = orientation === "horizontal" ? rtl ? "ArrowLeft" : "ArrowRight" : "ArrowDown";
+      const previousKey =
+        orientation === "horizontal" ? (rtl ? "ArrowRight" : "ArrowLeft") : "ArrowUp";
+      const nextKey =
+        orientation === "horizontal" ? (rtl ? "ArrowLeft" : "ArrowRight") : "ArrowDown";
       if (event.key === previousKey) {
         event.preventDefault();
         scrollPrev();
@@ -165,11 +168,7 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div ref={carouselRef} data-slot="carousel-content" className="overflow-hidden">
       <div
-        className={cn(
-          "flex",
-          orientation === "horizontal" ? "-ms-4" : "-mt-4 flex-col",
-          className,
-        )}
+        className={cn("flex", orientation === "horizontal" ? "-ms-4" : "-mt-4 flex-col", className)}
         {...props}
       />
     </div>
@@ -228,7 +227,20 @@ function CarouselPrevious({
       }}
       {...props}
     >
-      {children ?? <svg aria-hidden="true" className={orientation === "horizontal" ? "rtl:rotate-180" : undefined} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={orientation === "horizontal" ? "m14 6-6 6 6 6" : "m6 14 6-6 6 6"} /></svg>}
+      {children ?? (
+        <svg
+          aria-hidden="true"
+          className={orientation === "horizontal" ? "rtl:rotate-180" : undefined}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={orientation === "horizontal" ? "m14 6-6 6 6 6" : "m6 14 6-6 6 6"} />
+        </svg>
+      )}
     </Button>
   );
 }
@@ -264,7 +276,20 @@ function CarouselNext({
       }}
       {...props}
     >
-      {children ?? <svg aria-hidden="true" className={orientation === "horizontal" ? "rtl:rotate-180" : undefined} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={orientation === "horizontal" ? "m10 6 6 6-6 6" : "m6 10 6 6 6-6"} /></svg>}
+      {children ?? (
+        <svg
+          aria-hidden="true"
+          className={orientation === "horizontal" ? "rtl:rotate-180" : undefined}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={orientation === "horizontal" ? "m10 6 6 6-6 6" : "m6 10 6 6 6-6"} />
+        </svg>
+      )}
     </Button>
   );
 }

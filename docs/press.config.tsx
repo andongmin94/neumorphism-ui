@@ -29,11 +29,20 @@ export default createPress({ files: [] }, { i18n, mode: "force-static" })
     },
     head: [
       { tag: "link", attrs: { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" } },
-      { tag: "link", attrs: { rel: "icon", href: "/favicon.svg", type: "image/svg+xml", sizes: "any" } },
-      { tag: "link", attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" } },
+      {
+        tag: "link",
+        attrs: { rel: "icon", href: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
+      },
+      {
+        tag: "link",
+        attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      },
       { tag: "meta", attrs: { property: "og:type", content: "website" } },
       { tag: "meta", attrs: { property: "og:site_name", content: "Neumorphism UI" } },
-      { tag: "meta", attrs: { property: "og:image", content: "https://neumorphism-ui.andongmin.com/og.png" } },
+      {
+        tag: "meta",
+        attrs: { property: "og:image", content: "https://neumorphism-ui.andongmin.com/og.png" },
+      },
       { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
     ],
     ui: {
@@ -42,13 +51,32 @@ export default createPress({ files: [] }, { i18n, mode: "force-static" })
       renderRoot: ({ children, head, lang }) => {
         const locale = resolveLocale(lang);
         const messages = getMessages(locale);
-        const componentDocGroups = getLocalizedComponentDocGroups(locale).map(({ category, items }) => ({
-          category: { id: category.id, label: category.label, description: category.description },
-          items: items.map(({ category: itemCategory, slug, summary, title, description, props, accessibility }) => ({
-            category: itemCategory, slug, summary, title,
-            search: { description, props: props.map(({ name, description }) => ({ name, description })), accessibility },
-          })),
-        }));
+        const componentDocGroups = getLocalizedComponentDocGroups(locale).map(
+          ({ category, items }) => ({
+            category: { id: category.id, label: category.label, description: category.description },
+            items: items.map(
+              ({
+                category: itemCategory,
+                slug,
+                summary,
+                title,
+                description,
+                props,
+                accessibility,
+              }) => ({
+                category: itemCategory,
+                slug,
+                summary,
+                title,
+                search: {
+                  description,
+                  props: props.map(({ name, description }) => ({ name, description })),
+                  accessibility,
+                },
+              }),
+            ),
+          }),
+        );
         return (
           <html lang={locale} suppressHydrationWarning>
             <head>
@@ -56,9 +84,15 @@ export default createPress({ files: [] }, { i18n, mode: "force-static" })
               <script dangerouslySetInnerHTML={{ __html: getThemeBootstrapScript() }} />
             </head>
             <body className="flex min-h-screen flex-col">
-              <LocaleProvider componentDocGroups={componentDocGroups} locale={locale} messages={messages}>
+              <LocaleProvider
+                componentDocGroups={componentDocGroups}
+                locale={locale}
+                messages={messages}
+              >
                 <ThemePreference />
-                <a className="skip-link" href="#main-content">{messages.site.skipToContent}</a>
+                <a className="skip-link" href="#main-content">
+                  {messages.site.skipToContent}
+                </a>
                 <SiteShell>{children}</SiteShell>
               </LocaleProvider>
             </body>

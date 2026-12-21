@@ -17,7 +17,9 @@
 }
 
 @media (hover: hover) {
-  .card:hover h3 { color: var(--neu-accent-ink); }
+  .card:hover h3 {
+    color: var(--neu-accent-ink);
+  }
 }
 
 .card:active {
@@ -30,7 +32,8 @@
   outline-offset: 4px;
 }
 
-.top, .footer {
+.top,
+.footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -46,7 +49,10 @@
   line-height: 1.5;
 }
 
-.body { flex: 1; min-width: 0; }
+.body {
+  flex: 1;
+  min-width: 0;
+}
 .heading {
   display: flex;
   min-width: 0;
@@ -82,7 +88,9 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-.footer svg { flex: none; }
+.footer svg {
+  flex: none;
+}
 
 .swatch {
   display: flex;
@@ -94,7 +102,9 @@
   gap: 4px;
   color: var(--neu-accent-ink);
 }
-.swatch > span { display: none; }
+.swatch > span {
+  display: none;
+}
 .swatch[data-preview="button"] > span:first-child {
   display: block;
   width: 48px;
@@ -155,7 +165,9 @@
   border-radius: max(3px, calc(var(--neu-radius-control) - 3px));
   background: var(--neu-surface);
 }
-.swatch[data-preview="tabs"] > span:first-child { background: var(--primary); }
+.swatch[data-preview="tabs"] > span:first-child {
+  background: var(--primary);
+}
 .swatch[data-preview="avatar"] > span {
   display: block;
   width: 24px;
@@ -166,7 +178,10 @@
   background: var(--neu-selected);
   box-shadow: var(--neu-shadow-raised-sm);
 }
-.swatch[data-preview="avatar"] > span:first-child { margin-inline-start: 0; background: var(--primary); }
+.swatch[data-preview="avatar"] > span:first-child {
+  margin-inline-start: 0;
+  background: var(--primary);
+}
 .swatch[data-preview="progress"] {
   height: 10px;
   justify-content: flex-start;
@@ -183,11 +198,24 @@
 }
 
 @media (max-width: 700px) {
-  .card { min-height: 0; gap: 0; padding: 17px 18px; }
-  .top, .footer { display: none; }
-  .heading { margin-bottom: 7px; }
-  .card p { line-height: 1.55; }
+  .card {
+    min-height: 0;
+    gap: 0;
+    padding: 17px 18px;
+  }
+  .top,
+  .footer {
+    display: none;
+  }
+  .heading {
+    margin-bottom: 7px;
+  }
+  .card p {
+    line-height: 1.55;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card { transition: none; }
+  .card {
+    transition: none;
+  }
 }

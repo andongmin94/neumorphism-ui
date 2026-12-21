@@ -1,0 +1,3 @@
+{
+  "ignorePatterns": ["src/registry/**", "src/theme.css", "components/docs/theme-bootstrap.ts"]
+}

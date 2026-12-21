@@ -3,7 +3,8 @@ import { defineComponentDocCopy } from "@/i18n/component-doc-copy";
 export const componentDocCopyZh = defineComponentDocCopy({
   "image-card": {
     summary: "将图片和说明组合在一个凸起表面上的内容卡片。",
-    description: "保留原生 img 与 figure/figcaption 语义，并用新拟态表面组合图片和说明。图片加载与优化由应用或框架负责。",
+    description:
+      "保留原生 img 与 figure/figcaption 语义，并用新拟态表面组合图片和说明。图片加载与优化由应用或框架负责。",
     props: [
       "要显示的图片 URL。",
       "说明图片用途的替代文本。",
@@ -19,7 +20,8 @@ export const componentDocCopyZh = defineComponentDocCopy({
   },
   marquee: {
     summary: "支持暂停与 reduced-motion 的循环信息条。",
-    description: "为连续移动复制一份视觉项目，但第二份通过 aria-hidden 从辅助技术中移除。用户可以暂停或继续，prefers-reduced-motion 会自动停止动画。",
+    description:
+      "为连续移动复制一份视觉项目，但第二份通过 aria-hidden 从辅助技术中移除。用户可以暂停或继续，prefers-reduced-motion 会自动停止动画。",
     props: [
       "循环显示的项目列表。",
       "设置单次动画周期的秒数。",
@@ -35,7 +37,8 @@ export const componentDocCopyZh = defineComponentDocCopy({
   },
   sidebar: {
     summary: "同时支持桌面折叠和移动端 Sheet 的应用导航。",
-    description: "SidebarProvider 管理桌面和移动状态。焦点位于该 Provider 的内容（包括其移动端 Sheet）中时，Ctrl/Cmd+B 切换对应的 Sidebar。桌面可完全收起或保留图标宽度，移动端复用现有 Sheet。菜单、提示和焦点状态继续使用现有新拟态 token。",
+    description:
+      "SidebarProvider 管理桌面和移动状态。焦点位于该 Provider 的内容（包括其移动端 Sheet）中时，Ctrl/Cmd+B 切换对应的 Sidebar。桌面可完全收起或保留图标宽度，移动端复用现有 Sheet。菜单、提示和焦点状态继续使用现有新拟态 token。",
     props: [
       "管理桌面侧边栏的初始或受控打开状态。",
       "桌面端的 offcanvas 在折叠后隐藏，icon 保留图标宽度；none 保持完整宽度和菜单文字。",
@@ -52,7 +55,8 @@ export const componentDocCopyZh = defineComponentDocCopy({
   },
   carousel: {
     summary: "通过触控、按钮和方向键浏览的连续内容视图。",
-    description: "使用 Embla Carousel 处理滚动位置和拖动，新拟态仅负责幻灯片表面和控制按钮。到达首尾时，上一个和下一个按钮会自动禁用。",
+    description:
+      "使用 Embla Carousel 处理滚动位置和拖动，新拟态仅负责幻灯片表面和控制按钮。到达首尾时，上一个和下一个按钮会自动禁用。",
     props: [
       "设置滚动轴和对应的方向键行为。",
       "传递 loop、align 等 Embla 选项。",
@@ -69,7 +73,8 @@ export const componentDocCopyZh = defineComponentDocCopy({
   },
   resizable: {
     summary: "可通过指针或键盘调整比例的分割面板。",
-    description: "使用 react-resizable-panels 处理尺寸计算和 separator 无障碍语义。新拟态只负责面板边界和 handle 表面，不重新实现面板状态。",
+    description:
+      "使用 react-resizable-panels 处理尺寸计算和 separator 无障碍语义。新拟态只负责面板边界和 handle 表面，不重新实现面板状态。",
     props: [
       "设置面板分割方向。",
       "设置初始面板尺寸。",
@@ -86,7 +91,8 @@ export const componentDocCopyZh = defineComponentDocCopy({
   },
   "input-otp": {
     summary: "将一个真实输入与多个视觉槽位组合的验证码输入。",
-    description: "使用 input-otp 处理焦点、粘贴和自动前进，仅用新拟态样式呈现视觉槽位。虽然界面显示多个方格，但无障碍树和表单值仍是一个输入。",
+    description:
+      "使用 input-otp 处理焦点、粘贴和自动前进，仅用新拟态样式呈现视觉槽位。虽然界面显示多个方格，但无障碍树和表单值仍是一个输入。",
     props: [
       "设置允许的验证码长度。",
       "设置受控值或初始非受控值。",
@@ -102,7 +108,8 @@ export const componentDocCopyZh = defineComponentDocCopy({
   },
   drawer: {
     summary: "可通过滑动关闭的底部或侧边任务面板。",
-    description: "使用 Base UI Drawer 的手势和焦点管理。Sheet 适合固定任务面板，而 Drawer 更适合可滑动关闭或从不同方向打开的临时触控界面。",
+    description:
+      "使用 Base UI Drawer 的手势和焦点管理。Sheet 适合固定任务面板，而 Drawer 更适合可滑动关闭或从不同方向打开的临时触控界面。",
     props: [
       "设置打开、关闭和滑动方向。",
       "控制 Drawer 的打开状态。",
@@ -118,7 +125,8 @@ export const componentDocCopyZh = defineComponentDocCopy({
   },
   "context-menu": {
     summary: "在指针位置打开的操作菜单，支持复选、单选和子菜单。",
-    description: "保留 Base UI 的指针锚定和键盘导航，并将弹层呈现为悬浮的新拟态表面。可组合普通、复选、单选、子菜单和危险操作项。",
+    description:
+      "保留 Base UI 的指针锚定和键盘导航，并将弹层呈现为悬浮的新拟态表面。可组合普通、复选、单选、子菜单和危险操作项。",
     props: [
       "控制菜单的打开状态。",
       "设置相对于指针锚点的位置与距离（px）。默认根据 dir 或 DirectionProvider，在 LTR 中向右、RTL 中向左打开。sideOffset 函数接收 anchor 和 positioner 的 width、height，以及 side 和 align，并返回距离。",
@@ -135,7 +143,8 @@ export const componentDocCopyZh = defineComponentDocCopy({
   },
   command: {
     summary: "结合搜索与键盘选择的命令面板和快速导航列表。",
-    description: "保留 cmdk 的筛选、活动项和键盘导航，并将输入区呈现为内嵌表面、活动项呈现为按下状态。CommandDialog 可与现有 Dialog 组合。",
+    description:
+      "保留 cmdk 的筛选、活动项和键盘导航，并将输入区呈现为内嵌表面、活动项呈现为按下状态。CommandDialog 可与现有 Dialog 组合。",
     props: [
       "决定是否使用 cmdk 内置搜索筛选。",
       "控制当前活动项。",
@@ -149,9 +158,55 @@ export const componentDocCopyZh = defineComponentDocCopy({
       "筛选无结果时使用 CommandEmpty 提供明确的空状态。",
     ],
   },
-"chart": {"summary":"响应式图表面板、提示框和精确数据表。","description":"直接组合Recharts轴和系列。数据标记保持平面和清晰，只在周围面板应用拟态阴影。","props":["可读的标题和说明。","相同数据源的表格及展开标签。","无记录时显示的状态。","在响应式容器中渲染的 Recharts 图表。","图表上方的摘要及标题旁的操作控件。","默认应用拟态样式，并传入 Recharts 选项。默认禁用动画。","在默认图例中添加参考线条目。","使用自定义渲染器替换默认图例。参考线条目也由该渲染器负责。"],"accessibility":["使用accessibilityLayer、线型和标签，并提供原始数据表。","示例禁用动画。自定义系列的动画由应用负责。"]},
-"navigation-menu": {"summary":"结合链接和弹出面板、支持键盘的网站导航。","description":"保留Base UI导航行为，用内凹表面表示打开状态。在根组件内放置一个NavigationMenuViewport。","props":["通过 value 控制打开项目的值，或通过 defaultValue 设置初始值。null 会关闭菜单。","接收打开项目的值和 eventDetails。菜单关闭时值为 null。","通过render组合框架链接。","设置弹出层的方向、对齐方式及与触发器的距离（px）。sideOffset 函数接收 anchor 和 positioner 的 width、height，以及 side 和 align，并返回距离。","沿对齐轴的偏移量（px）。函数接收与 sideOffset 相同的定位数据。","激活链接时关闭菜单。","为当前页面链接应用选中样式并设置 aria-current=page。"],"accessibility":["目标使用实际href链接，并给nav提供名称。","测试Tab、方向键和Escape，保留焦点样式。"]},
-"menubar": {"summary":"通过方向键移动的应用命令菜单。","description":"Menubar管理焦点移动，现有Dropdown Menu部件管理弹出与选择行为。","props":["设置触发器布局和键盘导航方向：横向使用左右键，纵向使用上下键。","禁用菜单触发器。","可勾选项目的受控状态。"],"accessibility":["用于应用命令而非普通页面链接，并为menubar提供名称。","方向键在菜单间移动，禁用项不能执行。"]},
+  chart: {
+    summary: "响应式图表面板、提示框和精确数据表。",
+    description: "直接组合Recharts轴和系列。数据标记保持平面和清晰，只在周围面板应用拟态阴影。",
+    props: [
+      "可读的标题和说明。",
+      "相同数据源的表格及展开标签。",
+      "无记录时显示的状态。",
+      "在响应式容器中渲染的 Recharts 图表。",
+      "图表上方的摘要及标题旁的操作控件。",
+      "默认应用拟态样式，并传入 Recharts 选项。默认禁用动画。",
+      "在默认图例中添加参考线条目。",
+      "使用自定义渲染器替换默认图例。参考线条目也由该渲染器负责。",
+    ],
+    accessibility: [
+      "使用accessibilityLayer、线型和标签，并提供原始数据表。",
+      "示例禁用动画。自定义系列的动画由应用负责。",
+    ],
+  },
+  "navigation-menu": {
+    summary: "结合链接和弹出面板、支持键盘的网站导航。",
+    description:
+      "保留Base UI导航行为，用内凹表面表示打开状态。在根组件内放置一个NavigationMenuViewport。",
+    props: [
+      "通过 value 控制打开项目的值，或通过 defaultValue 设置初始值。null 会关闭菜单。",
+      "接收打开项目的值和 eventDetails。菜单关闭时值为 null。",
+      "通过render组合框架链接。",
+      "设置弹出层的方向、对齐方式及与触发器的距离（px）。sideOffset 函数接收 anchor 和 positioner 的 width、height，以及 side 和 align，并返回距离。",
+      "沿对齐轴的偏移量（px）。函数接收与 sideOffset 相同的定位数据。",
+      "激活链接时关闭菜单。",
+      "为当前页面链接应用选中样式并设置 aria-current=page。",
+    ],
+    accessibility: [
+      "目标使用实际href链接，并给nav提供名称。",
+      "测试Tab、方向键和Escape，保留焦点样式。",
+    ],
+  },
+  menubar: {
+    summary: "通过方向键移动的应用命令菜单。",
+    description: "Menubar管理焦点移动，现有Dropdown Menu部件管理弹出与选择行为。",
+    props: [
+      "设置触发器布局和键盘导航方向：横向使用左右键，纵向使用上下键。",
+      "禁用菜单触发器。",
+      "可勾选项目的受控状态。",
+    ],
+    accessibility: [
+      "用于应用命令而非普通页面链接，并为menubar提供名称。",
+      "方向键在菜单间移动，禁用项不能执行。",
+    ],
+  },
   accordion: {
     summary: "可单独或同时展开多个区块的折叠内容组。",
     description:
@@ -206,11 +261,7 @@ export const componentDocCopyZh = defineComponentDocCopy({
     summary: "以简短醒目的行内标签显示状态或分类。",
     description:
       "一个轻量的 span 组件，提供五种变体。它只提供视觉强调，不附加交互行为或隐式 ARIA role。",
-    props: [
-      "选择状态的强调程度和颜色。",
-      "简短的状态或分类文本。",
-      "扩展尺寸、间距和颜色。",
-    ],
+    props: ["选择状态的强调程度和颜色。", "简短的状态或分类文本。", "扩展尺寸、间距和颜色。"],
     accessibility: [
       "Badge 默认渲染为 span，因此必须直接提供能够说明状态的文本。",
       "不要只用颜色区分状态，应使用 Ready、Failed 等明确文案。",
@@ -362,11 +413,7 @@ export const componentDocCopyZh = defineComponentDocCopy({
     summary: "连接表单 control 名称与点击区域的原生 label。",
     description:
       "对原生 label 的轻量封装，透传所有标准属性，并提供与 peer-disabled 状态一致的文字颜色和 cursor。",
-    props: [
-      "要关联的 form control id。",
-      "说明 control 用途的文本。",
-      "扩展布局和状态样式。",
-    ],
+    props: ["要关联的 form control id。", "说明 control 用途的文本。", "扩展布局和状态样式。"],
     accessibility: [
       "htmlFor 必须与目标 control 的 id 完全一致。",
       "为 RadioGroup 等多个 control 命名时，应使用 fieldset/legend 或 aria-labelledby，而不是单独的 Label。",
@@ -431,7 +478,7 @@ export const componentDocCopyZh = defineComponentDocCopy({
     props: [
       "限制高度或宽度以形成 overflow 区域。",
       "当内部没有 focusable 元素时，提供键盘滚动入口。",
-      "作为可独立导航的区域时，配合 role=\"region\" 提供内容名称。",
+      '作为可独立导航的区域时，配合 role="region" 提供内容名称。',
     ],
     accessibility: [
       "使用原生 overflow，不会拦截屏幕阅读器和触控滚动。",
@@ -474,10 +521,7 @@ export const componentDocCopyZh = defineComponentDocCopy({
     summary: "预先展示待加载内容尺寸和位置的 inset placeholder。",
     description:
       "一个基于 div 的简单 pulse placeholder。它只提供视觉加载轮廓，并通过 aria-hidden=true 对辅助技术隐藏。",
-    props: [
-      "设置 placeholder 的宽度、高度和 radius。",
-      "将装饰性 placeholder 从无障碍树中隐藏。",
-    ],
+    props: ["设置 placeholder 的宽度、高度和 radius。", "将装饰性 placeholder 从无障碍树中隐藏。"],
     accessibility: [
       "Skeleton 本身设置了 aria-hidden，因此应在周围另行提供 sr-only 状态文案或 role=status。",
       "加载区域可按需设置 aria-busy=true，并在加载完成后移除。",
@@ -530,7 +574,7 @@ export const componentDocCopyZh = defineComponentDocCopy({
       "组合原生 table、caption、thead、tbody、tfoot、tr、th 和 td 元素。外层 container 提供 overflow-x-auto 与拟物 raised 表面。表头和标题沿阅读起始方向对齐，含复选框的单元格减少阅读结束方向的内边距。",
     props: [
       "排列 caption 和各个 table section。",
-      "外层滚动区域的属性。设置 role=\"region\"、无障碍名称和 tabIndex=0，为键盘滚动提供焦点入口。外层区域提供可见的键盘焦点指示。",
+      '外层滚动区域的属性。设置 role="region"、无障碍名称和 tabIndex=0，为键盘滚动提供焦点入口。外层区域提供可见的键盘焦点指示。',
       "说明表格用途和数据范围。",
       "明确 header 所描述的 cell 方向。",
       "应用区别于悬停的持续选中背景。",
@@ -598,24 +642,253 @@ export const componentDocCopyZh = defineComponentDocCopy({
       "Base UI 会让 Tooltip 在 hover 和 keyboard focus 时打开，并支持用 Escape 关闭。",
     ],
   },
-"alert-dialog": {"summary":"对不可撤销操作进行明确确认的对话框。","description":"对不可撤销操作进行明确确认的对话框。 先放置取消按钮。AlertDialogAction 是不会等待处理函数的 Close。异步操作应使用普通 Button 和受控 open 状态，成功后再显式关闭。","props":["设置受控状态或初始状态。","选择打开时的焦点目标。","同步确认并立即关闭。异步操作应使用普通 Button。"],"accessibility":["先放置取消按钮。AlertDialogAction 是不会等待处理函数的 Close。异步操作应使用普通 Button 和受控 open 状态，成功后再显式关闭。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"popover": {"summary":"依附按钮、保留上下文的设置面板。","description":"依附按钮、保留上下文的设置面板。 提供 PopoverTitle 和说明，并检查键盘关闭操作。","props":["设置受控状态或初始状态。","设置面板相对于触发器的方向与对齐方式。","设置触发器间距及对齐轴偏移（px）。回调接收 Base UI 的 anchor、positioner 尺寸以及 side、align。","组合现有元素、事件和 ref。"],"accessibility":["提供 PopoverTitle 和说明，并检查键盘关闭操作。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"hover-card": {"summary":"补充说明链接目标的预览卡片。","description":"补充说明链接目标的预览卡片。 不要把必要信息或操作只放在悬停内容中。原始链接仍应含义明确。","props":["设置受控状态或初始状态。","打开与关闭的延迟，单位为毫秒。","设置卡片相对于触发器的方向与对齐方式。","设置触发器间距及对齐轴偏移（px）。回调接收 Base UI 的 anchor、positioner 尺寸以及 side、align。"],"accessibility":["不要把必要信息或操作只放在悬停内容中。原始链接仍应含义明确。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"sheet": {"summary":"从视口边缘打开的可滚动操作面板。","description":"从视口边缘打开的可滚动操作面板。 包含 SheetTitle 和说明。小屏幕上也应能到达关闭按钮及最后一个字段。","props":["选择面板从屏幕的哪一侧出现。","关闭按钮的可访问名称。","通过 open 控制打开状态，或通过 defaultOpen 设置初始打开状态。","打开状态变化时，接收新状态和 eventDetails。","true 会限制焦点并阻止背景指针操作和滚动。false 允许背景交互；trap-focus 仅限制焦点。"],"accessibility":["包含 SheetTitle 和说明。小屏幕上也应能到达关闭按钮及最后一个字段。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"collapsible": {"summary":"展开或折叠一组可选设置的容器。","description":"展开或折叠一组可选设置的容器。 触发按钮名称应说明内容。检查 Enter 和 Space 展开操作。","props":["设置受控状态或初始状态。","禁用用户操作。","关闭时仍将面板保留在 DOM 中。"],"accessibility":["触发按钮名称应说明内容。检查 Enter 和 Space 展开操作。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"toggle": {"summary":"保持按下选择状态的独立切换按钮。","description":"保持按下选择状态的独立切换按钮。 为纯图标按钮提供标签。通过内凹表面和边框辅助表示选择，而非只用颜色。","props":["设置受控状态或初始状态。","选择控件尺寸。","禁用用户操作。","接收新的按下状态和变更事件详情。"],"accessibility":["为纯图标按钮提供标签。通过内凹表面和边框辅助表示选择，而非只用颜色。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"toggle-group": {"summary":"可通过键盘导航的单选或多选切换组。","description":"可通过键盘导航的单选或多选切换组。 标记组和每个选项。区分方向键焦点移动与选择状态。","props":["设置受控状态或初始状态。","允许多项选择。","设置布局和键盘导航方向。","接收选中值数组和变更事件详情。","使用方向键在首尾项目之间循环焦点。"],"accessibility":["标记组和每个选项。区分方向键焦点移动与选择状态。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"toolbar": {"summary":"集中呈现文档操作、支持方向键导航的工具栏。","description":"集中呈现文档操作、支持方向键导航的工具栏。 为 Toolbar 命名。禁用项默认可通过方向键聚焦，但不能执行。设置 focusableWhenDisabled={false} 可将其排除在导航之外。","props":["设置布局和键盘导航方向。","在两端循环键盘焦点。","禁用用户操作。"],"accessibility":["为 Toolbar 命名。禁用项默认可通过方向键聚焦，但不能执行。设置 focusableWhenDisabled={false} 可将其排除在导航之外。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"field": {"summary":"把控件与标签、说明和验证错误关联起来。","description":"把控件与标签、说明和验证错误关联起来。 使用 FieldControl 或通过 render 组合输入。除了错误颜色，还应提供 FieldError 文本。","props":["关联表单值与外部错误的字段名称。","使用当前值和完整的 formValues 验证，返回错误字符串或数组。不返回值、返回 null、空字符串或空数组均表示有效。支持异步验证，但 validationMode=\"onSubmit\" 不会等待它完成后再提交。","设置验证时机，优先于 Form 的设置。省略时继承 Form，其默认值为 onSubmit。"],"accessibility":["使用 FieldControl 或通过 render 组合输入。除了错误颜色，还应提供 FieldError 文本。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"fieldset": {"summary":"为相关控件提供共用标题和禁用状态的组。","description":"为相关控件提供共用标题和禁用状态的组。 用 FieldsetLegend 说明组的用途，同时保留各控件的标签。","props":["禁用用户操作。","为相关字段组命名。","扩展样式，也可使用状态回调。"],"accessibility":["用 FieldsetLegend 说明组的用途，同时保留各控件的标签。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"form": {"summary":"协调字段验证和提交错误的原生表单。","description":"协调字段验证和提交错误的原生表单。 区分保存与重置。示例只更新本地状态，不包含服务器持久化。","props":["接收验证后的值，并阻止原生提交。","按字段名称关联外部错误。","选择执行验证的时机。"],"accessibility":["区分保存与重置。示例只更新本地状态，不包含服务器持久化。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"number-field": {"summary":"支持范围、步长和本地化格式的数字输入。","description":"支持范围、步长和本地化格式的数字输入。 为增加和减少按钮分别命名。检查边界值以及直接输入。","props":["设置最小值与最大值。","增减步长。\"any\" 关闭步长校验，基本增减量仍为 1；Alt 和 Shift 分别使用 smallStep 和 largeStep。","locale 接受语言标签、Intl.Locale 或它们的数组；format 接受数字格式选项。"],"accessibility":["为增加和减少按钮分别命名。检查边界值以及直接输入。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"meter": {"summary":"在已知范围内表示测量值的计量条。","description":"在已知范围内表示测量值的计量条。 任务完成进度请用 Progress。配合 MeterLabel 显示可见数值。","props":["范围内的当前测量值。","设置最小值与最大值。","配置本地化数字格式。"],"accessibility":["任务完成进度请用 Progress。配合 MeterLabel 显示可见数值。","修改 render 或 className 时保留标签关联和可见焦点。"]},
-"combobox": {"summary":"支持过滤、空结果及键盘选择的搜索输入。","description":"支持过滤、空结果及键盘选择的搜索输入。 提供 ComboboxLabel 和空结果提示。检查方向键、Enter、Escape 及真实 IME 输入。","props":["用于过滤与选择的原始选项。","通过 value 控制选中值，或通过 defaultValue 设置初始值。单选接受 Value 或 null，多选接受 readonly Value[] 或 null。","接收选中值和 eventDetails。multiple=true 时值为 Value[]，否则为 Value 或 null。","允许选择多个项目，并以数组形式传递选中值。","设置弹出层相对于输入元素的对齐方式。","输入元素与弹出层之间的间距（px）。弹出层宽度受可用空间限制。"],"accessibility":["提供 ComboboxLabel 和空结果提示。检查方向键、Enter、Escape 及真实 IME 输入。","修改 render 或 className 时保留标签关联和可见焦点。"]},"calendar": {"summary":"用于单日和范围选择的新拟态日历。","description":"使用 DayPicker v10 的日期计算和键盘导航。选中日期和范围端点使用 raised 表面与强调色文字，范围内部使用连续表面。","props":["指定选择模式。","连接选中值及更改回调。","设置禁用日期、语言及可导航月份。","around 将前后按钮放在月份标题两侧，after 将它们放在标题之后。使用下拉标题时，选择其中一种布局，使 Tab 顺序与可见控件顺序一致。"],"accessibility":["用方向键移动，用 Enter 或 Space 选择。","保留起止日期、今天和禁用日期的无障碍标签。"]},
-"date-picker": {"summary":"在弹出层中选择并清除日期。","description":"由父组件管理选择值。设置 name 后，以本地 YYYY-MM-DD 提交隐藏字段，避免 UTC 转换改变日期。重置也由父状态处理。","props":["触发器和弹出层的无障碍名称。触发器也包含所选日期。","由父组件控制的日期。空值为undefined。","选择或清除日期时调用。","触发器ID、隐藏表单输入的名称和说明元素ID。","本地化的空状态提示和清除按钮标签。","DayPicker的区域设置。显示日期使用公历。","禁用时关闭弹出层并排除表单输入。invalid标记错误状态。","禁用日期及月份导航范围。"],"accessibility":["打开时聚焦日历，关闭时恢复触发器焦点。","在父表单验证必填值，使用invalid和describedBy关联错误。"]},
-"data-table": {"summary":"组合搜索、筛选、排序、行选择及分页。","description":"调用方的TanStack Table管理数据和状态，组件负责渲染。示例用稳定行ID在筛选和翻页后保留选择，数据均为示意。","props":["包含行模型和状态的TanStack Table实例。","表格标题、空结果文本及搜索筛选工具。","本地化分页文本并设置每页行数。"],"accessibility":["提供表格标题、aria-sort及键盘可聚焦的滚动区域。","区分当前页选择和总选择数量，服务端分页需由调用方管理选择状态。"]},
-"toast": {"summary":"提供结果消息和撤销操作的通知。","description":"使用已有Base UI Toast管理生命周期和无障碍行为。本地示例展示成功、错误、撤销和自动关闭，不执行服务器保存。","props":["显示时间、数量上限及外部管理器。0禁用自动关闭。","创建、关闭、更新并跟踪异步通知状态。","通知区域和关闭按钮的无障碍名称。"],"accessibility":["F6可进入通知区域。请使用标题和说明传达结果，而不只依赖颜色。","重要恢复操作也应在页面中保留，示例默认手动关闭以便查看。"]},
-
+  "alert-dialog": {
+    summary: "对不可撤销操作进行明确确认的对话框。",
+    description:
+      "对不可撤销操作进行明确确认的对话框。 先放置取消按钮。AlertDialogAction 是不会等待处理函数的 Close。异步操作应使用普通 Button 和受控 open 状态，成功后再显式关闭。",
+    props: [
+      "设置受控状态或初始状态。",
+      "选择打开时的焦点目标。",
+      "同步确认并立即关闭。异步操作应使用普通 Button。",
+    ],
+    accessibility: [
+      "先放置取消按钮。AlertDialogAction 是不会等待处理函数的 Close。异步操作应使用普通 Button 和受控 open 状态，成功后再显式关闭。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  popover: {
+    summary: "依附按钮、保留上下文的设置面板。",
+    description: "依附按钮、保留上下文的设置面板。 提供 PopoverTitle 和说明，并检查键盘关闭操作。",
+    props: [
+      "设置受控状态或初始状态。",
+      "设置面板相对于触发器的方向与对齐方式。",
+      "设置触发器间距及对齐轴偏移（px）。回调接收 Base UI 的 anchor、positioner 尺寸以及 side、align。",
+      "组合现有元素、事件和 ref。",
+    ],
+    accessibility: [
+      "提供 PopoverTitle 和说明，并检查键盘关闭操作。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  "hover-card": {
+    summary: "补充说明链接目标的预览卡片。",
+    description:
+      "补充说明链接目标的预览卡片。 不要把必要信息或操作只放在悬停内容中。原始链接仍应含义明确。",
+    props: [
+      "设置受控状态或初始状态。",
+      "打开与关闭的延迟，单位为毫秒。",
+      "设置卡片相对于触发器的方向与对齐方式。",
+      "设置触发器间距及对齐轴偏移（px）。回调接收 Base UI 的 anchor、positioner 尺寸以及 side、align。",
+    ],
+    accessibility: [
+      "不要把必要信息或操作只放在悬停内容中。原始链接仍应含义明确。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  sheet: {
+    summary: "从视口边缘打开的可滚动操作面板。",
+    description:
+      "从视口边缘打开的可滚动操作面板。 包含 SheetTitle 和说明。小屏幕上也应能到达关闭按钮及最后一个字段。",
+    props: [
+      "选择面板从屏幕的哪一侧出现。",
+      "关闭按钮的可访问名称。",
+      "通过 open 控制打开状态，或通过 defaultOpen 设置初始打开状态。",
+      "打开状态变化时，接收新状态和 eventDetails。",
+      "true 会限制焦点并阻止背景指针操作和滚动。false 允许背景交互；trap-focus 仅限制焦点。",
+    ],
+    accessibility: [
+      "包含 SheetTitle 和说明。小屏幕上也应能到达关闭按钮及最后一个字段。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  collapsible: {
+    summary: "展开或折叠一组可选设置的容器。",
+    description:
+      "展开或折叠一组可选设置的容器。 触发按钮名称应说明内容。检查 Enter 和 Space 展开操作。",
+    props: ["设置受控状态或初始状态。", "禁用用户操作。", "关闭时仍将面板保留在 DOM 中。"],
+    accessibility: [
+      "触发按钮名称应说明内容。检查 Enter 和 Space 展开操作。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  toggle: {
+    summary: "保持按下选择状态的独立切换按钮。",
+    description:
+      "保持按下选择状态的独立切换按钮。 为纯图标按钮提供标签。通过内凹表面和边框辅助表示选择，而非只用颜色。",
+    props: [
+      "设置受控状态或初始状态。",
+      "选择控件尺寸。",
+      "禁用用户操作。",
+      "接收新的按下状态和变更事件详情。",
+    ],
+    accessibility: [
+      "为纯图标按钮提供标签。通过内凹表面和边框辅助表示选择，而非只用颜色。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  "toggle-group": {
+    summary: "可通过键盘导航的单选或多选切换组。",
+    description:
+      "可通过键盘导航的单选或多选切换组。 标记组和每个选项。区分方向键焦点移动与选择状态。",
+    props: [
+      "设置受控状态或初始状态。",
+      "允许多项选择。",
+      "设置布局和键盘导航方向。",
+      "接收选中值数组和变更事件详情。",
+      "使用方向键在首尾项目之间循环焦点。",
+    ],
+    accessibility: [
+      "标记组和每个选项。区分方向键焦点移动与选择状态。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  toolbar: {
+    summary: "集中呈现文档操作、支持方向键导航的工具栏。",
+    description:
+      "集中呈现文档操作、支持方向键导航的工具栏。 为 Toolbar 命名。禁用项默认可通过方向键聚焦，但不能执行。设置 focusableWhenDisabled={false} 可将其排除在导航之外。",
+    props: ["设置布局和键盘导航方向。", "在两端循环键盘焦点。", "禁用用户操作。"],
+    accessibility: [
+      "为 Toolbar 命名。禁用项默认可通过方向键聚焦，但不能执行。设置 focusableWhenDisabled={false} 可将其排除在导航之外。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  field: {
+    summary: "把控件与标签、说明和验证错误关联起来。",
+    description:
+      "把控件与标签、说明和验证错误关联起来。 使用 FieldControl 或通过 render 组合输入。除了错误颜色，还应提供 FieldError 文本。",
+    props: [
+      "关联表单值与外部错误的字段名称。",
+      '使用当前值和完整的 formValues 验证，返回错误字符串或数组。不返回值、返回 null、空字符串或空数组均表示有效。支持异步验证，但 validationMode="onSubmit" 不会等待它完成后再提交。',
+      "设置验证时机，优先于 Form 的设置。省略时继承 Form，其默认值为 onSubmit。",
+    ],
+    accessibility: [
+      "使用 FieldControl 或通过 render 组合输入。除了错误颜色，还应提供 FieldError 文本。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  fieldset: {
+    summary: "为相关控件提供共用标题和禁用状态的组。",
+    description:
+      "为相关控件提供共用标题和禁用状态的组。 用 FieldsetLegend 说明组的用途，同时保留各控件的标签。",
+    props: ["禁用用户操作。", "为相关字段组命名。", "扩展样式，也可使用状态回调。"],
+    accessibility: [
+      "用 FieldsetLegend 说明组的用途，同时保留各控件的标签。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  form: {
+    summary: "协调字段验证和提交错误的原生表单。",
+    description:
+      "协调字段验证和提交错误的原生表单。 区分保存与重置。示例只更新本地状态，不包含服务器持久化。",
+    props: ["接收验证后的值，并阻止原生提交。", "按字段名称关联外部错误。", "选择执行验证的时机。"],
+    accessibility: [
+      "区分保存与重置。示例只更新本地状态，不包含服务器持久化。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  "number-field": {
+    summary: "支持范围、步长和本地化格式的数字输入。",
+    description:
+      "支持范围、步长和本地化格式的数字输入。 为增加和减少按钮分别命名。检查边界值以及直接输入。",
+    props: [
+      "设置最小值与最大值。",
+      '增减步长。"any" 关闭步长校验，基本增减量仍为 1；Alt 和 Shift 分别使用 smallStep 和 largeStep。',
+      "locale 接受语言标签、Intl.Locale 或它们的数组；format 接受数字格式选项。",
+    ],
+    accessibility: [
+      "为增加和减少按钮分别命名。检查边界值以及直接输入。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  meter: {
+    summary: "在已知范围内表示测量值的计量条。",
+    description:
+      "在已知范围内表示测量值的计量条。 任务完成进度请用 Progress。配合 MeterLabel 显示可见数值。",
+    props: ["范围内的当前测量值。", "设置最小值与最大值。", "配置本地化数字格式。"],
+    accessibility: [
+      "任务完成进度请用 Progress。配合 MeterLabel 显示可见数值。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  combobox: {
+    summary: "支持过滤、空结果及键盘选择的搜索输入。",
+    description:
+      "支持过滤、空结果及键盘选择的搜索输入。 提供 ComboboxLabel 和空结果提示。检查方向键、Enter、Escape 及真实 IME 输入。",
+    props: [
+      "用于过滤与选择的原始选项。",
+      "通过 value 控制选中值，或通过 defaultValue 设置初始值。单选接受 Value 或 null，多选接受 readonly Value[] 或 null。",
+      "接收选中值和 eventDetails。multiple=true 时值为 Value[]，否则为 Value 或 null。",
+      "允许选择多个项目，并以数组形式传递选中值。",
+      "设置弹出层相对于输入元素的对齐方式。",
+      "输入元素与弹出层之间的间距（px）。弹出层宽度受可用空间限制。",
+    ],
+    accessibility: [
+      "提供 ComboboxLabel 和空结果提示。检查方向键、Enter、Escape 及真实 IME 输入。",
+      "修改 render 或 className 时保留标签关联和可见焦点。",
+    ],
+  },
+  calendar: {
+    summary: "用于单日和范围选择的新拟态日历。",
+    description:
+      "使用 DayPicker v10 的日期计算和键盘导航。选中日期和范围端点使用 raised 表面与强调色文字，范围内部使用连续表面。",
+    props: [
+      "指定选择模式。",
+      "连接选中值及更改回调。",
+      "设置禁用日期、语言及可导航月份。",
+      "around 将前后按钮放在月份标题两侧，after 将它们放在标题之后。使用下拉标题时，选择其中一种布局，使 Tab 顺序与可见控件顺序一致。",
+    ],
+    accessibility: [
+      "用方向键移动，用 Enter 或 Space 选择。",
+      "保留起止日期、今天和禁用日期的无障碍标签。",
+    ],
+  },
+  "date-picker": {
+    summary: "在弹出层中选择并清除日期。",
+    description:
+      "由父组件管理选择值。设置 name 后，以本地 YYYY-MM-DD 提交隐藏字段，避免 UTC 转换改变日期。重置也由父状态处理。",
+    props: [
+      "触发器和弹出层的无障碍名称。触发器也包含所选日期。",
+      "由父组件控制的日期。空值为undefined。",
+      "选择或清除日期时调用。",
+      "触发器ID、隐藏表单输入的名称和说明元素ID。",
+      "本地化的空状态提示和清除按钮标签。",
+      "DayPicker的区域设置。显示日期使用公历。",
+      "禁用时关闭弹出层并排除表单输入。invalid标记错误状态。",
+      "禁用日期及月份导航范围。",
+    ],
+    accessibility: [
+      "打开时聚焦日历，关闭时恢复触发器焦点。",
+      "在父表单验证必填值，使用invalid和describedBy关联错误。",
+    ],
+  },
+  "data-table": {
+    summary: "组合搜索、筛选、排序、行选择及分页。",
+    description:
+      "调用方的TanStack Table管理数据和状态，组件负责渲染。示例用稳定行ID在筛选和翻页后保留选择，数据均为示意。",
+    props: [
+      "包含行模型和状态的TanStack Table实例。",
+      "表格标题、空结果文本及搜索筛选工具。",
+      "本地化分页文本并设置每页行数。",
+    ],
+    accessibility: [
+      "提供表格标题、aria-sort及键盘可聚焦的滚动区域。",
+      "区分当前页选择和总选择数量，服务端分页需由调用方管理选择状态。",
+    ],
+  },
+  toast: {
+    summary: "提供结果消息和撤销操作的通知。",
+    description:
+      "使用已有Base UI Toast管理生命周期和无障碍行为。本地示例展示成功、错误、撤销和自动关闭，不执行服务器保存。",
+    props: [
+      "显示时间、数量上限及外部管理器。0禁用自动关闭。",
+      "创建、关闭、更新并跟踪异步通知状态。",
+      "通知区域和关闭按钮的无障碍名称。",
+    ],
+    accessibility: [
+      "F6可进入通知区域。请使用标题和说明传达结果，而不只依赖颜色。",
+      "重要恢复操作也应在页面中保留，示例默认手动关闭以便查看。",
+    ],
+  },
 });
 
 export default componentDocCopyZh;

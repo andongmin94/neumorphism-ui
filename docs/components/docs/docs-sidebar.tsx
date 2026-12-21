@@ -94,13 +94,15 @@ export function DocsNav({ onNavigate }: DocsNavProps) {
   const copy = navigationCopy[locale];
   const reference = referenceSearchCopy[locale];
   const [query, setQuery] = React.useState("");
-  const components = componentDocGroups.flatMap(({ items }) => items)
+  const components = componentDocGroups
+    .flatMap(({ items }) => items)
     .sort((left, right) => left.title.localeCompare(right.title, "en"));
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
-  const filteredComponents = components.filter((item) =>
-    !normalizedQuery ||
-    item.title.toLocaleLowerCase(locale).includes(normalizedQuery) ||
-    item.slug.toLocaleLowerCase(locale).includes(normalizedQuery),
+  const filteredComponents = components.filter(
+    (item) =>
+      !normalizedQuery ||
+      item.title.toLocaleLowerCase(locale).includes(normalizedQuery) ||
+      item.slug.toLocaleLowerCase(locale).includes(normalizedQuery),
   );
 
   return (
@@ -122,10 +124,16 @@ export function DocsNav({ onNavigate }: DocsNavProps) {
       <section className="docs-nav-group docs-nav-group-components">
         <div className="docs-nav-group-heading">
           <span>{copy.components}</span>
-          <small>{filteredComponents.length}/{components.length}</small>
+          <small>
+            {filteredComponents.length}/{components.length}
+          </small>
         </div>
 
-        <NavLink href={localeHref(locale, "/components")} onNavigate={onNavigate} pathname={pathname}>
+        <NavLink
+          href={localeHref(locale, "/components")}
+          onNavigate={onNavigate}
+          pathname={pathname}
+        >
           {messages.navigation.allComponents}
         </NavLink>
 
@@ -160,17 +168,29 @@ export function DocsNav({ onNavigate }: DocsNavProps) {
 
       <section className="docs-nav-group">
         <span>{copy.customize}</span>
-        <NavLink href={localeHref(locale, "/docs/design-tokens")} onNavigate={onNavigate} pathname={pathname}>
+        <NavLink
+          href={localeHref(locale, "/docs/design-tokens")}
+          onNavigate={onNavigate}
+          pathname={pathname}
+        >
           {reference["design-tokens"].title}
         </NavLink>
-        <NavLink href={localeHref(locale, "/customize")} onNavigate={onNavigate} pathname={pathname}>
+        <NavLink
+          href={localeHref(locale, "/customize")}
+          onNavigate={onNavigate}
+          pathname={pathname}
+        >
           {messages.navigation.themeStudio}
         </NavLink>
       </section>
 
       <section className="docs-nav-group">
         <span>{copy.explore}</span>
-        <NavLink href={localeHref(locale, "/templates")} onNavigate={onNavigate} pathname={pathname}>
+        <NavLink
+          href={localeHref(locale, "/templates")}
+          onNavigate={onNavigate}
+          pathname={pathname}
+        >
           {copy.templates}
         </NavLink>
         <NavLink href={localeHref(locale, "/charts")} onNavigate={onNavigate} pathname={pathname}>
@@ -180,23 +200,43 @@ export function DocsNav({ onNavigate }: DocsNavProps) {
 
       <section className="docs-nav-group">
         <span>{copy.reference}</span>
-        <NavLink href={localeHref(locale, "/docs/registry")} onNavigate={onNavigate} pathname={pathname}>
+        <NavLink
+          href={localeHref(locale, "/docs/registry")}
+          onNavigate={onNavigate}
+          pathname={pathname}
+        >
           {reference.registry.title}
         </NavLink>
-        <NavLink href={localeHref(locale, "/docs/accessibility")} onNavigate={onNavigate} pathname={pathname}>
+        <NavLink
+          href={localeHref(locale, "/docs/accessibility")}
+          onNavigate={onNavigate}
+          pathname={pathname}
+        >
           {reference.accessibility.title}
         </NavLink>
-        <NavLink href={localeHref(locale, "/docs/verification")} onNavigate={onNavigate} pathname={pathname}>
+        <NavLink
+          href={localeHref(locale, "/docs/verification")}
+          onNavigate={onNavigate}
+          pathname={pathname}
+        >
           {reference.verification.title}
         </NavLink>
       </section>
 
       <section className="docs-nav-group">
         <span>{copy.project}</span>
-        <NavLink href={localeHref(locale, "/docs/resources")} onNavigate={onNavigate} pathname={pathname}>
+        <NavLink
+          href={localeHref(locale, "/docs/resources")}
+          onNavigate={onNavigate}
+          pathname={pathname}
+        >
           {reference.resources.title}
         </NavLink>
-        <NavLink href={localeHref(locale, "/docs/credits")} onNavigate={onNavigate} pathname={pathname}>
+        <NavLink
+          href={localeHref(locale, "/docs/credits")}
+          onNavigate={onNavigate}
+          pathname={pathname}
+        >
           {reference.credits.title}
         </NavLink>
       </section>

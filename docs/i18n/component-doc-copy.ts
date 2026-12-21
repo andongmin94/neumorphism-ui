@@ -9,21 +9,13 @@ export type ComponentDocCopy = {
   accessibility: readonly string[];
 };
 
-export type ComponentDocCopyMap = Record<
-  (typeof componentDocs)[number]["slug"],
-  ComponentDocCopy
->;
+export type ComponentDocCopyMap = Record<(typeof componentDocs)[number]["slug"], ComponentDocCopy>;
 
-export function defineComponentDocCopy<const T extends ComponentDocCopyMap>(
-  copy: T,
-): T {
+export function defineComponentDocCopy<const T extends ComponentDocCopyMap>(copy: T): T {
   return copy;
 }
 
-export function validateComponentDocCopy(
-  locale: Exclude<Locale, "ko">,
-  copy: ComponentDocCopyMap,
-) {
+export function validateComponentDocCopy(locale: Exclude<Locale, "ko">, copy: ComponentDocCopyMap) {
   for (const component of componentDocs) {
     const translated = copy[component.slug];
 

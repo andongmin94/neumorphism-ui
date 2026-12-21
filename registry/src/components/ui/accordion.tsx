@@ -4,10 +4,7 @@ import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 
 import { mergeClassName } from "@/lib/utils";
 
-function Accordion<Value = any>({
-  className,
-  ...props
-}: AccordionPrimitive.Root.Props<Value>) {
+function Accordion<Value = any>({ className, ...props }: AccordionPrimitive.Root.Props<Value>) {
   return (
     <AccordionPrimitive.Root
       data-slot="accordion"
@@ -20,10 +17,7 @@ function Accordion<Value = any>({
   );
 }
 
-function AccordionItem({
-  className,
-  ...props
-}: AccordionPrimitive.Item.Props) {
+function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
@@ -36,11 +30,7 @@ function AccordionItem({
   );
 }
 
-function AccordionTrigger({
-  className,
-  children,
-  ...props
-}: AccordionPrimitive.Trigger.Props) {
+function AccordionTrigger({ className, children, ...props }: AccordionPrimitive.Trigger.Props) {
   return (
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
@@ -52,17 +42,28 @@ function AccordionTrigger({
         {...props}
       >
         {children}
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="accordion-indicator pointer-events-none size-4 shrink-0 text-[var(--neu-accent-ink)]"><path d="M5 12h14" /><path data-slot="disclosure-stem" d="M12 5v14" className="origin-center transition-transform duration-[var(--neu-duration)] motion-reduce:transition-none group-aria-expanded/accordion-trigger:scale-y-0" /></svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          className="accordion-indicator pointer-events-none size-4 shrink-0 text-[var(--neu-accent-ink)]"
+        >
+          <path d="M5 12h14" />
+          <path
+            data-slot="disclosure-stem"
+            d="M12 5v14"
+            className="origin-center transition-transform duration-[var(--neu-duration)] motion-reduce:transition-none group-aria-expanded/accordion-trigger:scale-y-0"
+          />
+        </svg>
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );
 }
 
-function AccordionContent({
-  className,
-  children,
-  ...props
-}: AccordionPrimitive.Panel.Props) {
+function AccordionContent({ className, children, ...props }: AccordionPrimitive.Panel.Props) {
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"

@@ -34,12 +34,7 @@ const copy = {
   zh: { all: "全部文章", back: "返回顶部" },
 } as const;
 
-export function BlogPost({
-  post,
-  backHref = "/blog",
-  locale = "en",
-  className,
-}: BlogPostProps) {
+export function BlogPost({ post, backHref = "/blog", locale = "en", className }: BlogPostProps) {
   const t = copy[locale];
 
   return (
@@ -57,7 +52,19 @@ export function BlogPost({
           href={backHref}
           className="inline-flex w-fit items-center gap-2 rounded-[var(--neu-radius-control)] border border-[color:var(--neu-edge)] bg-[var(--neu-surface)] px-4 py-2 text-sm font-semibold no-underline [box-shadow:var(--neu-shadow-raised-sm)] outline-none hover:[box-shadow:var(--neu-shadow-hover)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:[box-shadow:var(--neu-shadow-inset)]"
         >
-          <svg aria-hidden="true" className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12H4m6-6-6 6 6 6" /></svg>{t.all}
+          <svg
+            aria-hidden="true"
+            className="size-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M20 12H4m6-6-6 6 6 6" />
+          </svg>
+          {t.all}
         </a>
         <p className="text-sm font-semibold text-[var(--muted-foreground)]">{post.topic}</p>
         <h1 className="max-w-2xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
@@ -86,11 +93,15 @@ export function BlogPost({
                 {section.heading}
               </h2>
               <div className="grid gap-4 text-base leading-8 text-[var(--muted-foreground)] sm:text-lg">
-                {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
               </div>
               {section.points?.length ? (
                 <ul className="grid list-disc gap-2 pl-6 text-base leading-7 text-[var(--muted-foreground)]">
-                  {section.points.map((point) => <li key={point}>{point}</li>)}
+                  {section.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
                 </ul>
               ) : null}
             </section>
@@ -99,8 +110,12 @@ export function BlogPost({
       </div>
 
       <footer className="mt-10 flex items-center justify-between gap-4 border-t border-[var(--border)] pt-5 text-sm text-[var(--muted-foreground)]">
-        <a href={backHref} className="hover:underline">{t.all}</a>
-        <a href="#blog-post-top" className="hover:underline">{t.back}</a>
+        <a href={backHref} className="hover:underline">
+          {t.all}
+        </a>
+        <a href="#blog-post-top" className="hover:underline">
+          {t.back}
+        </a>
       </footer>
     </article>
   );

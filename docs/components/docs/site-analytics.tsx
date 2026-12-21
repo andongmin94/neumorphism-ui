@@ -6,7 +6,8 @@ const productionOrigin = "https://neumorphism-ui.andongmin.com";
 
 export function SiteAnalytics() {
   useEffect(() => {
-    if (!import.meta.env.PROD || window.location.origin !== productionOrigin || navigator.webdriver) return;
+    if (!import.meta.env.PROD || window.location.origin !== productionOrigin || navigator.webdriver)
+      return;
 
     if (document.getElementById("cloudflare-web-analytics")) return;
     const script = document.createElement("script");

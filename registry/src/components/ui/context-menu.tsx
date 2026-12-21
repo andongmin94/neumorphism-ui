@@ -71,7 +71,10 @@ function ContextMenuTrigger({
         if (!target.dispatchEvent(menuEvent)) event.preventDefault();
       }}
       className={(state) =>
-        cn("select-none outline-none", typeof className === "function" ? className(state) : className)
+        cn(
+          "select-none outline-none",
+          typeof className === "function" ? className(state) : className,
+        )
       }
     />
   );
@@ -201,7 +204,18 @@ function ContextMenuSubTrigger({
       }
     >
       {children}
-      <svg aria-hidden="true" className="ms-auto size-4 shrink-0 text-[var(--muted-foreground)] rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+      <svg
+        aria-hidden="true"
+        className="ms-auto size-4 shrink-0 text-[var(--muted-foreground)] rtl:rotate-180"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m9 5 7 7-7 7" />
+      </svg>
     </ContextMenuPrimitive.SubmenuTrigger>
   );
 }
@@ -212,9 +226,7 @@ function ContextMenuSubContent({ className, ...props }: ContextMenuContentProps)
       data-slot="context-menu-sub-content"
       sideOffset={8}
       {...props}
-      className={(state) =>
-        cn(typeof className === "function" ? className(state) : className)
-      }
+      className={(state) => cn(typeof className === "function" ? className(state) : className)}
     />
   );
 }
@@ -239,7 +251,19 @@ function ContextMenuCheckboxItem({
     >
       <span className="pointer-events-none absolute start-2.5 grid size-4 place-items-center text-[var(--neu-accent-ink)]">
         <ContextMenuPrimitive.CheckboxItemIndicator>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m5 12 4 4L19 6" />
+          </svg>
         </ContextMenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -271,7 +295,9 @@ function ContextMenuRadioItem({
     >
       <span className="pointer-events-none absolute start-2.5 grid size-4 place-items-center text-[var(--neu-accent-ink)]">
         <ContextMenuPrimitive.RadioItemIndicator>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4" /></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="4" />
+          </svg>
         </ContextMenuPrimitive.RadioItemIndicator>
       </span>
       {children}

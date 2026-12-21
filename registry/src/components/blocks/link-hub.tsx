@@ -82,29 +82,21 @@ const copy = {
   },
 } as const;
 
-function LinkHub({
-  profile,
-  links,
-  contactEmail,
-  locale = "en",
-  className,
-}: LinkHubProps) {
+function LinkHub({ profile, links, contactEmail, locale = "en", className }: LinkHubProps) {
   const t = copy[locale];
-  const groups = React.useMemo(
-    () => Array.from(new Set(links.map((link) => link.group))),
-    [links],
-  );
+  const groups = React.useMemo(() => Array.from(new Set(links.map((link) => link.group))), [links]);
   const [group, setGroup] = React.useState<string | null>(null);
-  const [copyResult, setCopyResult] = React.useState<{ email: string; status: "copied" | "copyFailed" } | null>(null);
+  const [copyResult, setCopyResult] = React.useState<{
+    email: string;
+    status: "copied" | "copyFailed";
+  } | null>(null);
   const latestCopy = React.useRef<object | undefined>(undefined);
 
   React.useEffect(() => {
     if (group !== null && !groups.includes(group)) setGroup(null);
   }, [group, groups]);
 
-  const filteredLinks = links.filter(
-    (link) => group === null || link.group === group,
-  );
+  const filteredLinks = links.filter((link) => group === null || link.group === group);
 
   async function copyEmail() {
     if (!contactEmail) return;
@@ -136,9 +128,7 @@ function LinkHub({
           {profile.initials ?? profile.name.slice(0, 2).toUpperCase()}
         </div>
         <div className="grid min-w-0 max-w-full gap-1">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            {profile.name}
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{profile.name}</h2>
           {profile.handle ? (
             <p className="text-sm text-[var(--muted-foreground)]">{profile.handle}</p>
           ) : null}
@@ -151,9 +141,7 @@ function LinkHub({
       </header>
 
       <section className="grid min-w-0 gap-3">
-        <h3 className="text-sm font-semibold">
-          {t.destinations}
-        </h3>
+        <h3 className="text-sm font-semibold">{t.destinations}</h3>
         <div role="group" aria-label={t.filter} className="flex flex-wrap gap-2">
           <Button
             type="button"
@@ -197,27 +185,31 @@ function LinkHub({
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{link.title}</span>
                 {link.detail ? (
-                  <span className="mt-1 block text-xs leading-5 opacity-70">
-                    {link.detail}
-                  </span>
+                  <span className="mt-1 block text-xs leading-5 opacity-70">{link.detail}</span>
                 ) : null}
                 {link.external ? <span className="sr-only">{t.newTab}</span> : null}
               </span>
-              <svg aria-hidden="true" className="size-4 shrink-0 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={link.external ? "M6 18 18 6M8 6h10v10" : "M4 12h16m-6-6 6 6-6 6"} /></svg>
+              <svg
+                aria-hidden="true"
+                className="size-4 shrink-0 opacity-60"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d={link.external ? "M6 18 18 6M8 6h10v10" : "M4 12h16m-6-6 6 6-6 6"} />
+              </svg>
             </a>
           </li>
         ))}
       </ul>
 
       {contactEmail ? (
-        <section
-          aria-label={t.contact}
-          className="grid gap-3 border-t border-[var(--border)] pt-5"
-        >
+        <section aria-label={t.contact} className="grid gap-3 border-t border-[var(--border)] pt-5">
           <h3 className="text-lg font-semibold">{t.contact}</h3>
-          <p className="break-all text-sm text-[var(--muted-foreground)]">
-            {contactEmail}
-          </p>
+          <p className="break-all text-sm text-[var(--muted-foreground)]">{contactEmail}</p>
           <Button className="w-fit" size="sm" onClick={() => void copyEmail()}>
             {t.copy}
           </Button>
@@ -231,10 +223,50 @@ function LinkHub({
 }
 
 const exampleCopy = {
-  en: { guides: "Guides", code: "Code", contact: "Contact", docs: "Documentation", components: "Components", issues: "Report an issue", email: "Email", bio: "Documentation, component examples and source code.", note: "The email address is an example and is not monitored." },
-  ko: { guides: "문서", code: "코드", contact: "연락", docs: "시작하기", components: "컴포넌트", issues: "문제 신고", email: "이메일", bio: "사용 문서, 컴포넌트 예제와 소스 코드를 모았습니다.", note: "이메일은 예제 주소이며 문의를 받지 않습니다." },
-  ja: { guides: "ガイド", code: "コード", contact: "連絡先", docs: "ドキュメント", components: "コンポーネント", issues: "問題を報告", email: "メール", bio: "ドキュメント、コンポーネントの使用例、ソースコード。", note: "メールアドレスはサンプルです。お問い合わせは受け付けていません。" },
-  zh: { guides: "指南", code: "代码", contact: "联系", docs: "使用文档", components: "组件", issues: "报告问题", email: "邮箱", bio: "使用文档、组件示例和源代码。", note: "邮箱地址仅供演示，不接收咨询。" },
+  en: {
+    guides: "Guides",
+    code: "Code",
+    contact: "Contact",
+    docs: "Documentation",
+    components: "Components",
+    issues: "Report an issue",
+    email: "Email",
+    bio: "Documentation, component examples and source code.",
+    note: "The email address is an example and is not monitored.",
+  },
+  ko: {
+    guides: "문서",
+    code: "코드",
+    contact: "연락",
+    docs: "시작하기",
+    components: "컴포넌트",
+    issues: "문제 신고",
+    email: "이메일",
+    bio: "사용 문서, 컴포넌트 예제와 소스 코드를 모았습니다.",
+    note: "이메일은 예제 주소이며 문의를 받지 않습니다.",
+  },
+  ja: {
+    guides: "ガイド",
+    code: "コード",
+    contact: "連絡先",
+    docs: "ドキュメント",
+    components: "コンポーネント",
+    issues: "問題を報告",
+    email: "メール",
+    bio: "ドキュメント、コンポーネントの使用例、ソースコード。",
+    note: "メールアドレスはサンプルです。お問い合わせは受け付けていません。",
+  },
+  zh: {
+    guides: "指南",
+    code: "代码",
+    contact: "联系",
+    docs: "使用文档",
+    components: "组件",
+    issues: "报告问题",
+    email: "邮箱",
+    bio: "使用文档、组件示例和源代码。",
+    note: "邮箱地址仅供演示，不接收咨询。",
+  },
 } as const;
 
 export function LinkHubExample({ locale = "en" }: { locale?: LinkHubLocale }) {
@@ -242,11 +274,35 @@ export function LinkHubExample({ locale = "en" }: { locale?: LinkHubLocale }) {
   const homepage = "https://neumorphism-ui.andongmin.com";
   const repository = "https://github.com/andongmin94/neumorphism-ui";
   const links: LinkHubLink[] = [
-    { group: t.guides, title: t.docs, detail: `${homepage}/${locale}/docs`, href: `${homepage}/${locale}/docs`, external: true, highlighted: true },
-    { group: t.guides, title: t.components, detail: `${homepage}/${locale}/components`, href: `${homepage}/${locale}/components`, external: true },
+    {
+      group: t.guides,
+      title: t.docs,
+      detail: `${homepage}/${locale}/docs`,
+      href: `${homepage}/${locale}/docs`,
+      external: true,
+      highlighted: true,
+    },
+    {
+      group: t.guides,
+      title: t.components,
+      detail: `${homepage}/${locale}/components`,
+      href: `${homepage}/${locale}/components`,
+      external: true,
+    },
     { group: t.code, title: "GitHub", detail: repository, href: repository, external: true },
-    { group: t.code, title: t.issues, detail: `${repository}/issues`, href: `${repository}/issues`, external: true },
-    { group: t.contact, title: t.email, detail: "hello@example.com", href: "mailto:hello@example.com" },
+    {
+      group: t.code,
+      title: t.issues,
+      detail: `${repository}/issues`,
+      href: `${repository}/issues`,
+      external: true,
+    },
+    {
+      group: t.contact,
+      title: t.email,
+      detail: "hello@example.com",
+      href: "mailto:hello@example.com",
+    },
   ];
   return (
     <div className="grid min-w-0 gap-5">
@@ -256,7 +312,9 @@ export function LinkHubExample({ locale = "en" }: { locale?: LinkHubLocale }) {
         links={links}
         contactEmail="hello@example.com"
       />
-      <p className="mx-auto w-full max-w-2xl text-xs leading-relaxed text-[var(--muted-foreground)]">{t.note}</p>
+      <p className="mx-auto w-full max-w-2xl text-xs leading-relaxed text-[var(--muted-foreground)]">
+        {t.note}
+      </p>
     </div>
   );
 }

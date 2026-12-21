@@ -1,12 +1,16 @@
 import { expect, test, type Locator } from "@playwright/test";
 
-test("theme controls work for the page session when browser storage is denied", async ({ page }) => {
+test("theme controls work for the page session when browser storage is denied", async ({
+  page,
+}) => {
   const errors: string[] = [];
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
     Object.defineProperty(window, "localStorage", {
       configurable: true,
-      get() { throw new DOMException("Storage is blocked", "SecurityError"); },
+      get() {
+        throw new DOMException("Storage is blocked", "SecurityError");
+      },
     });
   });
   await page.goto("/en/customize");
@@ -15,11 +19,17 @@ test("theme controls work for the page session when browser storage is denied", 
   await expect(controls).not.toHaveAttribute("inert");
   await controls.getByRole("button", { name: "Sage", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-custom-theme", "sage");
-  await controls.locator('[data-theme-choice="motion"]').getByRole("button", { name: "260ms" }).click();
+  await controls
+    .locator('[data-theme-choice="motion"]')
+    .getByRole("button", { name: "260ms" })
+    .click();
   await expect(page.locator("#theme-output pre")).toContainText("260ms");
   const mode = await page.locator("html").getAttribute("data-theme");
   await page.locator(".theme-toggle").click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", mode === "dark" ? "light" : "dark");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme",
+    mode === "dark" ? "light" : "dark",
+  );
   await expect(page.locator("html")).toHaveAttribute("data-custom-theme", "sage");
   await expect(page.locator("html")).toHaveCSS("--neu-duration", "260ms");
   await controls.locator(".theme-studio-panel-heading > button").click();
@@ -28,29 +38,53 @@ test("theme controls work for the page session when browser storage is denied", 
   expect(errors).toEqual([]);
 });
 
-test("failed preference writes and removal cannot restore stale saved settings", async ({ page }) => {
+test("failed preference writes and removal cannot restore stale saved settings", async ({
+  page,
+}) => {
   const errors: string[] = [];
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
-    localStorage.setItem("neumorphism-ui-style-v2", JSON.stringify({
-      schemaVersion: 2, presetId: "sage", accent: null, depth: "subtle",
-      lightDirection: "top-right", surfaceRadius: 18, controlShape: "soft", motion: 180,
-    }));
-    Storage.prototype.setItem = () => { throw new DOMException("Storage is full", "QuotaExceededError"); };
-    Storage.prototype.removeItem = () => { throw new DOMException("Storage is blocked", "SecurityError"); };
+    localStorage.setItem(
+      "neumorphism-ui-style-v2",
+      JSON.stringify({
+        schemaVersion: 2,
+        presetId: "sage",
+        accent: null,
+        depth: "subtle",
+        lightDirection: "top-right",
+        surfaceRadius: 18,
+        controlShape: "soft",
+        motion: 180,
+      }),
+    );
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage is full", "QuotaExceededError");
+    };
+    Storage.prototype.removeItem = () => {
+      throw new DOMException("Storage is blocked", "SecurityError");
+    };
   });
   await page.goto("/en/customize");
   const controls = page.locator("#theme-settings");
   await expect(controls).toHaveAttribute("aria-busy", "false");
-  await expect(controls.getByRole("button", { name: "Sage", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(controls.getByRole("button", { name: "Sage", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await controls.getByRole("button", { name: "Clay", exact: true }).click();
   await page.locator(".theme-toggle").click();
   await expect(page.locator("html")).toHaveAttribute("data-custom-theme", "clay");
   await controls.locator(".theme-studio-panel-heading > button").click();
   await page.locator(".theme-toggle").click();
   await expect(page.locator("html")).toHaveAttribute("data-custom-theme", "air");
-  await expect(controls.getByRole("button", { name: "Air", exact: true })).toHaveAttribute("aria-pressed", "true");
-  expect(JSON.parse((await page.evaluate(() => localStorage.getItem("neumorphism-ui-style-v2")))!).presetId).toBe("sage");
+  await expect(controls.getByRole("button", { name: "Air", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(
+    JSON.parse((await page.evaluate(() => localStorage.getItem("neumorphism-ui-style-v2")))!)
+      .presetId,
+  ).toBe("sage");
   expect(errors).toEqual([]);
 });
 
@@ -67,19 +101,26 @@ test("Clay's default light focus outline contrasts with the preview surface", as
   await expect(input).toBeFocused();
   await expect(input).toHaveCSS("outline-style", "solid");
   await expect(input).toHaveCSS("outline-width", "2px");
-  const contrast = await input.evaluate(element => {
+  const contrast = await input.evaluate((element) => {
     const context = document.createElement("canvas").getContext("2d")!;
-    context.fillStyle = getComputedStyle(element.closest("[data-theme-price-preview]")!).backgroundColor;
+    context.fillStyle = getComputedStyle(
+      element.closest("[data-theme-price-preview]")!,
+    ).backgroundColor;
     context.fillRect(0, 0, 1, 1);
     const background = context.getImageData(0, 0, 1, 1).data;
     context.fillStyle = getComputedStyle(element).outlineColor;
     context.fillRect(0, 0, 1, 1);
     const outline = context.getImageData(0, 0, 1, 1).data;
-    const luminance = (channels: Uint8ClampedArray) => [...channels].slice(0, 3).map(channel => {
-      const value = channel / 255;
-      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-    }).reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
-    const a = luminance(outline), b = luminance(background);
+    const luminance = (channels: Uint8ClampedArray) =>
+      [...channels]
+        .slice(0, 3)
+        .map((channel) => {
+          const value = channel / 255;
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        })
+        .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+    const a = luminance(outline),
+      b = luminance(background);
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   });
   expect(contrast).toBeGreaterThanOrEqual(3);
@@ -90,13 +131,18 @@ test("theme preview progress keeps its name while its actual value changes", asy
   const preview = page.locator("[data-theme-price-preview]");
   await preview.locator('input[type="number"]').fill("240");
   await preview.getByRole("button", { name: "Save", exact: true }).click();
-  const progress = preview.getByRole("progressbar", { name: "Progress toward target", exact: true });
+  const progress = preview.getByRole("progressbar", {
+    name: "Progress toward target",
+    exact: true,
+  });
   await expect(progress).toBeVisible();
   await expect(progress).toHaveAttribute("aria-valuenow", /^78/);
   await expect(preview).toContainText("78% of target");
 });
 
-test("theme preview rejects prices outside its minimum and cent increments without changing the saved target", async ({ page }) => {
+test("theme preview rejects prices outside its minimum and cent increments without changing the saved target", async ({
+  page,
+}) => {
   await page.goto("/en/customize");
   const preview = page.locator("[data-theme-price-preview]");
   const input = preview.getByRole("spinbutton");
@@ -110,7 +156,9 @@ test("theme preview rejects prices outside its minimum and cent increments witho
     await save.click();
     await expect(input).toHaveAttribute("aria-invalid", "true");
     await expect(input).toBeFocused();
-    await expect(preview.getByRole("alert")).toHaveText("Enter a price of at least 0.01 with no more than two decimal places.");
+    await expect(preview.getByRole("alert")).toHaveText(
+      "Enter a price of at least 0.01 with no more than two decimal places.",
+    );
     await expect(target).toHaveText("$210.00");
     await expect(progress).toHaveText("90%");
     await expect(save).toBeEnabled();
@@ -125,7 +173,9 @@ test("theme preview rejects prices outside its minimum and cent increments witho
   await expect(save).toBeDisabled();
 });
 
-test("mobile theme sections and preset tiles remain reachable at narrow widths", async ({ page }, info) => {
+test("mobile theme sections and preset tiles remain reachable at narrow widths", async ({
+  page,
+}, info) => {
   test.skip(!info.project.name.startsWith("mobile"), "Mobile theme navigation.");
   for (const locale of ["en", "ko", "ja", "zh"]) {
     for (const width of [320, 390]) {
@@ -133,7 +183,7 @@ test("mobile theme sections and preset tiles remain reachable at narrow widths",
       await page.goto(`/${locale}/customize`);
       const controls = page.locator("#theme-settings");
       await expect(controls).toHaveAttribute("aria-busy", "false");
-      const navigation = page.locator('.theme-studio > nav');
+      const navigation = page.locator(".theme-studio > nav");
       await expect(navigation).toBeVisible();
       await expect(navigation.getByRole("link")).toHaveCount(3);
       const tiles = controls.locator(".theme-preset-grid > button");
@@ -149,23 +199,29 @@ test("mobile theme sections and preset tiles remain reachable at narrow widths",
           await expect(page).toHaveURL(new RegExp(`#${id}$`));
           await expect(navigation).toBeInViewport();
           // Native fragment scrolling is followed by the router's hash alignment.
-          await expect.poll(async () => {
-            const header = (await page.locator(".site-header").boundingBox())!;
-            const navigationBox = (await navigation.boundingBox())!;
-            return Math.abs(navigationBox.y - header.y - header.height);
-          }).toBeLessThanOrEqual(1);
+          await expect
+            .poll(async () => {
+              const header = (await page.locator(".site-header").boundingBox())!;
+              const navigationBox = (await navigation.boundingBox())!;
+              return Math.abs(navigationBox.y - header.y - header.height);
+            })
+            .toBeLessThanOrEqual(1);
           const top = (await page.locator(`#${id}`).boundingBox())!.y;
           const navigationBox = (await navigation.boundingBox())!;
           expect(top).toBeGreaterThanOrEqual(navigationBox.y + navigationBox.height - 1);
           expect(top).toBeLessThan(844 / 2);
         });
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      ).toBeLessThanOrEqual(1);
     }
   }
 });
 
-test("theme copy feedback follows the current generated CSS and retains manual retry", async ({ page }) => {
+test("theme copy feedback follows the current generated CSS and retains manual retry", async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -177,7 +233,9 @@ test("theme copy feedback follows the current generated CSS and retains manual r
   const controls = page.locator("#theme-settings");
   await expect(controls).toHaveAttribute("aria-busy", "false");
   await page.clock.pauseAt(Date.now() + 1000);
-  const css = page.locator("#theme-output").getByRole("group", { name: "Generated neumorphism theme CSS", exact: true });
+  const css = page
+    .locator("#theme-output")
+    .getByRole("group", { name: "Generated neumorphism theme CSS", exact: true });
   const copy = css.locator(".copy-button");
   const label = "Copy: Generated neumorphism theme CSS";
 
@@ -190,12 +248,16 @@ test("theme copy feedback follows the current generated CSS and retains manual r
   await expect(copy).toHaveAccessibleName(label);
 
   await page.evaluate(() => {
-    navigator.clipboard.writeText = async () => { throw new Error("Clipboard unavailable"); };
+    navigator.clipboard.writeText = async () => {
+      throw new Error("Clipboard unavailable");
+    };
   });
   await copy.click();
   const manual = css.getByRole("textbox", { name: "Text to copy manually" });
   await expect(manual).toBeVisible();
-  expect((await manual.inputValue()).trimEnd()).toBe((await css.locator("pre").textContent())!.trimEnd());
+  expect((await manual.inputValue()).trimEnd()).toBe(
+    (await css.locator("pre").textContent())!.trimEnd(),
+  );
   await expect(css.getByRole("alert")).toBeVisible();
   await controls.getByRole("button", { name: "Sage", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-custom-theme", "sage");
@@ -203,7 +265,9 @@ test("theme copy feedback follows the current generated CSS and retains manual r
   await expect(css.getByRole("alert")).toHaveCount(0);
   await expect(manual).toHaveCount(0);
 
-  await page.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {};
+  });
   await copy.click();
   await expect(copy).toHaveAccessibleName("Copied");
   await page.clock.runFor(1800);
@@ -221,9 +285,10 @@ for (const outcome of ["success", "failure"] as const) {
       Object.defineProperty(navigator, "clipboard", {
         configurable: true,
         value: {
-          writeText: (text: string) => new Promise<void>((resolve, reject) => {
-            pendingCopies.push({ text, resolve, reject });
-          }),
+          writeText: (text: string) =>
+            new Promise<void>((resolve, reject) => {
+              pendingCopies.push({ text, resolve, reject });
+            }),
         },
       });
     });
@@ -232,21 +297,33 @@ for (const outcome of ["success", "failure"] as const) {
     const controls = page.locator("#theme-settings");
     await expect(controls).toHaveAttribute("aria-busy", "false");
     await page.clock.pauseAt(Date.now() + 1000);
-    const css = page.locator("#theme-output").getByRole("group", { name: "Generated neumorphism theme CSS", exact: true });
+    const css = page
+      .locator("#theme-output")
+      .getByRole("group", { name: "Generated neumorphism theme CSS", exact: true });
     const copy = css.locator(".copy-button");
     const original = (await css.locator("pre").textContent())!.trimEnd();
     await copy.click();
-    await expect.poll(() => page.evaluate(() => (window as ClipboardWindow).pendingCopies.length)).toBe(1);
+    await expect
+      .poll(() => page.evaluate(() => (window as ClipboardWindow).pendingCopies.length))
+      .toBe(1);
     await controls.getByRole("button", { name: "Sage", exact: true }).click();
     await expect(css.locator("pre")).not.toHaveText(original);
     const current = (await css.locator("pre").textContent())!.trimEnd();
     await copy.click();
-    await expect.poll(() => page.evaluate(() => (window as ClipboardWindow).pendingCopies.length)).toBe(2);
-    expect(await page.evaluate(() => (window as ClipboardWindow).pendingCopies.map(write => write.text.trimEnd()))).toEqual([original, current]);
+    await expect
+      .poll(() => page.evaluate(() => (window as ClipboardWindow).pendingCopies.length))
+      .toBe(2);
+    expect(
+      await page.evaluate(() =>
+        (window as ClipboardWindow).pendingCopies.map((write) => write.text.trimEnd()),
+      ),
+    ).toEqual([original, current]);
 
-    await page.evaluate(() => { (window as ClipboardWindow).pendingCopies[1].resolve(); });
+    await page.evaluate(() => {
+      (window as ClipboardWindow).pendingCopies[1].resolve();
+    });
     await expect(copy).toHaveAccessibleName("Copied");
-    await page.evaluate(result => {
+    await page.evaluate((result) => {
       const previous = (window as ClipboardWindow).pendingCopies[0];
       if (result === "success") previous.resolve();
       else previous.reject(new Error("Previous copy failed"));
@@ -266,7 +343,9 @@ test("pill controls keep theme code contained, scrollable and copyable", async (
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
       value: {
-        writeText: async (text: string) => { copied = text; },
+        writeText: async (text: string) => {
+          copied = text;
+        },
         readText: async () => copied,
       },
     });
@@ -287,10 +366,12 @@ test("pill controls keep theme code contained, scrollable and copyable", async (
     await expect(shell).toBeVisible();
     // Highlighting can replace the pre between two awaited measurements.
     // Read the surface and both children in one DOM snapshot.
-    const { box, corner, children } = await shell.evaluate(element => ({
+    const { box, corner, children } = await shell.evaluate((element) => ({
       box: element.getBoundingClientRect().toJSON(),
       corner: Number.parseFloat(getComputedStyle(element).borderTopLeftRadius),
-      children: ["pre", ".copy-button"].map(selector => element.querySelector(selector)?.getBoundingClientRect().toJSON()),
+      children: ["pre", ".copy-button"].map((selector) =>
+        element.querySelector(selector)?.getBoundingClientRect().toJSON(),
+      ),
     }));
     expect(corner).toBeGreaterThan(0);
     expect(corner).toBeLessThanOrEqual(32);
@@ -303,7 +384,9 @@ test("pill controls keep theme code contained, scrollable and copyable", async (
       expect(childBox!.x + childBox!.width).toBeLessThanOrEqual(box.x + box.width + 1);
       expect(childBox!.y + childBox!.height).toBeLessThanOrEqual(box.y + box.height + 1);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(1);
   };
 
   await expectCodeSurface(css);
@@ -315,7 +398,10 @@ test("pill controls keep theme code contained, scrollable and copyable", async (
 
   const mode = await page.locator("html").getAttribute("data-theme");
   await page.locator(".theme-toggle").click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", mode === "dark" ? "light" : "dark");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-theme",
+    mode === "dark" ? "light" : "dark",
+  );
   await expect(pill).toHaveAttribute("aria-pressed", "true");
   await expectCodeSurface(css);
 
@@ -337,10 +423,12 @@ test("pill controls keep theme code contained, scrollable and copyable", async (
   await pre.hover();
   const pageScroll = await page.evaluate(() => scrollY);
   await page.mouse.wheel(0, 300);
-  await expect.poll(() => pre.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  await expect.poll(() => pre.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   expect(await page.evaluate(() => scrollY)).toBe(pageScroll);
-  await pre.evaluate(element => { element.scrollTop = 0; });
-  await output.evaluate(element => element.scrollIntoView({ block: "start" }));
+  await pre.evaluate((element) => {
+    element.scrollTop = 0;
+  });
+  await output.evaluate((element) => element.scrollIntoView({ block: "start" }));
   await page.screenshot({ path: info.outputPath("pill-theme-output.png"), fullPage: false });
 });
 
@@ -350,15 +438,30 @@ test("pill choices and output tabs retain rounded selected surfaces", async ({ p
   await expect(controls).toHaveAttribute("aria-busy", "false");
   const shapes = controls.locator('[data-theme-choice="controlShape"]');
   await shapes.getByRole("button", { name: "Pill", exact: true }).click();
-  await controls.locator('[data-theme-choice="depth"]').getByRole("button", { name: "Deep", exact: true }).click();
+  await controls
+    .locator('[data-theme-choice="depth"]')
+    .getByRole("button", { name: "Deep", exact: true })
+    .click();
   const expectPill = async (element: Locator) => {
     // A capsule reaches halfway across its short edge, regardless of its CSS implementation.
-    await expect.poll(() => element.evaluate(node => {
-      const box = node.getBoundingClientRect();
-      const style = getComputedStyle(node);
-      const corners = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius];
-      return Math.min(...corners.map(value => Number.parseFloat(value))) - Math.min(box.width, box.height) / 2;
-    })).toBeGreaterThanOrEqual(-1);
+    await expect
+      .poll(() =>
+        element.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          const style = getComputedStyle(node);
+          const corners = [
+            style.borderTopLeftRadius,
+            style.borderTopRightRadius,
+            style.borderBottomLeftRadius,
+            style.borderBottomRightRadius,
+          ];
+          return (
+            Math.min(...corners.map((value) => Number.parseFloat(value))) -
+            Math.min(box.width, box.height) / 2
+          );
+        }),
+      )
+      .toBeGreaterThanOrEqual(-1);
   };
   const selected = controls.locator("[data-theme-choice]").getByRole("button", { pressed: true });
   await expect(selected).toHaveCount(3);
@@ -373,5 +476,7 @@ test("pill choices and output tabs retain rounded selected surfaces", async ({ p
     await expect(tab).toHaveAttribute("aria-selected", "true");
     await expectPill(tab);
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(1);
 });

@@ -17,23 +17,17 @@ export function BaseSetupNote({ locale }: { locale: Locale }) {
   const { firstUsePrefix, baseSetup, firstUseSuffix } = getMessages(locale).componentDetail;
   return (
     <p className="component-doc-install-note">
-      {firstUsePrefix}{" "}
-      <Link href={localeHref(locale, "/docs/installation")}>{baseSetup}</Link>
-      {locale === "en" && " "}{firstUseSuffix}
+      {firstUsePrefix} <Link href={localeHref(locale, "/docs/installation")}>{baseSetup}</Link>
+      {locale === "en" && " "}
+      {firstUseSuffix}
     </p>
   );
 }
 
-export function InstallCommand({
-  compact = false,
-  name,
-  locale,
-  label,
-}: InstallCommandProps) {
+export function InstallCommand({ compact = false, name, locale, label }: InstallCommandProps) {
   const messages = getMessages(locale);
   const command = getInstallCommand(name);
-  const resolvedLabel =
-    label ?? `${messages.common.installation}: ${name}`;
+  const resolvedLabel = label ?? `${messages.common.installation}: ${name}`;
 
   if (compact) {
     return (

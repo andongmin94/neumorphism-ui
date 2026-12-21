@@ -13,7 +13,13 @@ export type CodeProps = {
 };
 
 // Highlighted markup and the original clipboard bytes have separate owners.
-export function CodeFrame({ code, lang, label, multiline = false, children }: CodeProps & { children: ReactNode }) {
+export function CodeFrame({
+  code,
+  lang,
+  label,
+  multiline = false,
+  children,
+}: CodeProps & { children: ReactNode }) {
   const { messages } = useLocale();
   const resolvedLabel = label ?? messages.common.code;
   return (

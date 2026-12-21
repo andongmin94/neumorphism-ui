@@ -5,7 +5,7 @@ export function getRegistryUrlTemplate(origin = "https://neumorphism-ui.andongmi
 }
 
 export function getInstallCommand(name: string, ...dependencies: string[]) {
-  const items = [name, ...dependencies].map(item => `${REGISTRY_NAMESPACE}/${item}`);
+  const items = [name, ...dependencies].map((item) => `${REGISTRY_NAMESPACE}/${item}`);
   return `npx shadcn@latest add ${items.join(" ")}`;
 }
 

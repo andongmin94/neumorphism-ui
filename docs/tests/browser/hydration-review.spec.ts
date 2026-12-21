@@ -4,13 +4,18 @@ import { getMessages } from "../../i18n/messages";
 for (const locale of ["en", "ko", "ja", "zh"] as const) {
   test(`${locale}: search waits for its own hydration before the first click`, async ({ page }) => {
     const errors: string[] = [];
-    page.on("pageerror", error => errors.push(error.message));
+    page.on("pageerror", (error) => errors.push(error.message));
     let releaseScripts!: () => void;
-    const scriptsReleased = new Promise<void>(resolve => { releaseScripts = resolve; });
-    await page.route(url => url.pathname.endsWith(".js"), async route => {
-      await scriptsReleased;
-      await route.continue();
+    const scriptsReleased = new Promise<void>((resolve) => {
+      releaseScripts = resolve;
     });
+    await page.route(
+      (url) => url.pathname.endsWith(".js"),
+      async (route) => {
+        await scriptsReleased;
+        await route.continue();
+      },
+    );
 
     try {
       await page.goto(`/${locale}`, { waitUntil: "commit" });
@@ -22,7 +27,10 @@ for (const locale of ["en", "ko", "ja", "zh"] as const) {
       releaseScripts();
       // One ordinary click waits for the real trigger to become enabled.
       await trigger.click();
-      const dialog = page.getByRole("dialog", { name: getMessages(locale).search.title, exact: true });
+      const dialog = page.getByRole("dialog", {
+        name: getMessages(locale).search.title,
+        exact: true,
+      });
       await expect(trigger).toBeEnabled();
       await expect(dialog).toBeVisible();
       await expect(dialog.getByRole("combobox")).toBeFocused();
@@ -36,15 +44,22 @@ for (const locale of ["en", "ko", "ja", "zh"] as const) {
     }
   });
 
-  test(`${locale}: component preview stays inert until its first dialog click can work`, async ({ page }) => {
+  test(`${locale}: component preview stays inert until its first dialog click can work`, async ({
+    page,
+  }) => {
     const errors: string[] = [];
-    page.on("pageerror", error => errors.push(error.message));
+    page.on("pageerror", (error) => errors.push(error.message));
     let releaseScripts!: () => void;
-    const scriptsReleased = new Promise<void>(resolve => { releaseScripts = resolve; });
-    await page.route(url => url.pathname.endsWith(".js"), async route => {
-      await scriptsReleased;
-      await route.continue();
+    const scriptsReleased = new Promise<void>((resolve) => {
+      releaseScripts = resolve;
     });
+    await page.route(
+      (url) => url.pathname.endsWith(".js"),
+      async (route) => {
+        await scriptsReleased;
+        await route.continue();
+      },
+    );
 
     try {
       await page.goto(`/${locale}/components/dialog`, { waitUntil: "commit" });

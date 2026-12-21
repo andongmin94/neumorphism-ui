@@ -12,9 +12,16 @@
   transition: box-shadow var(--neu-duration);
 }
 
-.repo:hover { box-shadow: var(--neu-shadow-hover); }
-.repo:active { box-shadow: var(--neu-shadow-inset-sm); }
-.repo:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.repo:hover {
+  box-shadow: var(--neu-shadow-hover);
+}
+.repo:active {
+  box-shadow: var(--neu-shadow-inset-sm);
+}
+.repo:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
 
 .mark {
   display: block;
@@ -42,12 +49,30 @@
   white-space: nowrap;
 }
 
-.star { display: block; width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; }
-
-@media (max-width: 700px) {
-  .mark { margin-inline: 8px; }
-  .stars { min-width: 42px; padding-inline: 7px; }
-  .star { display: none; }
+.star {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
 }
 
-@media (prefers-reduced-motion: reduce) { .repo { transition: none; } }
+@media (max-width: 700px) {
+  .mark {
+    margin-inline: 8px;
+  }
+  .stars {
+    min-width: 42px;
+    padding-inline: 7px;
+  }
+  .star {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repo {
+    transition: none;
+  }
+}

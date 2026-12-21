@@ -1,12 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const actionExamples = [
-  "alert-dialog",
-  "dropdown-menu",
-  "sheet",
-  "drawer",
-  "popover",
-] as const;
+const actionExamples = ["alert-dialog", "dropdown-menu", "sheet", "drawer", "popover"] as const;
 
 for (const slug of actionExamples) {
   test(`preview anatomy: ${slug} keeps its intrinsic action width`, async ({ page }, info) => {
@@ -24,14 +18,26 @@ for (const slug of actionExamples) {
     expect(action!.width).toBeGreaterThan(72);
     expect(action!.width).toBeLessThan(frame!.width - 24);
     expect(action!.height).toBeGreaterThanOrEqual(36);
-    expect(Math.abs(action!.x + action!.width / 2 - frame!.x - frame!.width / 2)).toBeLessThanOrEqual(1);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
-    await panel.screenshot({ path: info.outputPath(`${slug}-intrinsic-width.png`), animations: "disabled" });
+    expect(
+      Math.abs(action!.x + action!.width / 2 - frame!.x - frame!.width / 2),
+    ).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      page.viewportSize()!.width + 1,
+    );
+    await panel.screenshot({
+      path: info.outputPath(`${slug}-intrinsic-width.png`),
+      animations: "disabled",
+    });
   });
 }
 
-for (const [slug, role] of [["dropdown-menu", "menu"], ["sheet", "dialog"]] as const) {
-  test(`preview anatomy: ${slug} opens from its real target and restores focus`, async ({ page }, info) => {
+for (const [slug, role] of [
+  ["dropdown-menu", "menu"],
+  ["sheet", "dialog"],
+] as const) {
+  test(`preview anatomy: ${slug} opens from its real target and restores focus`, async ({
+    page,
+  }, info) => {
     await page.goto(`/en/components/${slug}`);
     const trigger = page.locator("[data-component-stage]").getByRole("button").first();
     await trigger.scrollIntoViewIfNeeded();

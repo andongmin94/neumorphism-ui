@@ -88,7 +88,10 @@ function InputOTPSlot({
       )}
       {...props}
     >
-      {char ?? (placeholderChar && <span className="text-[var(--muted-foreground)]">{placeholderChar}</span>)}
+      {char ??
+        (placeholderChar && (
+          <span className="text-[var(--muted-foreground)]">{placeholderChar}</span>
+        ))}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="h-4 w-px animate-pulse bg-current motion-reduce:animate-none" />

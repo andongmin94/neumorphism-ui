@@ -10,7 +10,9 @@
   line-height: 1.6;
 }
 
-.error p { margin: 0; }
+.error p {
+  margin: 0;
+}
 
 .manualText {
   width: 100%;
@@ -27,4 +29,6 @@
   resize: vertical;
 }
 
-:global(.compact-install):has(> .error) { flex-wrap: wrap; }
+:global(.compact-install):has(> .error) {
+  flex-wrap: wrap;
+}

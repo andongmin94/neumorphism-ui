@@ -6,10 +6,7 @@ function Breadcrumb(props: React.ComponentProps<"nav">) {
   return <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props} />;
 }
 
-function BreadcrumbList({
-  className,
-  ...props
-}: React.ComponentProps<"ol">) {
+function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
   return (
     <ol
       data-slot="breadcrumb-list"
@@ -22,23 +19,20 @@ function BreadcrumbList({
   );
 }
 
-function BreadcrumbItem({
-  className,
-  ...props
-}: React.ComponentProps<"li">) {
+function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
       data-slot="breadcrumb-item"
-      className={cn("inline-flex min-w-0 max-w-full items-baseline gap-2 [overflow-wrap:anywhere]", className)}
+      className={cn(
+        "inline-flex min-w-0 max-w-full items-baseline gap-2 [overflow-wrap:anywhere]",
+        className,
+      )}
       {...props}
     />
   );
 }
 
-function BreadcrumbLink({
-  className,
-  ...props
-}: React.ComponentProps<"a">) {
+function BreadcrumbLink({ className, ...props }: React.ComponentProps<"a">) {
   return (
     <a
       data-slot="breadcrumb-link"
@@ -51,10 +45,7 @@ function BreadcrumbLink({
   );
 }
 
-function BreadcrumbPage({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
+function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       aria-current="page"
@@ -66,11 +57,7 @@ function BreadcrumbPage({
 }
 
 // Keep this inside the following BreadcrumbItem so the separator cannot orphan.
-function BreadcrumbSeparator({
-  children,
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
+function BreadcrumbSeparator({ children, className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       aria-hidden="true"
@@ -83,10 +70,7 @@ function BreadcrumbSeparator({
   );
 }
 
-function BreadcrumbEllipsis({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
+function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       aria-hidden="true"
@@ -97,7 +81,11 @@ function BreadcrumbEllipsis({
       )}
       {...props}
     >
-      <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></svg>
+      <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="5" cy="12" r="1.5" />
+        <circle cx="12" cy="12" r="1.5" />
+        <circle cx="19" cy="12" r="1.5" />
+      </svg>
       <span className="sr-only">More</span>
     </span>
   );

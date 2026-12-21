@@ -56,7 +56,10 @@ function Marquee({
           [data-slot="marquee-copy"], [data-slot="marquee-toggle"] { display: none !important; }
         }
       `}</style>
-      <div data-slot="marquee-viewport" className="min-w-0 flex-1 overflow-hidden [container-type:inline-size]">
+      <div
+        data-slot="marquee-viewport"
+        className="min-w-0 flex-1 overflow-hidden [container-type:inline-size]"
+      >
         <div
           data-slot="marquee-track"
           className="flex w-max items-center will-change-transform [--marquee-scroll-end:-50%] rtl:[--marquee-scroll-end:50%]"
@@ -65,18 +68,41 @@ function Marquee({
             animationPlayState: paused ? "paused" : "running",
           }}
         >
-          <div data-slot="marquee-items" className="flex min-w-[100cqw] shrink-0 items-center justify-around gap-3 pe-3">{itemNodes}</div>
-          <div data-slot="marquee-copy" aria-hidden="true" inert className="flex min-w-[100cqw] shrink-0 items-center justify-around gap-3 pe-3">{itemNodes}</div>
+          <div
+            data-slot="marquee-items"
+            className="flex min-w-[100cqw] shrink-0 items-center justify-around gap-3 pe-3"
+          >
+            {itemNodes}
+          </div>
+          <div
+            data-slot="marquee-copy"
+            aria-hidden="true"
+            inert
+            className="flex min-w-[100cqw] shrink-0 items-center justify-around gap-3 pe-3"
+          >
+            {itemNodes}
+          </div>
         </div>
       </div>
       <button
         type="button"
         data-slot="marquee-toggle"
         aria-label={paused ? resumeLabel : pauseLabel}
-        onClick={() => setPaused(value => !value)}
+        onClick={() => setPaused((value) => !value)}
         className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--neu-radius-control)] border border-transparent bg-[var(--neu-surface)] text-[var(--foreground)] [box-shadow:var(--neu-shadow-raised-sm)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:[box-shadow:var(--neu-shadow-inset)]"
       >
-        <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paused ? "m8 5 11 7-11 7Z" : "M8 5v14M16 5v14"} /></svg>
+        <svg
+          aria-hidden="true"
+          className="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={paused ? "m8 5 11 7-11 7Z" : "M8 5v14M16 5v14"} />
+        </svg>
       </button>
     </div>
   );

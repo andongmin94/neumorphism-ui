@@ -13,7 +13,10 @@
   color-scheme: dark;
   box-shadow: inset 1px 1px 3px #00000040;
 }
-.multiline { align-items: start; padding: 18px; }
+.multiline {
+  align-items: start;
+  padding: 18px;
+}
 .shell pre {
   min-width: 0;
   max-height: 32rem;
@@ -37,8 +40,13 @@
   min-width: 100%;
   font: inherit;
 }
-.shell :global(.shiki) span { color: var(--shiki-dark); }
-.shell pre:focus-visible { outline: 2px solid #75beff; outline-offset: 3px; }
+.shell :global(.shiki) span {
+  color: var(--shiki-dark);
+}
+.shell pre:focus-visible {
+  outline: 2px solid #75beff;
+  outline-offset: 3px;
+}
 .shell > :global(.copy-button) {
   min-width: 76px;
   min-height: 40px;
@@ -48,15 +56,32 @@
   border-color: #454545;
   border-radius: var(--neu-radius-small);
   background: #252526;
-  box-shadow: 1px 1px 3px #00000040, -1px -1px 2px #ffffff08;
+  box-shadow:
+    1px 1px 3px #00000040,
+    -1px -1px 2px #ffffff08;
   color: #d4d4d4;
   transform: none;
 }
-.shell > :global(.copy-button):hover { background: #333333; color: #ffffff; }
-.shell > :global(.copy-button):active { box-shadow: inset 1px 1px 3px #00000060; }
-.shell > :global(.copy-button):focus-visible { outline: 2px solid #75beff; outline-offset: 3px; }
+.shell > :global(.copy-button):hover {
+  background: #333333;
+  color: #ffffff;
+}
+.shell > :global(.copy-button):active {
+  box-shadow: inset 1px 1px 3px #00000060;
+}
+.shell > :global(.copy-button):focus-visible {
+  outline: 2px solid #75beff;
+  outline-offset: 3px;
+}
 @media (max-width: 560px) {
-  .shell { gap: 10px; padding: 12px; }
-  .shell > :global(.copy-button) { min-width: 40px; }
-  .shell > :global(.copy-button) > span:not(:global(.sr-only)) { display: none; }
+  .shell {
+    gap: 10px;
+    padding: 12px;
+  }
+  .shell > :global(.copy-button) {
+    min-width: 40px;
+  }
+  .shell > :global(.copy-button) > span:not(:global(.sr-only)) {
+    display: none;
+  }
 }

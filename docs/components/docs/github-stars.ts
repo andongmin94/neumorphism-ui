@@ -17,10 +17,13 @@ export function getGitHubStars(): Promise<number | null> {
     const stored = JSON.parse(window.localStorage.getItem(cacheKey) ?? "null");
     if (
       isStarCount(stored?.count) &&
-      typeof stored.fetchedAt === "number" && Number.isFinite(stored.fetchedAt) &&
-      stored.fetchedAt >= 0 && stored.fetchedAt <= Date.now() &&
+      typeof stored.fetchedAt === "number" &&
+      Number.isFinite(stored.fetchedAt) &&
+      stored.fetchedAt >= 0 &&
+      stored.fetchedAt <= Date.now() &&
       (!cachedStars || stored.fetchedAt > cachedStars.fetchedAt)
-    ) cachedStars = { count: stored.count, fetchedAt: stored.fetchedAt };
+    )
+      cachedStars = { count: stored.count, fetchedAt: stored.fetchedAt };
   } catch {
     // Storage may be unavailable; the in-memory cache still works.
   }
@@ -32,7 +35,7 @@ export function getGitHubStars(): Promise<number | null> {
     headers: { Accept: "application/vnd.github+json" },
     signal: AbortSignal.timeout(8000),
   })
-    .then(async response => {
+    .then(async (response) => {
       if (!response.ok) throw new Error("Star count unavailable");
       const data = await response.json();
       if (!isStarCount(data?.stargazers_count)) throw new Error("Invalid star count");
@@ -45,7 +48,9 @@ export function getGitHubStars(): Promise<number | null> {
       return cachedStars.count;
     })
     .catch(() => cachedStars?.count ?? null)
-    .finally(() => { starsRequest = undefined; });
+    .finally(() => {
+      starsRequest = undefined;
+    });
 
   return starsRequest;
 }

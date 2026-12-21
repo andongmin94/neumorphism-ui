@@ -5,7 +5,7 @@ const labels = { en: "English", ko: "한국어", ja: "日本語", zh: "简体中
 for (const [locale, label] of Object.entries(labels)) {
   test(`documentation chrome has one material owner: ${locale}`, async ({ page }, info) => {
     const errors: string[] = [];
-    page.on("pageerror", error => errors.push(error.message));
+    page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`/${locale}/components/hover-card`);
     await page.evaluate(() => document.fonts.ready);
     const example = page.locator(".component-example");
@@ -14,8 +14,9 @@ for (const [locale, label] of Object.entries(labels)) {
     await expect(installation).toHaveAttribute("aria-busy", "false");
     const previewTab = example.getByRole("tab").first();
     const installTab = installation.getByRole("tab").first();
-    const tabStyle = await previewTab.evaluate(e => {
-      const s = getComputedStyle(e); return { background: s.backgroundColor, color: s.color, shadow: s.boxShadow };
+    const tabStyle = await previewTab.evaluate((e) => {
+      const s = getComputedStyle(e);
+      return { background: s.backgroundColor, color: s.color, shadow: s.boxShadow };
     });
     await expect(installTab).toHaveCSS("background-color", tabStyle.background);
     await expect(installTab).toHaveCSS("color", tabStyle.color);
@@ -29,21 +30,29 @@ for (const [locale, label] of Object.entries(labels)) {
     if (info.project.use.viewport!.width > 560) {
       const current = page.locator('.docs-site-sidebar a[aria-current="page"]');
       await expect(current).toHaveCount(1);
-      expect(await current.evaluate(element => getComputedStyle(element, "::before").content)).toBe("none");
+      expect(
+        await current.evaluate((element) => getComputedStyle(element, "::before").content),
+      ).toBe("none");
       await expect(current).toHaveCSS("border-left-color", "rgba(0, 0, 0, 0)");
       await current.scrollIntoViewIfNeeded();
       await current.focus();
       await expect(current).toHaveCSS("outline-width", "2px");
       await page.locator("h1").click();
     }
-    for (const selector of [".component-example", ".component-example-toolbar", ".component-example-panel"]) {
+    for (const selector of [
+      ".component-example",
+      ".component-example-toolbar",
+      ".component-example-panel",
+    ]) {
       await expect(page.locator(selector)).toHaveCSS("border-width", "0px");
       await expect(page.locator(selector)).toHaveCSS("box-shadow", "none");
       await expect(page.locator(selector)).toHaveCSS("overflow", "visible");
     }
     const selected = example.getByRole("tab").first();
     await expect(selected).toHaveAttribute("aria-selected", "true");
-    expect(await selected.evaluate(element => getComputedStyle(element).boxShadow)).not.toBe("none");
+    expect(await selected.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe(
+      "none",
+    );
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: info.outputPath("hover-card-page.png"), animations: "disabled" });
     // Controls retain their behavior; only documentation framing has changed.
@@ -78,35 +87,56 @@ for (const [locale, label] of Object.entries(labels)) {
       await expect(item).toHaveCSS("border-width", "0px");
       expect((await item.boundingBox())!.height).toBe(40);
     }
-    await expect(menu.getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(menu.getByRole("link", { name: label, exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await expect(menu.locator('a[aria-current="page"] svg')).toHaveCSS("visibility", "visible");
-    await expect(menu.locator('a:not([aria-current]) svg').first()).toHaveCSS("visibility", "hidden");
+    await expect(menu.locator("a:not([aria-current]) svg").first()).toHaveCSS(
+      "visibility",
+      "hidden",
+    );
     await page.evaluate(() => document.fonts.ready);
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("DOM.enable");
     await cdp.send("CSS.enable");
     const doc = await cdp.send("DOM.getDocument");
-    const nodes = await cdp.send("DOM.querySelectorAll", { nodeId: doc.root.nodeId, selector: ".language-switcher nav a span" });
-    const fonts = await Promise.all(nodes.nodeIds.map(nodeId => cdp.send("CSS.getPlatformFontsForNode", { nodeId })));
-    await info.attach("language-fonts", { body: JSON.stringify(fonts, null, 2), contentType: "application/json" });
+    const nodes = await cdp.send("DOM.querySelectorAll", {
+      nodeId: doc.root.nodeId,
+      selector: ".language-switcher nav a span",
+    });
+    const fonts = await Promise.all(
+      nodes.nodeIds.map((nodeId) => cdp.send("CSS.getPlatformFontsForNode", { nodeId })),
+    );
+    await info.attach("language-fonts", {
+      body: JSON.stringify(fonts, null, 2),
+      contentType: "application/json",
+    });
     for (const labelFonts of fonts) {
       expect(labelFonts.fonts.length).toBeGreaterThan(0);
-      expect(labelFonts.fonts.every(font => font.isCustomFont)).toBe(true);
+      expect(labelFonts.fonts.every((font) => font.isCustomFont)).toBe(true);
     }
     await cdp.detach();
     await menu.screenshot({ path: info.outputPath("language-menu.png"), animations: "disabled" });
     await page.setViewportSize({ width: 320, height: 900 });
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+      .toBeLessThanOrEqual(1);
     const box = (await menu.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(320);
-    await page.screenshot({ path: info.outputPath("language-menu-320.png"), animations: "disabled" });
+    await page.screenshot({
+      path: info.outputPath("language-menu-320.png"),
+      animations: "disabled",
+    });
     const next = locale === "en" ? "ja" : "en";
     await menu.getByRole("link", { name: labels[next], exact: true }).focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(url => url.pathname === `/${next}/components/hover-card`);
+    await expect(page).toHaveURL((url) => url.pathname === `/${next}/components/hover-card`);
     await expect(page.locator(".language-switcher summary")).toHaveText(next.toUpperCase());
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+      .toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
 }

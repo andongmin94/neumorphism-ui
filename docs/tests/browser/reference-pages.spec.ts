@@ -1,6 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-const pages = ["design-tokens", "registry", "resources", "accessibility", "verification", "credits"] as const;
+const pages = [
+  "design-tokens",
+  "registry",
+  "resources",
+  "accessibility",
+  "verification",
+  "credits",
+] as const;
 
 for (const locale of ["ko", "en", "ja", "zh"]) {
   for (const pageName of pages) {
@@ -9,7 +16,9 @@ for (const locale of ["ko", "en", "ja", "zh"]) {
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto(`/${locale}/docs/${pageName}`);
       await expect(page.locator("h1")).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
       expect(errors).toEqual([]);
     });
   }
@@ -29,8 +38,12 @@ test("registry architecture documents generated ownership", async ({ page }) => 
   await expect(page.getByText("@neumorphism-ui", { exact: true })).toBeVisible();
 });
 
-
 test("verification page names the independent installation gate", async ({ page }) => {
   await page.goto("/en/docs/verification");
-  await expect(page.getByText("The independent matrix derives every file-bearing item from the built catalog.", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(
+      "The independent matrix derives every file-bearing item from the built catalog.",
+      { exact: true },
+    ),
+  ).toBeVisible();
 });

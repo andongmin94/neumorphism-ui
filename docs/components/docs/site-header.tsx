@@ -22,7 +22,12 @@ import { ThemeToggle } from "./theme-toggle";
 const navigationCopy = {
   ko: { docs: "문서", theme: "스타일링", charts: "차트", templates: "템플릿" },
   en: { docs: "Docs", theme: "Styling", charts: "Charts", templates: "Templates" },
-  ja: { docs: "ドキュメント", theme: "スタイリング", charts: "チャート", templates: "テンプレート" },
+  ja: {
+    docs: "ドキュメント",
+    theme: "スタイリング",
+    charts: "チャート",
+    templates: "テンプレート",
+  },
   zh: { docs: "文档", theme: "样式", charts: "图表", templates: "模板" },
 } as const;
 
@@ -74,7 +79,17 @@ function MobileDocsNavigation() {
         <div className="mobile-nav-heading">
           <strong>{messages.navigation.docs}</strong>
           <DialogClose aria-label={messages.navigation.mobileClose} className="mobile-nav-close">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M6 18 18 6" /></svg>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m6 6 12 12M6 18 18 6" />
+            </svg>
           </DialogClose>
         </div>
         <div className="mobile-nav-scroll">
@@ -98,10 +113,30 @@ export function SiteHeader() {
   const templatesHref = localeHref(locale, "/templates");
 
   const links = [
-    { href: docsHref, label: copy.docs, active: pathname === docsHref || pathname.startsWith(docsHref + "/") || pathname === componentsHref || pathname.startsWith(componentsHref + "/") },
-    { href: customizeHref, label: copy.theme, active: pathname === customizeHref || pathname.startsWith(customizeHref + "/") },
-    { href: chartsHref, label: copy.charts, active: pathname === chartsHref || pathname.startsWith(chartsHref + "/") },
-    { href: templatesHref, label: copy.templates, active: pathname === templatesHref || pathname.startsWith(templatesHref + "/") },
+    {
+      href: docsHref,
+      label: copy.docs,
+      active:
+        pathname === docsHref ||
+        pathname.startsWith(docsHref + "/") ||
+        pathname === componentsHref ||
+        pathname.startsWith(componentsHref + "/"),
+    },
+    {
+      href: customizeHref,
+      label: copy.theme,
+      active: pathname === customizeHref || pathname.startsWith(customizeHref + "/"),
+    },
+    {
+      href: chartsHref,
+      label: copy.charts,
+      active: pathname === chartsHref || pathname.startsWith(chartsHref + "/"),
+    },
+    {
+      href: templatesHref,
+      label: copy.templates,
+      active: pathname === templatesHref || pathname.startsWith(templatesHref + "/"),
+    },
   ];
 
   return (
@@ -111,7 +146,15 @@ export function SiteHeader() {
         <Link className="site-brand" href={homeHref} aria-label={messages.site.homeLabel}>
           <span className="site-brand__mark" aria-hidden="true">
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-              <rect x="7" y="7" width="15" height="15" rx="4.3" fill="currentColor" opacity="0.32" />
+              <rect
+                x="7"
+                y="7"
+                width="15"
+                height="15"
+                rx="4.3"
+                fill="currentColor"
+                opacity="0.32"
+              />
               <rect x="2" y="2" width="15" height="15" rx="4.3" fill="currentColor" />
             </svg>
           </span>
@@ -119,13 +162,20 @@ export function SiteHeader() {
         </Link>
         <nav className="primary-nav" aria-label={messages.navigation.primaryLabel}>
           {links.map((link) => (
-            <Link key={link.href} href={link.href} aria-current={link.active ? "page" : undefined} className={link.active ? "is-active" : undefined}>
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={link.active ? "page" : undefined}
+              className={link.active ? "is-active" : undefined}
+            >
               {link.label}
             </Link>
           ))}
         </nav>
         <div className="site-actions">
-          <div className="header-search"><DocsSearch /></div>
+          <div className="header-search">
+            <DocsSearch />
+          </div>
           <GitHubRepoLink />
           <LanguageSwitcher />
           <ThemeToggle />

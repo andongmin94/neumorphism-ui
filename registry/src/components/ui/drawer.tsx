@@ -8,7 +8,10 @@ import { cn } from "@/lib/utils";
 
 const DrawerModalContext = React.createContext<DrawerPrimitive.Root.Props["modal"]>(true);
 
-function Drawer<Payload = unknown>({ modal = true, ...props }: DrawerPrimitive.Root.Props<Payload>) {
+function Drawer<Payload = unknown>({
+  modal = true,
+  ...props
+}: DrawerPrimitive.Root.Props<Payload>) {
   return (
     <DrawerModalContext.Provider value={modal}>
       <DrawerPrimitive.Root data-slot="drawer" modal={modal} {...props} />
@@ -99,7 +102,10 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="drawer-footer"
-      className={cn("mt-auto flex shrink-0 flex-col gap-3 p-5 sm:flex-row sm:justify-end", className)}
+      className={cn(
+        "mt-auto flex shrink-0 flex-col gap-3 p-5 sm:flex-row sm:justify-end",
+        className,
+      )}
       {...props}
     />
   );
@@ -111,7 +117,10 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
       data-slot="drawer-title"
       {...props}
       className={(state) =>
-        cn("text-lg font-semibold leading-none tracking-tight", typeof className === "function" ? className(state) : className)
+        cn(
+          "text-lg font-semibold leading-none tracking-tight",
+          typeof className === "function" ? className(state) : className,
+        )
       }
     />
   );
@@ -123,7 +132,10 @@ function DrawerDescription({ className, ...props }: DrawerPrimitive.Description.
       data-slot="drawer-description"
       {...props}
       className={(state) =>
-        cn("text-sm leading-relaxed text-[var(--muted-foreground)]", typeof className === "function" ? className(state) : className)
+        cn(
+          "text-sm leading-relaxed text-[var(--muted-foreground)]",
+          typeof className === "function" ? className(state) : className,
+        )
       }
     />
   );

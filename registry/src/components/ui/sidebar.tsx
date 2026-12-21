@@ -34,18 +34,8 @@ import { useRender } from "@base-ui/react/use-render";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "18rem";
@@ -118,10 +108,7 @@ function SidebarProvider({
     ) {
       return;
     }
-    if (
-      event.key.toLowerCase() === SIDEBAR_SHORTCUT &&
-      (event.metaKey || event.ctrlKey)
-    ) {
+    if (event.key.toLowerCase() === SIDEBAR_SHORTCUT && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
       toggleSidebar();
     }
@@ -161,10 +148,15 @@ function SidebarProvider({
           )}
           {...mergeProps<"div">({ onKeyDown: handleKeyDown }, props)}
         >
-          <SidebarPresentationContext.Provider value={{
-            iconCollapsed: false,
-            mobileWidth: (style as React.CSSProperties & { "--sidebar-width-mobile"?: string | number })?.["--sidebar-width-mobile"] ?? SIDEBAR_WIDTH_MOBILE,
-          }}>
+          <SidebarPresentationContext.Provider
+            value={{
+              iconCollapsed: false,
+              mobileWidth:
+                (style as React.CSSProperties & { "--sidebar-width-mobile"?: string | number })?.[
+                  "--sidebar-width-mobile"
+                ] ?? SIDEBAR_WIDTH_MOBILE,
+            }}
+          >
             {children}
           </SidebarPresentationContext.Provider>
         </div>
@@ -210,18 +202,21 @@ function Sidebar({
     const wrapper = panel.closest('[data-slot="sidebar-wrapper"]');
     const trigger = Array.from(
       wrapper?.querySelectorAll<HTMLElement>('[data-slot="sidebar-trigger"]') ?? [],
-    ).find(element =>
-      element.closest('[data-slot="sidebar-wrapper"]') === wrapper &&
-      !panel.contains(element) &&
-      !element.matches(":disabled, [aria-disabled='true']") &&
-      !element.closest("[inert]") &&
-      element.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+    ).find(
+      (element) =>
+        element.closest('[data-slot="sidebar-wrapper"]') === wrapper &&
+        !panel.contains(element) &&
+        !element.matches(":disabled, [aria-disabled='true']") &&
+        !element.closest("[inert]") &&
+        element.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
     );
     trigger?.focus({ preventScroll: true });
   }, [offcanvasHidden]);
 
   const content = (
-    <SidebarPresentationContext.Provider value={{ iconCollapsed: !isMobile && collapsed && collapsible === "icon", mobileWidth }}>
+    <SidebarPresentationContext.Provider
+      value={{ iconCollapsed: !isMobile && collapsed && collapsible === "icon", mobileWidth }}
+    >
       {children}
     </SidebarPresentationContext.Provider>
   );
@@ -246,9 +241,7 @@ function Sidebar({
             <SheetTitle>{mobileTitle}</SheetTitle>
             <SheetDescription>{mobileDescription}</SheetDescription>
           </div>
-          <div className="flex h-full min-h-0 flex-col bg-[var(--neu-surface)]">
-            {content}
-          </div>
+          <div className="flex h-full min-h-0 flex-col bg-[var(--neu-surface)]">{content}</div>
         </SheetContent>
       </Sheet>
     );
@@ -329,7 +322,19 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      {children ?? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>}
+      {children ?? (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      )}
     </Button>
   );
 }
@@ -408,46 +413,25 @@ function SidebarGroupLabel({ className, ...props }: React.ComponentProps<"h3">) 
 }
 
 function SidebarGroupContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sidebar-group-content"
-      className={cn("min-w-0", className)}
-      {...props}
-    />
-  );
+  return <div data-slot="sidebar-group-content" className={cn("min-w-0", className)} {...props} />;
 }
 
 function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
-  return (
-    <ul
-      data-slot="sidebar-menu"
-      className={cn("grid min-w-0 gap-1", className)}
-      {...props}
-    />
-  );
+  return <ul data-slot="sidebar-menu" className={cn("grid min-w-0 gap-1", className)} {...props} />;
 }
 
 function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
-    <li
-      data-slot="sidebar-menu-item"
-      className={cn("relative min-w-0", className)}
-      {...props}
-    />
+    <li data-slot="sidebar-menu-item" className={cn("relative min-w-0", className)} {...props} />
   );
 }
 
-function menuClassName(
-  collapsed: boolean,
-  isActive: boolean,
-  className?: string,
-) {
+function menuClassName(collapsed: boolean, isActive: boolean, className?: string) {
   return cn(
     "flex h-9 w-full min-w-0 items-center gap-2 overflow-hidden rounded-[var(--neu-radius-control)] px-3 text-left text-sm font-medium text-[var(--foreground)] outline-none transition-[background-color,box-shadow,color] duration-[var(--neu-duration)] motion-reduce:transition-none hover:bg-[var(--neu-surface-soft)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:pointer-events-none disabled:opacity-50",
     isActive &&
       "bg-[var(--neu-surface)] text-[var(--neu-accent-ink)] [box-shadow:var(--neu-shadow-inset-sm)]",
-    collapsed &&
-      "justify-center px-2 [&>span:last-child]:sr-only",
+    collapsed && "justify-center px-2 [&>span:last-child]:sr-only",
     className,
   );
 }

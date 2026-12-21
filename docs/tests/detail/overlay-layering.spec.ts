@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
 
 async function isPaintedAbove(locator: Locator) {
-  return locator.evaluate(element => {
+  return locator.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     const topmost = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
     return topmost !== null && element.contains(topmost);
@@ -24,13 +24,22 @@ test("sheet title and close button stay above the sticky header", async ({ page 
     expect(await isPaintedAbove(title)).toBe(true);
     expect(await isPaintedAbove(close)).toBe(true);
     const header = await page.locator(".site-header").boundingBox();
-    const covered = await page.evaluate(({ x, y }) => {
-      const top = document.elementFromPoint(x, y);
-      return top !== null && !top.closest(".site-header") &&
-        !!top.closest('[data-slot="sheet-content"], [data-slot="dialog-overlay"]');
-    }, { x: header!.x + 8, y: header!.y + 24 });
+    const covered = await page.evaluate(
+      ({ x, y }) => {
+        const top = document.elementFromPoint(x, y);
+        return (
+          top !== null &&
+          !top.closest(".site-header") &&
+          !!top.closest('[data-slot="sheet-content"], [data-slot="dialog-overlay"]')
+        );
+      },
+      { x: header!.x + 8, y: header!.y + 24 },
+    );
     expect(covered).toBe(true);
-    await page.screenshot({ path: info.outputPath(`sheet-unobscured-${height}.png`), animations: "disabled" });
+    await page.screenshot({
+      path: info.outputPath(`sheet-unobscured-${height}.png`),
+      animations: "disabled",
+    });
     await close.click();
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -49,14 +58,22 @@ for (const entry of [
     await expect(dialog).toBeVisible();
     const overlay = page.locator(`[data-slot="${entry.overlay}"]`);
     await expect(overlay).toBeVisible();
-    const layers = await page.evaluate(overlaySlot => ({
-      header: Number(getComputedStyle(document.querySelector(".site-header")!).zIndex),
-      overlay: Number(getComputedStyle(document.querySelector(`[data-slot="${overlaySlot}"]`)!).zIndex),
-      top: document.elementFromPoint(8, 24)?.closest(".site-header") !== null,
-    }), entry.overlay);
+    const layers = await page.evaluate(
+      (overlaySlot) => ({
+        header: Number(getComputedStyle(document.querySelector(".site-header")!).zIndex),
+        overlay: Number(
+          getComputedStyle(document.querySelector(`[data-slot="${overlaySlot}"]`)!).zIndex,
+        ),
+        top: document.elementFromPoint(8, 24)?.closest(".site-header") !== null,
+      }),
+      entry.overlay,
+    );
     expect(layers.header).toBeLessThan(layers.overlay);
     expect(layers.top).toBe(false);
-    await page.screenshot({ path: info.outputPath(`${entry.slug}-header-covered.png`), animations: "disabled" });
+    await page.screenshot({
+      path: info.outputPath(`${entry.slug}-header-covered.png`),
+      animations: "disabled",
+    });
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();

@@ -2,10 +2,7 @@
 
 import * as React from "react";
 
-import {
-  applyThemeSettings,
-  getPreferredThemeSettings,
-} from "@/components/docs/theme-config";
+import { applyThemeSettings, getPreferredThemeSettings } from "@/components/docs/theme-config";
 
 export function ThemePreference() {
   React.useEffect(() => {

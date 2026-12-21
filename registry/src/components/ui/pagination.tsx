@@ -2,10 +2,7 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-function Pagination({
-  className,
-  ...props
-}: React.ComponentProps<"nav">) {
+function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
       role="navigation"
@@ -17,32 +14,37 @@ function Pagination({
   );
 }
 
-function PaginationContent({
-  className,
-  ...props
-}: React.ComponentProps<"ul">) {
+function PaginationContent({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
       data-slot="pagination-content"
-      className={cn("m-0 flex max-w-full flex-wrap items-center justify-center gap-1 p-0 list-none", className)}
+      className={cn(
+        "m-0 flex max-w-full flex-wrap items-center justify-center gap-1 p-0 list-none",
+        className,
+      )}
       {...props}
     />
   );
 }
 
 function PaginationItem({ className, ...props }: React.ComponentProps<"li">) {
-  return <li data-slot="pagination-item" className={cn("flex min-w-0 @max-[17rem]/pagination:has-[>[data-slot=pagination-ellipsis]]:hidden", className)} {...props} />;
+  return (
+    <li
+      data-slot="pagination-item"
+      className={cn(
+        "flex min-w-0 @max-[17rem]/pagination:has-[>[data-slot=pagination-ellipsis]]:hidden",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 type PaginationLinkProps = React.ComponentProps<"a"> & {
   isActive?: boolean;
 };
 
-function PaginationLink({
-  className,
-  isActive = false,
-  ...props
-}: PaginationLinkProps) {
+function PaginationLink({ className, isActive = false, ...props }: PaginationLinkProps) {
   return (
     <a
       aria-current={isActive ? "page" : undefined}
@@ -68,11 +70,27 @@ function PaginationPrevious({
   return (
     <PaginationLink
       aria-label="Go to previous page"
-      className={cn("h-auto min-h-10 min-w-10 w-auto max-w-full gap-1 px-2 py-2 text-center [overflow-wrap:anywhere]", className)}
+      className={cn(
+        "h-auto min-h-10 min-w-10 w-auto max-w-full gap-1 px-2 py-2 text-center [overflow-wrap:anywhere]",
+        className,
+      )}
       {...props}
     >
-      <svg aria-hidden="true" className="size-4 shrink-0 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m14 6-6 6 6 6" /></svg>
-      <span data-slot="pagination-label" className="@max-[24rem]/pagination:sr-only">{children ?? "Previous"}</span>
+      <svg
+        aria-hidden="true"
+        className="size-4 shrink-0 rtl:rotate-180"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m14 6-6 6 6 6" />
+      </svg>
+      <span data-slot="pagination-label" className="@max-[24rem]/pagination:sr-only">
+        {children ?? "Previous"}
+      </span>
     </PaginationLink>
   );
 }
@@ -85,19 +103,32 @@ function PaginationNext({
   return (
     <PaginationLink
       aria-label="Go to next page"
-      className={cn("h-auto min-h-10 min-w-10 w-auto max-w-full gap-1 px-2 py-2 text-center [overflow-wrap:anywhere]", className)}
+      className={cn(
+        "h-auto min-h-10 min-w-10 w-auto max-w-full gap-1 px-2 py-2 text-center [overflow-wrap:anywhere]",
+        className,
+      )}
       {...props}
     >
-      <span data-slot="pagination-label" className="@max-[24rem]/pagination:sr-only">{children ?? "Next"}</span>
-      <svg aria-hidden="true" className="size-4 shrink-0 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m10 6 6 6-6 6" /></svg>
+      <span data-slot="pagination-label" className="@max-[24rem]/pagination:sr-only">
+        {children ?? "Next"}
+      </span>
+      <svg
+        aria-hidden="true"
+        className="size-4 shrink-0 rtl:rotate-180"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m10 6 6 6-6 6" />
+      </svg>
     </PaginationLink>
   );
 }
 
-function PaginationEllipsis({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
+function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       aria-hidden="true"
@@ -108,7 +139,11 @@ function PaginationEllipsis({
       )}
       {...props}
     >
-      <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></svg>
+      <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="5" cy="12" r="1.5" />
+        <circle cx="12" cy="12" r="1.5" />
+        <circle cx="19" cy="12" r="1.5" />
+      </svg>
       <span className="sr-only">More pages</span>
     </span>
   );

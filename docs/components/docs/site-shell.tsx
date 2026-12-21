@@ -17,9 +17,7 @@ function normalizePath(pathname: string) {
 
 function usesDocsSidebar(pathname: string) {
   const path = normalizePath(pathname);
-  return path === "/docs" ||
-    path.startsWith("/docs/") ||
-    /^\/components\/[^/]+$/.test(path);
+  return path === "/docs" || path.startsWith("/docs/") || /^\/components\/[^/]+$/.test(path);
 }
 
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -40,7 +38,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
       >
         {sidebar ? <DocsSidebar /> : null}
         <div className="docs-site-main">
-          <main id="main-content" tabIndex={-1}>{children}</main>
+          <main id="main-content" tabIndex={-1}>
+            {children}
+          </main>
         </div>
       </div>
 

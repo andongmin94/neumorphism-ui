@@ -34,9 +34,7 @@ export function OperationalChartGallery({ locale }: { locale: Locale }) {
     <section className="grid min-w-0 gap-6" data-slot="operational-chart-gallery">
       <header className="grid gap-2">
         <h2 className="text-2xl font-semibold tracking-tight">{t.title}</h2>
-        <p className="max-w-3xl text-sm leading-relaxed text-[var(--muted-foreground)]">
-          {t.body}
-        </p>
+        <p className="max-w-3xl text-sm leading-relaxed text-[var(--muted-foreground)]">{t.body}</p>
       </header>
       <div className="grid min-w-0 gap-6 xl:grid-cols-2">
         <BuildDurationExample locale={locale} />
