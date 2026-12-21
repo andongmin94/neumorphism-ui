@@ -63,9 +63,9 @@ installed-consumer matrix run when manually dispatching `Verify` with
 `comprehensive` enabled. To run all-item installations locally after building
 the registry, use `node registry/scripts/verify-independent-items.mjs --shard=1/1`.
 
-The manually dispatched `Local platform and accessibility` workflow retains its
-six-platform matrix, including full Chromium, Firefox and WebKit catalog passes.
-Every check builds and serves locally. To run a platform
+The same `comprehensive` option also runs the six platform and accessibility
+checks under `Documentation`, including full Chromium, Firefox and WebKit catalog
+passes on Linux and focused Windows and macOS runs. Every check builds and serves locally. To run a platform
 check locally, use `npx playwright test --config=playwright.platform.config.ts`
 from `docs` (set `PLATFORM_FULL_CATALOG=true` for the catalog pass).
 

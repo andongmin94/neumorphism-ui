@@ -28,21 +28,19 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: |
-            registry/package-lock.json
-            docs/package-lock.json
+          cache-dependency-path: "**/package-lock.json"
       - name: Install verification dependencies
         run: |
           npm ci --prefix registry
           npm ci --prefix docs
-      - name: Registry build, examples, and source contracts
+      - name: Verify registry
         run: |
           npm run lint --prefix registry
           npm run build --prefix registry
           npm run sync:docs --prefix registry
           npm test --prefix registry
           npm run check:generated --prefix registry
-      - name: Documentation verification
+      - name: Verify docs, budgets, and shared contracts
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -51,83 +49,154 @@ jobs:
           npm run typecheck:site --prefix docs
           npm run build:site --prefix docs
           npm run check:budget --prefix docs
-      - name: Browser engines
+      - name: Install core browser engine
         working-directory: docs
         run: npx playwright install --with-deps chromium
-      - name: Comprehensive browser engines
-        if: ${{ inputs.comprehensive }}
-        working-directory: docs
-        run: npx playwright install --with-deps firefox webkit
-      - name: Component runtime regressions
-        working-directory: docs
-        run: npx playwright test --config=playwright.material.config.ts composition.spec.ts cms-ref-regressions.spec.ts sidebar-regressions.spec.ts link-hub.spec.ts audit-polish.spec.ts radio-form.spec.ts --grep="runtime regressions"
-      - name: Sidebar focus regressions (Firefox and WebKit)
-        if: ${{ inputs.comprehensive }}
-        working-directory: docs
-        run: |
-          # Preserve Chromium evidence before the material reporter is reused.
-          if test -f test-results/material-report.json; then
-            mv test-results/material-report.json test-results/runtime-regressions-report.json
-          fi
-          result=0
-          for browser in firefox webkit; do
-            MATERIAL_PHASE="sidebar-$browser" npx playwright test --config=playwright.material.config.ts sidebar-regressions.spec.ts --browser="$browser" --grep="runtime regressions" || result=1
-            if test -f test-results/material-report.json; then
-              mv test-results/material-report.json "test-results/sidebar-$browser-report.json"
-            fi
-          done
-          exit "$result"
-      - name: Cloudflare static hosting
+      - name: Verify core documentation and complete local registry
         working-directory: docs
         env:
           WRANGLER_SEND_METRICS: "false"
-        run: npm run test:cloudflare
-      - name: Hydrated documentation, theme output, and source recovery
-        working-directory: docs
-        run: npm run test:browser
-      - name: Installed components and rendered interaction states
-        if: ${{ !inputs.comprehensive }}
-        run: npm run consumer:verify --prefix registry -- --smoke
-      - name: Complete installed-component regression matrix
-        if: ${{ inputs.comprehensive }}
-        run: npm run consumer:verify --prefix registry
-      - name: Generation must leave the repository clean
+        run: |
+          npx playwright test --config=playwright.material.config.ts composition.spec.ts cms-ref-regressions.spec.ts sidebar-regressions.spec.ts link-hub.spec.ts audit-polish.spec.ts radio-form.spec.ts --grep="runtime regressions"
+          if [[ "${{ inputs.comprehensive }}" == "true" ]]; then
+            npx playwright install --with-deps firefox webkit
+            # Preserve Chromium evidence before the material reporter is reused.
+            if test -f test-results/material-report.json; then
+              mv test-results/material-report.json test-results/runtime-regressions-report.json
+            fi
+            result=0
+            for browser in firefox webkit; do
+              MATERIAL_PHASE="sidebar-$browser" npx playwright test --config=playwright.material.config.ts sidebar-regressions.spec.ts --browser="$browser" --grep="runtime regressions" || result=1
+              if test -f test-results/material-report.json; then
+                mv test-results/material-report.json "test-results/sidebar-$browser-report.json"
+              fi
+            done
+            test "$result" -eq 0
+          fi
+          npm run test:cloudflare
+          npm run test:browser
+      - name: Verify representative fresh consumers and integrations
+        run: |
+          if [[ "${{ inputs.comprehensive }}" == "true" ]]; then
+            npm run consumer:verify --prefix registry
+          else
+            npm run consumer:verify --prefix registry -- --smoke
+          fi
+      - name: Save installation verification evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: installation-checks
+          retention-days: 3
+          if-no-files-found: error
+          path: docs/test-results/installed-consumers
+      - name: Verify clean generation and unchanged sources
         run: |
           npm run check:generated --prefix registry
+          git diff --binary > "$RUNNER_TEMP/generated-files.diff"
           git diff --exit-code
-          test -z "$(git ls-files --others --exclude-standard)"
-      - name: Dependency security (blocking)
+          if [ -n "$(git ls-files --others --exclude-standard)" ]; then
+            echo "Unexpected untracked files were created:"
+            git status --short
+            exit 1
+          fi
+      - name: Audit dependencies
         if: ${{ !cancelled() }}
         run: |
-          # Keep the same verify job red on any failed audit, after collecting
-          # functional evidence. Audit both projects, including development tools.
-          mkdir -p "$RUNNER_TEMP/dependency-audit"
-          result=0
-          for project in registry docs; do
-            npm audit --prefix "$project" --audit-level=high --json > "$RUNNER_TEMP/dependency-audit/$project.json" || result=1
-            cat "$RUNNER_TEMP/dependency-audit/$project.json"
-          done
-          exit "$result"
-      - name: Save dependency audit reports
+          audit_status=0
+          npm audit --prefix registry --audit-level=high || audit_status=1
+          npm audit --prefix docs --audit-level=high || audit_status=1
+          exit "$audit_status"
+      - name: Save failed verification reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: docs-browser-checks
+          retention-days: 3
+          path: |
+            docs/test-results
+            registry/registry.json
+            registry/public/r
+            ${{ runner.temp }}/generated-files.diff
+
+  verify-browsers:
+    name: Documentation (${{ matrix.project }})
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.comprehensive == true }}
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
+    timeout-minutes: ${{ matrix.config && 60 || 45 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: desktop-light
+            browser: chromium
+            device: desktop
+            mode: light
+          - project: mobile-dark
+            browser: chromium
+            device: mobile
+            mode: dark
+          - project: firefox-desktop
+            browser: firefox
+            device: desktop
+            mode: dark
+          - project: webkit-mobile
+            browser: webkit
+            device: mobile
+            mode: light
+          - project: windows-chromium-desktop-light
+            os: windows-latest
+            browser: chromium
+            device: desktop
+            mode: light
+          - project: macos-webkit-mobile-dark
+            os: macos-latest
+            browser: webkit
+            device: mobile
+            mode: dark
+          - project: material
+            browser: chromium
+            config: material
+          - project: detail
+            browser: chromium
+            config: detail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: "**/package-lock.json"
+      - name: Build documentation and synchronized registry sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          npm ci --prefix docs
+          npm run build --prefix docs
+      - name: Install browser engine
+        working-directory: docs
+        run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} ${{ matrix.browser }}
+      - name: Verify documentation project
+        working-directory: docs
+        env:
+          PLATFORM_ID: ${{ matrix.project }}
+          PLATFORM_BROWSER: ${{ matrix.browser }}
+          PLATFORM_DEVICE: ${{ matrix.device }}
+          PLATFORM_MODE: ${{ matrix.mode }}
+          PLATFORM_FULL_CATALOG: ${{ runner.os == 'Linux' }}
+        run: npx playwright test --config=playwright.${{ matrix.config || 'platform' }}.config.ts
+      - name: Save documentation review evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: dependency-audit
-          path: ${{ runner.temp }}/dependency-audit
-          retention-days: 7
+          name: docs-review-${{ matrix.project }}
+          retention-days: 14
           if-no-files-found: error
-      - name: Save UI verification evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: ui-verification
           path: docs/test-results
-          retention-days: 7
-          if-no-files-found: ignore
 
   verify-installations:
-    if: ${{ inputs.comprehensive }}
     name: Independent installations (${{ matrix.shard }}/3)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.comprehensive == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -140,7 +209,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: registry/package-lock.json
+          cache-dependency-path: "**/package-lock.json"
       - name: Build registry installation inputs
         run: |
           npm ci --prefix registry
@@ -151,74 +220,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: independent-items-${{ matrix.shard }}
-          retention-days: 7
-          if-no-files-found: error
+          name: independent-installations-${{ matrix.shard }}
+          retention-days: 3
+          if-no-files-found: ignore
           path: docs/test-results/independent-items
-
-  presentation:
-    if: ${{ inputs.comprehensive }}
-    name: Documentation presentation (${{ matrix.suite }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [material, detail]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: |
-            registry/package-lock.json
-            docs/package-lock.json
-      - name: Build documentation presentation
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          npm ci --prefix registry
-          npm ci --prefix docs
-          npm run build --prefix registry
-          npm run sync:docs --prefix registry
-          npm run build:site --prefix docs
-      - name: Presentation browser
-        working-directory: docs
-        run: npx playwright install --with-deps chromium
-      - name: Capture key documentation surfaces and interaction quality
-        working-directory: docs
-        run: |
-          # Each suite has its own runner; none is skipped if another fails.
-          case "${{ matrix.suite }}" in
-            material) npx playwright test --config=playwright.material.config.ts ;;
-            detail) npx playwright test --config=playwright.detail.config.ts ;;
-          esac
-      - name: Save presentation screenshots
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: docs-presentation-${{ matrix.suite }}
-          retention-days: 7
-          if-no-files-found: error
-          path: |
-            docs/test-results/docs-browser
-            docs/test-results/docs-report.json
-            docs/test-results/material-report.json
-            docs/test-results/detail-report.json
-      - name: Save directly viewable workspace detail
-        if: ${{ matrix.suite == 'detail' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          path: docs/test-results/docs-browser/catalog/*-desktop-light/theme-interaction.png
-          archive: false
-          retention-days: 7
-          if-no-files-found: error
-      - name: Save directly viewable input anatomy
-        if: ${{ matrix.suite == 'detail' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          path: docs/test-results/docs-browser/catalog/*-desktop-light/input-group.png
-          archive: false
-          retention-days: 7
-          if-no-files-found: error
