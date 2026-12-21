@@ -19,10 +19,8 @@ for (const [slug, file, accent] of [
         .find((item) => item.name === slug)
         .registryDependencies.includes("@neumorphism-ui/card"),
     );
-    const summary = source.slice(
-      source.indexOf('<dl data-slot="workspace-metrics"'),
-      source.indexOf("</dl>", source.indexOf('<dl data-slot="workspace-metrics"')),
-    );
+    const summary = source.match(/<dl\s+data-slot="workspace-metrics"[\s\S]*?<\/dl>/)?.[0];
+    assert.ok(summary, `${slug} has no workspace metrics`);
     assert.match(summary, /<Card/);
     assert.ok(summary.includes(`=== "${accent}" ? "accent" : "raised"`));
     assert.doesNotMatch(summary, /shadow-inset|first:/);

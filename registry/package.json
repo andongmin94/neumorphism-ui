@@ -4,9 +4,6 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
   "exports": {
     "./ui/*": "./src/components/ui/*.tsx",
     "./utils": "./src/lib/utils.ts",
@@ -18,8 +15,8 @@
   "scripts": {
     "build": "node scripts/build-registry.mjs",
     "validate": "node scripts/validate-registry.mjs",
-    "typecheck": "tsc --project tsconfig.json",
-    "lint": "npm run validate && npm run typecheck",
+    "typecheck": "tsc --project tsconfig.json && tsc --project tsconfig.consumer.json",
+    "lint": "oxlint --no-error-on-unmatched-pattern src scripts tests && oxfmt --check --no-error-on-unmatched-pattern src scripts tests tsconfig.json tsconfig.consumer.json package.json .oxlintrc.json .oxfmtrc.json",
     "sync:docs": "node scripts/sync-docs-public.mjs",
     "generate": "node --experimental-strip-types scripts/generate-registry.mjs",
     "prebuild": "npm run generate",
@@ -27,7 +24,12 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "consumer:verify": "node scripts/verify-consumer.mjs",
     "check:generated": "node --experimental-strip-types scripts/check-generated.mjs",
-    "independent:verify": "node scripts/verify-independent-items.mjs"
+    "independent:verify": "node scripts/verify-independent-items.mjs",
+    "format": "oxlint --fix --no-error-on-unmatched-pattern src scripts tests && oxfmt --write --no-error-on-unmatched-pattern src scripts tests tsconfig.json tsconfig.consumer.json package.json .oxlintrc.json .oxfmtrc.json",
+    "registry:validate": "shadcn registry validate ./registry.json",
+    "registry:check": "node scripts/validate-registry.mjs && npm test && npm run check:generated",
+    "consumer:workspaces": "node scripts/verify-workspaces.mjs",
+    "registry:verify-directory": "node scripts/verify-directory.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -42,17 +44,23 @@
     "recharts": "3.11.3",
     "tailwind-merge": "^3.7.3"
   },
-  "peerDependencies": {
-    "react": ">=19.0.0 <20.0.0",
-    "react-dom": ">=19.0.0 <20.0.0"
-  },
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@typescript/typescript6": "6.0.2",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shadcn": "4.24.1",
+    "tsx": "4.23.16",
     "typescript": "^7.0.2"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0 <20.0.0",
+    "react-dom": ">=19.0.0 <20.0.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

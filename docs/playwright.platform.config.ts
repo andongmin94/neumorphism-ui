@@ -1,7 +1,10 @@
 import { defineConfig } from "@playwright/test";
 import base from "./playwright.config";
 
-const browserName = (process.env.PLAYWRIGHT_BROWSER ?? "chromium") as "chromium" | "firefox" | "webkit";
+const browserName = (process.env.PLAYWRIGHT_BROWSER ?? "chromium") as
+  | "chromium"
+  | "firefox"
+  | "webkit";
 const width = Number(process.env.DOCS_REVIEW_WIDTH ?? 1440);
 const height = Number(process.env.DOCS_REVIEW_HEIGHT ?? 900);
 const mode = process.env.DOCS_REVIEW_MODE === "dark" ? "dark" : "light";

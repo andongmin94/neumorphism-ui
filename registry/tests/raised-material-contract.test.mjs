@@ -7,8 +7,8 @@ const read = (name) =>
 
 test("soft secondary actions are raised and pressed while ghost remains flat", () => {
   const button = read("button");
-  const soft = button.match(/soft:\s*\n\s*"([^"]+)"/)?.[1];
-  const ghost = button.match(/ghost:\s*\n\s*"([^"]+)"/)?.[1];
+  const soft = button.match(/soft:\s*"([^"]+)"/)?.[1];
+  const ghost = button.match(/ghost:\s*"([^"]+)"/)?.[1];
   assert.ok(soft && ghost);
   assert.match(soft, /border-transparent/);
   assert.match(soft, /shadow-\[var\(--neu-shadow-raised-sm\)\]/);

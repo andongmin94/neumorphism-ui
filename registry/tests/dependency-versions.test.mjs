@@ -92,7 +92,7 @@ test("both installation matrices use the shared fixture versions and the current
   assert.equal(consumerVersions["@tailwindcss/postcss"], docs.devDependencies.tailwindcss);
   for (const name of ["next", "@vitejs/plugin-react"])
     assert.match(consumerVersions[name], /^\d+\.\d+\.\d+$/);
-  for (const filename of ["verify-consumer.mjs", "verify-independent-items.mjs"]) {
+  for (const filename of ["verify-consumer.mjs", "verify-workspaces.mjs"]) {
     const file = new URL(`../scripts/${filename}`, import.meta.url);
     const ast = ts.createSourceFile(
       file.pathname,

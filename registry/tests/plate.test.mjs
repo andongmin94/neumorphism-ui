@@ -34,7 +34,7 @@ test("plate material follows every preset, mode, depth and light direction", () 
 
 test("accent Card owns readable body and description colors in installed source", () => {
   const card = readFileSync(new URL("../src/components/ui/card.tsx", import.meta.url), "utf8");
-  assert.match(card, /accent:.*--primary.*--neu-fill-primary.*--neu-shadow-plate/);
+  assert.match(card, /accent:\s*"[^"]*--primary[^"]*--neu-fill-primary[^"]*--neu-shadow-plate/);
   assert.match(card, /--card-foreground:var\(--primary-foreground\)/);
   assert.match(card, /card-description.*--primary-foreground/);
 });

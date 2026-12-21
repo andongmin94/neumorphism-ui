@@ -1,58 +1,48 @@
 #!/usr/bin/env bash
-# Run from the repository root. The workflow selects the stage and browser profile.
+# Run from the root. Project-specific regression tests run in addition to the common gates.
 set -euo pipefail
 
 case "$1" in
   registry)
     cd registry
     npm run lint
+    npm run typecheck
     npm run build
-    npm run sync:docs
-    npm test
-    npm run check:generated
+    npm run sync:docs --if-present
+    npx --no-install shadcn registry validate ./registry.json
+    node --test scripts/distribution.test.mjs scripts/consumer-command.test.mjs
+    npm run registry:check --if-present
     ;;
   docs)
     cd docs
-    node --test scripts/verify-deployment.test.mjs scripts/check-build-budget.test.mjs
     npm run lint
     npm run typecheck:site
     npm run build:site
     npm run check:budget
+    node --test scripts/release.test.mjs
+    npm test
     ;;
-  core)
+  core|browser)
     cd docs
-    npx playwright test --config=playwright.material.config.ts composition.spec.ts cms-ref-regressions.spec.ts sidebar-regressions.spec.ts link-hub.spec.ts audit-polish.spec.ts radio-form.spec.ts --grep="runtime regressions"
-    if [[ "${COMPREHENSIVE:-false}" == "true" ]]; then
-      npx playwright install --with-deps firefox webkit
-      # Preserve Chromium evidence before the material reporter is reused.
-      if test -f test-results/material-report.json; then
-        mv test-results/material-report.json test-results/runtime-regressions-report.json
-      fi
-      result=0
-      for browser in firefox webkit; do
-        MATERIAL_PHASE="sidebar-$browser" npx playwright test --config=playwright.material.config.ts sidebar-regressions.spec.ts --browser="$browser" --grep="runtime regressions" || result=1
-        if test -f test-results/material-report.json; then
-          mv test-results/material-report.json "test-results/sidebar-$browser-report.json"
-        fi
-      done
-      test "$result" -eq 0
-    fi
-    WRANGLER_SEND_METRICS=false npm run test:cloudflare
-    npm run test:browser
+    bash ../.github/product.sh "$1"
+    npx playwright test --config=scripts/review.config.mjs
     ;;
   consumers)
+    npm run consumer:verify --prefix registry -- vite --item=dialog
+    npm run consumer:verify --prefix registry -- next --item=dialog
+    (cd docs && npx playwright install --with-deps firefox webkit)
     if [[ "${COMPREHENSIVE:-false}" == true ]]; then
+      npm run consumer:verify --prefix registry -- next vite --integration
       npm run consumer:verify --prefix registry
+      npm run consumer:workspaces --if-present --prefix registry
+      npm run registry:verify-directory --prefix registry
     else
-      npm run consumer:verify --prefix registry -- --smoke
+      npm run consumer:verify --prefix registry -- vite --integration
+      npm run consumer:workspaces --if-present --prefix registry -- --smoke
     fi
     ;;
   generated)
-    npm run check:generated --prefix registry
-    ;;
-  browser)
-    cd docs
-    PLATFORM_FULL_CATALOG=true npx playwright test --config=playwright.platform.config.ts
+    node registry/scripts/verify-generated.mjs
     ;;
   independent)
     node registry/scripts/verify-independent-items.mjs --shard="$2"

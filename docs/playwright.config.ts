@@ -16,8 +16,24 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "desktop-light", use: { browserName: "chromium", viewport: { width: 1440, height: 1000 }, colorScheme: "light" } },
-    { name: "mobile-dark", use: { browserName: "chromium", viewport: { width: 390, height: 844 }, colorScheme: "dark", isMobile: true, hasTouch: true } },
+    {
+      name: "desktop-light",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 1440, height: 1000 },
+        colorScheme: "light",
+      },
+    },
+    {
+      name: "mobile-dark",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 390, height: 844 },
+        colorScheme: "dark",
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
   ],
   webServer: {
     command: "npm run start -- --host 127.0.0.1 --port 4178",

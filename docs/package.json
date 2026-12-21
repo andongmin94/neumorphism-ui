@@ -4,9 +4,6 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
   "scripts": {
     "dev": "fumapress dev",
     "build": "npm run build:site",
@@ -14,7 +11,7 @@
     "start": "fumapress start",
     "predev": "npm run build --prefix ../registry && npm run sync:docs --prefix ../registry",
     "prebuild": "npm ci --prefix ../registry && npm run build --prefix ../registry && npm run sync:docs --prefix ../registry",
-    "lint": "oxlint --no-error-on-unmatched-pattern --ignore-pattern src/registry src components i18n tests press.config.tsx vite.config.ts",
+    "lint": "oxlint --deny-warnings --format unix --no-error-on-unmatched-pattern src scripts tests components i18n press.config.tsx vite.config.ts playwright*.config.ts && oxfmt --check --no-error-on-unmatched-pattern src scripts tests components i18n press.config.tsx vite.config.ts playwright*.config.ts tsconfig.json package.json .oxlintrc.json .oxfmtrc.json",
     "typecheck": "npm run typecheck:site",
     "typecheck:site": "tsc --noEmit",
     "check:budget": "node scripts/check-build-budget.mjs",
@@ -24,7 +21,9 @@
     "test:cloudflare": "playwright test --config=playwright.cloudflare.config.ts",
     "verify:deployment": "node scripts/verify-deployment.mjs",
     "preview:cloudflare": "wrangler dev --local --port 4179",
-    "deploy:cloudflare": "wrangler deploy"
+    "deploy:cloudflare": "wrangler deploy",
+    "format": "oxlint --fix --no-error-on-unmatched-pattern src scripts tests components i18n press.config.tsx vite.config.ts playwright*.config.ts && oxfmt --write --no-error-on-unmatched-pattern src scripts tests components i18n press.config.tsx vite.config.ts playwright*.config.ts tsconfig.json package.json .oxlintrc.json .oxfmtrc.json",
+    "test": "node --test scripts/verify-deployment.test.mjs scripts/check-build-budget.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -48,16 +47,21 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@typescript/typescript6": "6.0.2",
+    "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "8.4.4",
     "wrangler": "4.173.1"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

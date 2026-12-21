@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 
-const registry = JSON.parse(readFileSync(new URL("../registry/public/r/registry.json", import.meta.url), "utf8")) as { homepage: string };
+const registry = JSON.parse(
+  readFileSync(new URL("../registry/public/r/registry.json", import.meta.url), "utf8"),
+) as { homepage: string };
 
 export default defineConfig({
   testDir: "./tests/smoke",

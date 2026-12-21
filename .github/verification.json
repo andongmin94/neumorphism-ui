@@ -1,0 +1,21 @@
+{
+  "home": "/en",
+  "component": "/en/components/{slug}",
+  "chart": "/en/charts",
+  "template": "/en/templates/{slug}",
+  "aliases": {
+    "chart-channel": "channels",
+    "template-analytics": "dashboard"
+  },
+  "demo": ".component-example-panel",
+  "ready": ".component-example-panel > *",
+  "generated": [
+    "registry/registry.json",
+    "registry/public/r",
+    "docs/public/r",
+    "docs/src/registry"
+  ],
+  "dialog": "Edit profile",
+  "chartPreview": "[data-chart=\"{slug}\"]",
+  "templateReady": "main h1"
+}

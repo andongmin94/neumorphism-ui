@@ -1,0 +1,67 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "unicorn", "typescript", "oxc", "jsx-a11y"],
+  "ignorePatterns": ["node_modules/**", "src/registry/**"],
+  "rules": {
+    "jsx-a11y/label-has-associated-control": [
+      "warn",
+      {
+        "controlComponents": [
+          "Slider",
+          "Input",
+          "InputGroup",
+          "Textarea",
+          "Checkbox",
+          "Switch",
+          "RadioGroupItem",
+          "Combobox",
+          "Select"
+        ],
+        "depth": 6
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "components/docs/component-example.tsx",
+        "components/docs/component-installation.tsx",
+        "components/docs/docs-search.tsx",
+        "components/docs/site-header.tsx"
+      ],
+      "rules": {
+        "react/set-state-in-effect": "off"
+      }
+    },
+    {
+      "files": [
+        "components/docs/code-frame.tsx",
+        "components/docs/component-detail-preview.tsx",
+        "components/docs/docs-sidebar.tsx",
+        "components/docs/expanded-component-preview.tsx",
+        "components/docs/navigation-preview.tsx",
+        "components/docs/preview-boundary.tsx",
+        "components/docs/theme-preview.tsx",
+        "src/pages/components/\\[slug\\].tsx",
+        "components/examples/toast.tsx",
+        "tests/material/runtime-controls.tsx",
+        "tests/material/sidebar-controls.tsx"
+      ],
+      "rules": {
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    },
+    {
+      "files": ["components/docs/code-highlight.tsx", "src/pages/components/\\[slug\\].tsx"],
+      "rules": {
+        "jsx-a11y/no-noninteractive-tabindex": "off"
+      }
+    },
+    {
+      "files": ["components/docs/docs-search.tsx"],
+      "rules": {
+        "jsx-a11y/no-autofocus": "off"
+      }
+    }
+  ]
+}

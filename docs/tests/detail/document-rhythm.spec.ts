@@ -102,12 +102,10 @@ for (const slug of references) {
       path: info.outputPath(`${slug || "index"}-top.png`),
       animations: "disabled",
     });
-    await page
-      .locator(".docs-article")
-      .screenshot({
-        path: info.outputPath(`${slug || "index"}-article.png`),
-        animations: "disabled",
-      });
+    await page.locator(".docs-article").screenshot({
+      path: info.outputPath(`${slug || "index"}-article.png`),
+      animations: "disabled",
+    });
     await checkReference(page);
   });
 }

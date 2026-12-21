@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { run } from "../scripts/consumer-command.mjs";
+import { run } from "../scripts/workspace-command.mjs";
 const execute = (source, expected, timeout = 3000, allow = false) =>
   run(
     process.execPath,

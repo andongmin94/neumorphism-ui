@@ -1,618 +1,571 @@
-import { decorateAnalyticsFixture, exerciseAnalytics } from "./analytics-consumer.mjs";
-import {
-  decorateWorkspaceFixture,
-  workspaceItems,
-  exerciseWorkspaces,
-} from "./workspace-consumer.mjs";
-import { run } from "./consumer-command.mjs";
-import { consumerVersions as versions } from "./consumer-versions.mjs";
-import { decorateWorkflowFixture, workflowItems, exerciseWorkflow } from "./workflow-consumer.mjs";
-import {
-  decorateFixture,
-  expandedItems,
-  assertExpandedFiles,
-  exerciseExpanded,
-} from "./expanded-consumer.mjs";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-const {
-  values: { smoke },
-} = parseArgs({ options: { smoke: { type: "boolean", default: false } } });
-const root = fileURLToPath(new URL("../", import.meta.url));
-const docsRoot = path.resolve(root, "../docs");
-const requireDocs = createRequire(path.join(docsRoot, "package.json"));
-const { chromium, firefox, webkit, expect } = requireDocs("@playwright/test");
-const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "neumorphism-consumer-"));
-const evidenceRoot = path.join(docsRoot, "test-results/installed-consumers");
-const cli = path.join(root, "node_modules/shadcn/dist/index.js");
-const cliVersion = readJson(path.join(root, "node_modules/shadcn/package.json")).version;
-const npm = process.env.npm_execpath;
-assert.ok(npm, "Run this check with npm run consumer:verify");
-const results = { cliVersion, installations: [], browsers: [] };
-const fixtureAliases = {
-  components: "@/design-system",
-  ui: "@/design-system/ui",
-  lib: "@/shared",
-  utils: "@/shared/utils",
-  hooks: "@/shared/hooks",
-};
-function write(directory, file, content) {
-  const destination = path.join(directory, file);
-  fs.mkdirSync(path.dirname(destination), { recursive: true });
-  fs.writeFileSync(destination, content);
-}
-function writeJson(directory, file, content) {
-  write(directory, file, JSON.stringify(content, null, 2) + "\n");
-}
-function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, "utf8"));
-}
-async function listen(server) {
-  await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", resolve);
-  });
-  return server.address().port;
-}
-const registryServer = http.createServer((request, response) => {
-  const pathname = new URL(request.url, "http://localhost").pathname;
-  if (!/^\/r\/[a-z0-9-]+\.json$/.test(pathname)) {
-    response.writeHead(404).end();
-    return;
-  }
-  const file = path.join(root, "public", pathname);
-  if (!fs.existsSync(file)) {
-    response.writeHead(404).end();
-    return;
-  }
-  response.writeHead(200, { "content-type": "application/json" });
-  response.end(fs.readFileSync(file));
+
+import { run } from "./consumer-command.mjs";
+import { product } from "./consumer-product.mjs";
+import { consumerVersions } from "./consumer-versions.mjs";
+
+const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+const outputDirectory = path.join(root, "public", "r");
+const catalog = readJson(path.join(outputDirectory, "registry.json"));
+const { values: options, positionals: requestedTargets } = parseArgs({
+  allowPositionals: true,
+  options: {
+    item: { type: "string" },
+    "registry-url": { type: "string" },
+    integration: { type: "boolean", default: false },
+  },
 });
-function application() {
-  return `"use client";
-import * as React from "react";
-import { Button } from "@/design-system/ui/button";
-import { Input } from "@/design-system/ui/input";
-import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/design-system/ui/dialog";
-export default function Consumer() {
-  const [ready, setReady] = React.useState(false);
-  React.useEffect(() => setReady(true), []);
-  return <main data-consumer-ready={ready} aria-busy={!ready} inert={!ready} style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
-    <h1>Installed Neumorphism UI</h1>
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
-      <Button data-testid="primary" variant="primary">Save changes</Button>
-      <Button data-testid="destructive" variant="destructive">Delete draft</Button>
-      <Button disabled>Unavailable</Button>
-      <Dialog><DialogTrigger render={<Button />}>Open settings</DialogTrigger>
-        <DialogContent closeLabel="Close settings">
-          <DialogTitle>Settings</DialogTitle><DialogDescription>Long content must remain reachable.</DialogDescription>
-          {Array.from({ length: 35 }, (_, index) => <p key={index}>Setting {index + 1}: keyboard and small-screen check.</p>)}
-          <Button data-testid="dialog-last">Save settings</Button>
-        </DialogContent>
-      </Dialog>
-    </div>
-    <label htmlFor="name">Display name</label><Input id="name" defaultValue="Neumorphism" />
-  </main>;
-}`;
+if (
+  options.item &&
+  !catalog.items.some(
+    (item) =>
+      item.name === options.item && item.type !== "registry:base" && item.type !== "registry:style",
+  )
+) {
+  throw new Error(`Unknown installable item: ${options.item}`);
 }
-function fixture(directory, target, registryOrigin, readme) {
-  const next = target === "next";
-  const dependencies = Object.fromEntries(
-    ["react", "react-dom"].map((name) => [name, versions[name]]),
-  );
-  const devDependencies = Object.fromEntries(
-    [
-      "@types/react",
-      "@types/react-dom",
-      "@types/node",
-      "tailwindcss",
-      next ? "@tailwindcss/postcss" : "@tailwindcss/vite",
-    ].map((name) => [name, versions[name]]),
-  );
-  devDependencies.typescript = versions.typescript;
-  if (next) dependencies.next = versions.next;
-  else {
-    devDependencies.vite = versions.vite;
-    devDependencies["@vitejs/plugin-react"] = versions["@vitejs/plugin-react"];
+if (options.integration && options.item) {
+  throw new Error("Integration verification selects its own installation scenarios.");
+}
+const targets = requestedTargets.length > 0 ? requestedTargets : ["next", "vite"];
+const supportedTargets = new Set(["next", "vite"]);
+
+for (const target of targets) {
+  if (!supportedTargets.has(target)) throw new Error(`Unknown consumer target: ${target}`);
+}
+
+const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "registry-consumer-"));
+let registryOrigin = options["registry-url"]?.replace(/\/$/, "") ?? "";
+const server = http.createServer(serveRegistryFile);
+
+try {
+  if (!registryOrigin) {
+    await new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", resolve);
+    });
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("Could not start registry server");
+    registryOrigin = `http://127.0.0.1:${address.port}`;
+  } else if (!["https:", "http:"].includes(new URL(registryOrigin).protocol)) {
+    throw new Error("Registry URL must use HTTP or HTTPS");
   }
-  writeJson(directory, "package.json", {
-    private: true,
-    type: "module",
-    dependencies,
-    devDependencies,
-    scripts: { build: next ? "next build" : "tsc --noEmit && vite build" },
+
+  for (const target of targets) {
+    for (const scenario of options.integration ? ["readme", "existing"] : ["standard"]) {
+      await verifyTarget(target, path.join(temporaryRoot, `${target}-${scenario}`), scenario);
+    }
+  }
+} finally {
+  const cleanupStarted = performance.now();
+  console.log("Closing the registry server and removing the temporary consumer...");
+  if (server.listening) await new Promise((resolve) => server.close(resolve));
+  await fs.promises.rm(temporaryRoot, { force: true, recursive: true, maxRetries: 3 });
+  console.log(
+    `Consumer cleanup completed in ${((performance.now() - cleanupStarted) / 1000).toFixed(1)}s.`,
+  );
+}
+
+async function verifyTarget(target, fixtureDirectory, scenario) {
+  fs.mkdirSync(fixtureDirectory, { recursive: true });
+  if (target === "next") createNextFixture(fixtureDirectory);
+  else createViteFixture(fixtureDirectory);
+
+  const configPath = path.join(fixtureDirectory, "components.json");
+  const settings = readJson(configPath);
+  settings.registries[`@${catalog.name}`] = `${registryOrigin}/{name}.json`;
+  writeJson(configPath, settings);
+  if (scenario === "existing" || (scenario === "standard" && product.customAliases)) {
+    const config = readJson(configPath);
+    config.aliases = {
+      components: "@/design-system",
+      ui: "@/design-system/ui",
+      lib: "@/shared",
+      utils: "@/shared/utils",
+      hooks: "@/shared/hooks",
+    };
+    writeJson(configPath, config);
+  }
+
+  console.log(`Installing ${target}/${scenario} fixture dependencies...`);
+  await run(npmExecutable(), ["install", "--no-audit", "--no-fund"], fixtureDirectory);
+
+  if (scenario === "readme") {
+    fs.rmSync(configPath);
+    await run(
+      npmExecutable(),
+      [
+        "exec",
+        "--yes",
+        "--package=shadcn@latest",
+        "--",
+        "shadcn",
+        "init",
+        "--defaults",
+        "--template",
+        target,
+        "--base",
+        "base",
+        "--no-monorepo",
+        "--cwd",
+        fixtureDirectory,
+      ],
+      fixtureDirectory,
+    );
+    assert.ok(fs.existsSync(configPath), "shadcn init must create components.json");
+    // Test-only local endpoint override: use this checkout for the documented namespace commands.
+    await run(
+      npmExecutable(),
+      [
+        "exec",
+        "--yes",
+        "--package=shadcn@latest",
+        "--",
+        "shadcn",
+        "registry",
+        "add",
+        `@${catalog.name}=${registryOrigin}/{name}.json`,
+        "--cwd",
+        fixtureDirectory,
+      ],
+      fixtureDirectory,
+    );
+  }
+
+  const initialConfig = readJson(configPath);
+  assert.equal(initialConfig.registries[`@${catalog.name}`], `${registryOrigin}/{name}.json`);
+  const buttonPath = path.join(
+    fixtureDirectory,
+    product.ui(initialConfig.aliases).replace(/^@\//, "src/"),
+    "button.tsx",
+  );
+  const initCreatedButton = scenario === "readme" && fs.existsSync(buttonPath);
+  const cssPath = path.join(fixtureDirectory, initialConfig.tailwind.css);
+  const sentinelPath = path.join(fixtureDirectory, "src", "consumer-owned.ts");
+  const sentinel = 'export const consumerOwned = "keep this application code";\n';
+  if (scenario === "existing") {
+    writeFile(sentinelPath, sentinel);
+    fs.appendFileSync(cssPath, "\n.consumer-sentinel { border-top: 7px solid currentColor; }\n");
+  }
+
+  const baseItem = catalog.items.find((item) => item.type === "registry:base");
+
+  const add = async (...names) => {
+    const args = [
+      "add",
+      "--yes",
+      ...(scenario === "standard" ? ["--overwrite"] : []),
+      "--cwd",
+      fixtureDirectory,
+      ...names.map((name) =>
+        scenario === "readme" || product.customAliases ? `@${catalog.name}/${name}` : itemUrl(name),
+      ),
+    ];
+    if (scenario === "readme") {
+      await run(
+        npmExecutable(),
+        ["exec", "--yes", "--package=shadcn@latest", "--", "shadcn", ...args],
+        fixtureDirectory,
+        {},
+        // Only accept the default Button created by init in this fresh fixture.
+        names.includes(baseItem?.name) && product.initUtils
+          ? { file: "utils.ts", answer: "y" }
+          : initCreatedButton && names.includes("button")
+            ? { file: "button.tsx", answer: "y" }
+            : undefined,
+      );
+    } else {
+      await run(
+        process.execPath,
+        [fileURLToPath(import.meta.resolve("shadcn")), ...args],
+        root,
+        {},
+        scenario === "existing" && names.includes("data-table")
+          ? { file: "button.tsx", answer: "n" }
+          : undefined,
+      );
+    }
+  };
+  if (baseItem) {
+    await add(baseItem.name);
+    assert.ok(
+      fs.readFileSync(cssPath, "utf8").includes(product.baseToken),
+      "Expected base theme tokens",
+    );
+    if (scenario !== "readme") await add(product.theme);
+  }
+  let customizedButton;
+  if (scenario === "existing") {
+    fs.appendFileSync(cssPath, "\n" + product.customCss + "\n");
+    assert.deepEqual(
+      readJson(configPath).aliases,
+      initialConfig.aliases,
+      "base installation reset custom aliases",
+    );
+    const cssBeforeButton = fs.readFileSync(cssPath, "utf8");
+    await add("button");
+    assert.equal(
+      fs.readFileSync(cssPath, "utf8"),
+      cssBeforeButton,
+      "Button changed the selected theme",
+    );
+    fs.appendFileSync(
+      buttonPath,
+      "\n// Application-owned customization; later installs must retain this file.\n",
+    );
+    customizedButton = fs.readFileSync(buttonPath, "utf8");
+  }
+  const cssBeforeItems = fs.readFileSync(cssPath, "utf8");
+
+  const installableItems = catalog.items.filter((item) => {
+    if (item.name === baseItem?.name || item.type === "registry:style") return false;
+    if (scenario === "readme") return item.name === "button";
+    if (options.item) return item.name === options.item;
+    if (target === "vite" && isPage(item)) return false;
+    if (scenario !== "existing") return true;
+    return (
+      [
+        "button",
+        "input",
+        "data-table",
+        "navigation-menu",
+        "dialog",
+        "sheet",
+        "popover",
+        "pagination",
+        "checkbox",
+        "select",
+        "tabs",
+        "combobox",
+        "dropdown-menu",
+        "carousel",
+        "slider",
+      ].includes(item.name) ||
+      (target === "next" && ["input-group", "calendar", "badge"].includes(item.name)) ||
+      /^chart-|^template-|-template$/.test(item.name)
+    );
   });
-  writeJson(directory, "tsconfig.json", {
+  if (installableItems.length === 0) throw new Error(`No selected items support ${target}`);
+  await add(...installableItems.map((item) => item.name));
+
+  if (!baseItem)
+    assert.equal(
+      fs.readFileSync(cssPath, "utf8"),
+      cssBeforeItems,
+      "Standalone components must preserve host CSS",
+    );
+  if (scenario === "existing") {
+    assert.equal(
+      fs.readFileSync(cssPath, "utf8"),
+      cssBeforeItems,
+      "adding recipes or templates changed the selected theme or custom CSS",
+    );
+    assert.equal(fs.readFileSync(sentinelPath, "utf8"), sentinel, "consumer-owned source changed");
+    assert.equal(
+      fs.readFileSync(buttonPath, "utf8"),
+      customizedButton,
+      "a dependency installation overwrote a customized component",
+    );
+    assert.deepEqual(readJson(configPath).aliases, initialConfig.aliases);
+    for (const item of installableItems) {
+      for (const file of item.files ?? []) {
+        if (file.type === "registry:page") continue;
+        const targetPath = file.target
+          ? file.target.replace(
+              /^@(components|ui|lib|hooks)\//,
+              (_, alias) => `${initialConfig.aliases[alias].replace(/^@\//, "src/")}/`,
+            )
+          : `${initialConfig.aliases.ui.replace(/^@\//, "src/")}/${path.basename(file.path)}`;
+        assert.ok(
+          fs.existsSync(path.join(fixtureDirectory, targetPath)),
+          `missing custom-alias target: ${targetPath}`,
+        );
+      }
+    }
+    assert.ok(
+      !fs.existsSync(path.join(fixtureDirectory, "src/components")),
+      "installation leaked into the default components path",
+    );
+  }
+
+  if (scenario === "standard") {
+    if (target === "vite") createViteBundleEntry(fixtureDirectory, initialConfig.aliases);
+  } else {
+    writeBrowserEntry(
+      target,
+      fixtureDirectory,
+      readJson(configPath).aliases,
+      scenario,
+      installableItems,
+    );
+  }
+  if (target === "next") {
+    product.serverPages?.(fixtureDirectory, readJson(configPath).aliases, installableItems);
+  }
+  console.log(`Building the fresh ${target}/${scenario} consumer...`);
+  await run(npmExecutable(), ["run", "build"], fixtureDirectory, { NEXT_TELEMETRY_DISABLED: "1" });
+  if (scenario !== "standard") {
+    const { verifyInstalledBrowser } = await import("./verify-installed-browser.mjs");
+    await verifyInstalledBrowser({ target, directory: fixtureDirectory, scenario, root });
+  }
+  console.log(`Fresh ${target}/${scenario} consumer passed: ${options.item ?? "selected items"}.`);
+}
+
+function isPage(item) {
+  return item.files?.some((file) => file.type === "registry:page");
+}
+function writeBrowserEntry(target, directory, aliases, scenario, items) {
+  const entry = target === "next" ? ["app", "page.tsx"] : ["App.tsx"];
+  const existing = scenario === "existing";
+  const sample = product.fixture({ directory, aliases, existing, items, writeFile, root });
+  const ui = product.ui(aliases);
+  const source = [
+    '"use client";',
+    'import { Button } from "' + ui + '/button";',
+    ...(existing
+      ? [
+          'import { Dialog,DialogTrigger,DialogContent,DialogDescription,DialogTitle } from "' +
+            ui +
+            '/dialog";',
+        ]
+      : []),
+    sample.imports,
+    'export default function Page(){return <main className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 p-6">',
+    '<h1 className="text-2xl font-heading">Installed consumer</h1>',
+    sample.start ?? "",
+    "<Button>Click me</Button>",
+    '<p className="consumer-sentinel">Existing application styles</p>',
+    ...(existing
+      ? [
+          "<Dialog><DialogTrigger render={<Button/>}>Review settings</DialogTrigger><DialogContent><DialogTitle>Settings</DialogTitle><DialogDescription>Check the installed controls.</DialogDescription><Button>Save</Button></DialogContent></Dialog>",
+          sample.content,
+        ]
+      : []),
+    sample.end ?? "",
+    "</main>;}",
+  ].join("\n");
+  writeFile(path.join(directory, "src", ...entry), source + "\n");
+}
+function createNextFixture(directory) {
+  writeJson(path.join(directory, "package.json"), {
+    name: "registry-next-consumer",
+    private: true,
+    scripts: { build: "next build" },
+    dependencies: {
+      next: consumerVersions.next,
+      react: consumerVersions.react,
+      "react-dom": consumerVersions["react-dom"],
+    },
+    devDependencies: {
+      "@tailwindcss/postcss": consumerVersions.tailwindcss,
+      "@types/node": consumerVersions["@types/node"],
+      "@types/react": consumerVersions["@types/react"],
+      "@types/react-dom": consumerVersions["@types/react-dom"],
+      tailwindcss: consumerVersions.tailwindcss,
+      typescript: consumerVersions.typescript,
+    },
+  });
+  const config = componentsConfig(true);
+  config.tailwind.css = "src/app/globals.css";
+  writeJson(path.join(directory, "components.json"), config);
+  writeJson(path.join(directory, "tsconfig.json"), {
     compilerOptions: {
-      target: "ES2022",
-      lib: ["DOM", "DOM.Iterable", "ES2022"],
+      target: "ES2017",
+      lib: ["dom", "dom.iterable", "esnext"],
+      allowJs: true,
+      skipLibCheck: true,
       strict: true,
       noEmit: true,
+      esModuleInterop: true,
+      module: "esnext",
+      moduleResolution: "bundler",
+      resolveJsonModule: true,
+      isolatedModules: true,
+      jsx: "react-jsx",
+      incremental: true,
+      plugins: [{ name: "next" }],
+      paths: { "@/*": ["./src/*"] },
+    },
+    include: ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+    exclude: ["node_modules"],
+  });
+  writeFile(path.join(directory, "next-env.d.ts"), '/// <reference types="next" />\n');
+  writeFile(path.join(directory, "next.config.mjs"), "export default {};\n");
+  writeFile(
+    path.join(directory, "postcss.config.mjs"),
+    'export default { plugins: { "@tailwindcss/postcss": {} } };\n',
+  );
+  writeFile(path.join(directory, "src", "app", "globals.css"), '@import "tailwindcss";\n');
+  writeFile(
+    path.join(directory, "src", "app", "hydration-ready.tsx"),
+    '"use client";\nimport { useEffect } from "react";\nexport default function HydrationReady() { useEffect(() => { document.documentElement.dataset.consumerHydrated = "true"; }, []); return null; }\n',
+  );
+  writeFile(
+    path.join(directory, "src", "app", "layout.tsx"),
+    'import "./globals.css";\nimport HydrationReady from "./hydration-ready";\nexport const metadata = { title: "Registry installation verification" };\nexport default function Layout({ children }: { children: React.ReactNode }) { return <html lang="en"><body>{children}<HydrationReady /></body></html>; }\n',
+  );
+  writeFile(
+    path.join(directory, "src", "app", "page.tsx"),
+    "export default function Page() { return <main>Registry consumer</main>; }\n",
+  );
+}
+
+function createViteFixture(directory) {
+  writeJson(path.join(directory, "package.json"), {
+    name: "registry-vite-consumer",
+    private: true,
+    type: "module",
+    scripts: { build: "tsc --noEmit && vite build" },
+    dependencies: {
+      react: consumerVersions.react,
+      "react-dom": consumerVersions["react-dom"],
+    },
+    devDependencies: {
+      "@tailwindcss/vite": consumerVersions["@tailwindcss/vite"],
+      "@types/react": consumerVersions["@types/react"],
+      "@types/react-dom": consumerVersions["@types/react-dom"],
+      "@vitejs/plugin-react": consumerVersions["@vitejs/plugin-react"],
+      tailwindcss: consumerVersions.tailwindcss,
+      typescript: consumerVersions.typescript,
+      vite: consumerVersions.vite,
+    },
+  });
+  writeJson(path.join(directory, "components.json"), componentsConfig(false));
+  writeJson(path.join(directory, "tsconfig.json"), {
+    compilerOptions: {
+      target: "ES2022",
+      useDefineForClassFields: true,
+      lib: ["ES2022", "DOM", "DOM.Iterable"],
+      allowJs: false,
       skipLibCheck: true,
       esModuleInterop: true,
+      allowSyntheticDefaultImports: true,
+      strict: true,
+      forceConsistentCasingInFileNames: true,
       module: "ESNext",
       moduleResolution: "Bundler",
       resolveJsonModule: true,
-      jsx: next ? "preserve" : "react-jsx",
-      allowJs: true,
+      isolatedModules: true,
+      noEmit: true,
+      jsx: "react-jsx",
+      types: ["vite/client"],
       paths: { "@/*": ["./src/*"] },
-      ...(next ? { plugins: [{ name: "next" }] } : {}),
     },
-    include: ["src", ...(next ? ["next-env.d.ts", ".next/types/**/*.ts"] : [])],
-    exclude: ["node_modules"],
+    include: ["src"],
   });
-  if (!readme)
-    writeJson(directory, "components.json", {
-      $schema: "https://ui.shadcn.com/schema.json",
-      style: "base-nova",
-      rsc: next,
-      tsx: true,
-      tailwind: { config: "", css: "src/globals.css", baseColor: "neutral", cssVariables: true },
-      iconLibrary: "lucide",
-      aliases: fixtureAliases,
-      registries: { "@neumorphism-ui": `${registryOrigin}/r/{name}.json` },
-    });
-  if (next)
-    write(
-      directory,
-      "postcss.config.mjs",
-      'export default { plugins: { "@tailwindcss/postcss": {} } };\n',
-    );
-  write(
-    directory,
-    "src/globals.css",
-    '@import "tailwindcss";\n' + (readme ? "" : "@custom-variant dark (&:is(.dark *));\n"),
+  writeFile(
+    path.join(directory, "index.html"),
+    '<!doctype html><html lang="en"><head><title>Registry installation verification</title><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n',
   );
-  write(directory, "src/consumer.tsx", application());
-  if (!smoke) decorateFixture(directory);
-  if (next) {
-    write(
-      directory,
-      "src/app/layout.tsx",
-      'import "pretendard/dist/web/variable/pretendardvariable.css"; import "../globals.css"; export default function Layout({ children }: {children: React.ReactNode}) { return <html lang="en"><body>{children}</body></html>; }',
-    );
-    write(directory, "src/app/page.tsx", 'export { default } from "../consumer";');
-  } else {
-    write(
-      directory,
-      "index.html",
-      '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Installed consumer</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>',
-    );
-    write(directory, "src/vite-env.d.ts", '/// <reference types="vite/client" />\\n');
-    write(
-      directory,
-      "src/main.tsx",
-      'import {createRoot} from "react-dom/client"; import Consumer from "./consumer"; import "pretendard/dist/web/variable/pretendardvariable.css"; import "./globals.css"; createRoot(document.getElementById("root")!).render(<Consumer/>);',
-    );
-    write(
-      directory,
-      "vite.config.ts",
-      'import {defineConfig} from "vite"; import react from "@vitejs/plugin-react"; import tailwindcss from "@tailwindcss/vite"; import {fileURLToPath, URL} from "node:url"; export default defineConfig({plugins:[react(),tailwindcss()],resolve:{alias:{"@":fileURLToPath(new URL("./src",import.meta.url))}}});',
-    );
-  }
-  if (!smoke) {
-    decorateWorkflowFixture(directory);
-    decorateWorkspaceFixture(directory);
-    decorateAnalyticsFixture(directory);
-  }
-  return fs
-    .readdirSync(path.join(directory, "src"), { recursive: true })
-    .filter((file) => /\.tsx?$/.test(file))
-    .map((file) => path.join(directory, "src", file));
-}
-function useInitializedAliases(files, aliases) {
-  const replacements = Object.entries(fixtureAliases).sort(
-    (left, right) => right[1].length - left[1].length,
+  writeFile(
+    path.join(directory, "vite.config.ts"),
+    'import path from "node:path";\nimport tailwindcss from "@tailwindcss/vite";\nimport react from "@vitejs/plugin-react";\nimport { defineConfig } from "vite";\nexport default defineConfig({ plugins: [react(), tailwindcss()], resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } } });\n',
   );
-  for (const file of files) {
-    let source = fs.readFileSync(file, "utf8");
-    for (const [name, alias] of replacements) source = source.replaceAll(alias, aliases[name]);
-    fs.writeFileSync(file, source);
-  }
-}
-function installedDependencies(directory) {
-  const manifest = readJson(path.join(directory, "package.json"));
-  const lock = readJson(path.join(directory, "package-lock.json"));
-  return Object.fromEntries(
-    ["dependencies", "devDependencies"].map((section) => [
-      section,
-      Object.fromEntries(
-        Object.keys(manifest[section] ?? {})
-          .sort()
-          .map((name) => {
-            const version = lock.packages[`node_modules/${name}`]?.version;
-            assert.ok(version, `Missing installed version for ${name}`);
-            return [name, version];
-          }),
-      ),
-    ]),
+  writeFile(path.join(directory, "src", "index.css"), '@import "tailwindcss";\n');
+  writeFile(
+    path.join(directory, "src", "main.tsx"),
+    'import { StrictMode } from "react";\nimport { createRoot } from "react-dom/client";\nimport App from "./App";\nimport "./index.css";\ncreateRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);\n',
+  );
+  writeFile(
+    path.join(directory, "src", "App.tsx"),
+    "export default function App() { return <main>Registry consumer</main>; }\n",
   );
 }
-async function waitForServer(origin, processRef) {
-  const end = Date.now() + 60_000;
-  while (Date.now() < end) {
-    if (processRef.exitCode !== null)
-      throw new Error(`Consumer server exited: ${processRef.exitCode}`);
-    try {
-      const response = await fetch(origin, { signal: AbortSignal.timeout(2000) });
-      if (response.ok) return;
-    } catch {
-      /* Server startup only. */
-    }
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-  throw new Error(`Consumer server did not start: ${origin}`);
+
+function createViteBundleEntry(directory, aliases) {
+  const componentFiles = [aliases.components, aliases.lib, aliases.hooks]
+    .flatMap((alias) => collectFiles(path.join(directory, alias.replace(/^@\//, "src/"))))
+    .filter((file) => /\.[cm]?[jt]sx?$/.test(file) && !file.endsWith(".d.ts"));
+  if (componentFiles.length === 0)
+    throw new Error("The Vite consumer did not install any component modules");
+  const imports = componentFiles
+    .sort()
+    .map((file) => {
+      const modulePath = path
+        .relative(path.join(directory, "src"), file)
+        .replaceAll("\\", "/")
+        .replace(/\.[cm]?[jt]sx?$/, "");
+      return `import "./${modulePath}";`;
+    })
+    .join("\n");
+  writeFile(path.join(directory, "src", "registry-smoke.ts"), `${imports}\n`);
+  writeFile(
+    path.join(directory, "src", "App.tsx"),
+    'import "./registry-smoke";\nexport default function App() { return <main>Registry consumer</main>; }\n',
+  );
 }
-async function browserChecks(directory, target, scenario) {
-  const reserve = http.createServer();
-  const port = await listen(reserve);
-  await new Promise((resolve) => reserve.close(resolve));
-  const command =
-    target === "next"
-      ? [
-          path.join(directory, "node_modules/next/dist/bin/next"),
-          "start",
-          "-p",
-          String(port),
-          "-H",
-          "127.0.0.1",
-        ]
-      : [
-          path.join(directory, "node_modules/vite/bin/vite.js"),
-          "preview",
-          "--host",
-          "127.0.0.1",
-          "--port",
-          String(port),
-          "--strictPort",
-        ];
-  const server = spawn(process.execPath, command, {
-    cwd: directory,
-    stdio: ["ignore", "inherit", "inherit"],
+
+function collectFiles(directory) {
+  if (!fs.existsSync(directory)) return [];
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const entryPath = path.join(directory, entry.name);
+    return entry.isDirectory() ? collectFiles(entryPath) : [entryPath];
   });
-  const origin = `http://127.0.0.1:${port}`;
-  const expectedTheme = readJson(
-    path.join(root, `public/r/${scenario === "existing" ? "style-sage" : "neumorphism-ui"}.json`),
-  );
-  try {
-    await waitForServer(origin, server);
-    for (const [engineName, engine] of Object.entries(
-      smoke ? { chromium } : { chromium, firefox, webkit },
-    )) {
-      const browser = await engine.launch();
-      try {
-        for (const [mode, viewport] of [
-          ["light", { width: 1280, height: 900 }],
-          ["dark", { width: 390, height: 844 }],
-        ]) {
-          if (smoke && mode !== "light") continue;
-          const context = await browser.newContext({
-            viewport,
-            colorScheme: mode,
-            reducedMotion: "reduce",
-          });
-          const page = await context.newPage();
-          const errors = [];
-          page.on("pageerror", (error) => errors.push(error.message));
-          const prefix = path.join(evidenceRoot, `${target}-${scenario}-${engineName}-${mode}`);
-          // Composed examples may contain another main (SidebarInset).
-          // Readiness belongs only to the explicitly marked fixture host.
-          const host = page.locator("main[data-consumer-ready]");
-          console.log(`Checking consumer ${target}/${scenario}/${engineName}/${mode}`);
-          let releaseScripts = () => {};
-          try {
-            // Network idle is not React readiness. Delay real Next scripts until
-            // the server-rendered fixture is inspected, then use a real effect.
-            if (target === "next") {
-              const released = new Promise((resolve) => {
-                releaseScripts = resolve;
-              });
-              await page.route(
-                (url) => url.pathname.endsWith(".js"),
-                async (route) => {
-                  await released;
-                  await route.continue();
-                },
-              );
-              await page.goto(origin, { waitUntil: "commit" });
-              await expect(host).toHaveAttribute("data-consumer-ready", "false");
-              await expect(host).toHaveAttribute("inert", "");
-              releaseScripts();
-            } else {
-              await page.goto(origin, { waitUntil: "domcontentloaded" });
-            }
-            await expect(host).toHaveAttribute("data-consumer-ready", "true");
-            await expect(host).not.toHaveAttribute("inert", "");
-            await page.unrouteAll({ behavior: "wait" });
-            writeJson(evidenceRoot, `${target}-${scenario}-${engineName}-${mode}-readiness.json`, {
-              target,
-              scenario,
-              engine: engineName,
-              mode,
-              hydrated: true,
-              delayedScripts: target === "next",
-              staticInertVerified: target === "next",
-            });
-            await page.evaluate(
-              (dark) => document.documentElement.classList.toggle("dark", dark),
-              mode === "dark",
-            );
-            await page.getByTestId("primary").waitFor();
-            const metrics = await page.getByTestId("primary").evaluate((element) => {
-              const style = getComputedStyle(element);
-              const rootStyle = getComputedStyle(document.documentElement);
-              return {
-                radius: style.borderRadius,
-                shadow: style.boxShadow,
-                transition: style.transitionProperty,
-                primary: rootStyle.getPropertyValue("--primary").trim(),
-                rootRadius: rootStyle.getPropertyValue("--radius").trim(),
-              };
-            });
-            assert.equal(
-              metrics.primary.toLowerCase(),
-              expectedTheme.cssVars[mode].primary.toLowerCase(),
-            );
-            assert.equal(metrics.radius, expectedTheme.cssVars[mode]["neu-radius-control"]);
-            assert.notEqual(metrics.shadow, "none");
-            assert.equal(
-              metrics.transition,
-              "none",
-              "reduced motion must affect the installed Button",
-            );
-            if (scenario === "existing") assert.equal(metrics.rootRadius, "23px");
-            const foreground = await page
-              .getByTestId("destructive")
-              .evaluate((element) => getComputedStyle(element).color);
-            if (mode === "dark")
-              assert.notEqual(
-                foreground,
-                "rgb(255, 255, 255)",
-                "the dark destructive foreground must not remain fixed white",
-              );
-            await page.locator("#name").fill("설치 검증");
-            assert.equal(await page.locator("#name").inputValue(), "설치 검증");
-            await page.getByRole("button", { name: "Open settings", exact: true }).click();
-            await page.getByRole("dialog").waitFor();
-            const bounds = await page.getByRole("dialog").boundingBox();
-            assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= viewport.height + 1);
-            await page.getByTestId("dialog-last").scrollIntoViewIfNeeded();
-            assert.ok(await page.getByTestId("dialog-last").isVisible());
-            await page.keyboard.press("Escape");
-            await page.getByRole("dialog").waitFor({ state: "hidden" });
-            assert.equal(
-              await page.evaluate(() => document.activeElement?.textContent),
-              "Open settings",
-            );
-            assert.ok(
-              await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-              "horizontal overflow",
-            );
-            assert.deepEqual(errors, []);
-            if (!smoke) {
-              await exerciseExpanded(page, { target, scenario, engineName, mode, evidenceRoot });
-              await exerciseWorkflow(page, { target, scenario, engineName, mode, evidenceRoot });
-              await exerciseWorkspaces(page, { target, scenario, engineName, mode, evidenceRoot });
-              await exerciseAnalytics(page, { target, scenario, engineName, mode, evidenceRoot });
-            }
-            assert.deepEqual(errors, []);
-            const file = path.join(evidenceRoot, `${target}-${scenario}-${engineName}-${mode}.png`);
-            fs.mkdirSync(evidenceRoot, { recursive: true });
-            await page.screenshot({ path: file, fullPage: true });
-            results.browsers.push({ target, scenario, engine: engineName, mode, metrics, errors });
-          } catch (error) {
-            releaseScripts();
-            fs.mkdirSync(evidenceRoot, { recursive: true });
-            // Diagnostics include initial navigation and the first dialog too.
-            const activeElement = await page
-              .evaluate(() => document.activeElement?.outerHTML)
-              .catch(() => null);
-            fs.writeFileSync(
-              prefix + "-failure.json",
-              JSON.stringify(
-                {
-                  message: String(error),
-                  stack: error.stack,
-                  errors,
-                  activeElement,
-                  url: page.url(),
-                },
-                null,
-                2,
-              ),
-            );
-            await page
-              .screenshot({ path: prefix + "-failure.png", fullPage: false })
-              .catch(() => {});
-            throw error;
-          } finally {
-            releaseScripts();
-            await context.close();
-          }
-        }
-      } finally {
-        await browser.close();
-      }
-    }
-  } finally {
-    server.kill("SIGTERM");
-    await new Promise((resolve) => {
-      if (server.exitCode !== null) return resolve();
-      const timer = setTimeout(() => {
-        server.kill("SIGKILL");
-        resolve();
-      }, 5000);
-      server.once("close", () => {
-        clearTimeout(timer);
-        resolve();
-      });
-    });
-  }
 }
-try {
-  const registryOrigin = `http://127.0.0.1:${await listen(registryServer)}`;
-  for (const target of ["vite", "next"])
-    for (const scenario of ["fresh", "existing"]) {
-      if (smoke && scenario !== "fresh") continue;
-      const readme = target === "vite" && scenario === "fresh";
-      const directory = path.join(temporaryRoot, `${target}-${scenario}`);
-      const fixtureFiles = fixture(directory, target, registryOrigin, readme);
-      await run(process.execPath, [npm, "install", "--no-audit", "--no-fund"], directory);
-      if (readme) {
-        console.log(`Checking README initialization with shadcn ${cliVersion}.`);
-        await run(
-          process.execPath,
-          [
-            cli,
-            "init",
-            "--defaults",
-            "--template",
-            "vite",
-            "--base",
-            "base",
-            "--no-monorepo",
-            "--cwd",
-            directory,
-          ],
-          root,
-        );
-        assert.ok(
-          fs.existsSync(path.join(directory, "components.json")),
-          "shadcn init must create components.json",
-        );
-        // Test-only local endpoint override: verify this checkout instead of the published registry.
-        await run(
-          process.execPath,
-          [
-            cli,
-            "registry",
-            "add",
-            `@neumorphism-ui=${registryOrigin}/r/{name}.json`,
-            "--cwd",
-            directory,
-          ],
-          root,
-        );
-      }
-      const config = readJson(path.join(directory, "components.json"));
-      const aliases = config.aliases;
-      const cssPath = path.join(directory, config.tailwind.css);
-      const buttonPath = path.join(directory, aliases.ui.replace(/^@\//, "src/"), "button.tsx");
-      if (readme) {
-        assert.equal(config.registries["@neumorphism-ui"], `${registryOrigin}/r/{name}.json`);
-        // Only init-created scaffolds may be replaced; the existing-app scenario
-        // still declines replacement of its customized Button.
-        for (const file of [
-          path.join(directory, aliases.utils.replace(/^@\//, "src/") + ".ts"),
-          buttonPath,
-        ]) {
-          assert.ok(
-            !fixtureFiles.includes(file) && fs.existsSync(file),
-            `Expected an init-created scaffold: ${file}`,
-          );
-        }
-        useInitializedAliases(fixtureFiles, aliases);
-      }
-      const add = (...names) => {
-        const overwrite =
-          readme && names.length === 1 && names[0] === "neumorphism-ui"
-            ? { file: "utils.ts", allow: true }
-            : readme && names.length === 1 && names[0] === "button"
-              ? { file: "button.tsx", allow: true }
-              : scenario === "existing" && names.includes("alert-dialog")
-                ? { file: "button.tsx", allow: false }
-                : null;
-        return run(
-          process.execPath,
-          [
-            cli,
-            "add",
-            "--yes",
-            "--cwd",
-            directory,
-            ...names.map((name) => `@neumorphism-ui/${name}`),
-          ],
-          root,
-          300_000,
-          overwrite,
-        );
-      };
-      await add("neumorphism-ui");
-      assert.deepEqual(
-        readJson(path.join(directory, "components.json")).aliases,
-        aliases,
-        "base reset custom aliases",
-      );
-      await add("button");
-      if (scenario === "existing") await add("style-sage");
-      if (scenario === "existing") {
-        fs.appendFileSync(
-          cssPath,
-          "\n:root, .dark { --radius: 23px; }\n.consumer-owned { border-top: 7px solid currentColor; }\n",
-        );
-        fs.appendFileSync(
-          buttonPath,
-          "\n// Application-owned customization must survive later installs.\n",
-        );
-      }
-      const beforeCss = fs.readFileSync(cssPath, "utf8");
-      const beforeButton = fs.readFileSync(buttonPath, "utf8");
-      const beforeApp = fs.readFileSync(path.join(directory, "src/consumer.tsx"), "utf8");
-      await add(
-        "input",
-        "dialog",
-        ...(smoke
-          ? []
-          : [
-              ...expandedItems,
-              ...workflowItems,
-              ...workspaceItems,
-              "template-analytics",
-              "checkbox",
-              "radio-group",
-            ]),
-      );
-      if (!smoke) assertExpandedFiles(directory, aliases);
-      assert.equal(
-        fs.readFileSync(cssPath, "utf8"),
-        beforeCss,
-        "adding UI changed theme or custom CSS",
-      );
-      assert.equal(
-        fs.readFileSync(buttonPath, "utf8"),
-        beforeButton,
-        "adding UI overwrote a customized button",
-      );
-      assert.equal(fs.readFileSync(path.join(directory, "src/consumer.tsx"), "utf8"), beforeApp);
-      const dependencies = installedDependencies(directory);
-      const installation = {
-        target,
-        scenario,
-        setup: readme ? "readme" : "configured",
-        ...dependencies,
-        build: false,
-      };
-      results.installations.push(installation);
-      console.log(
-        `Installed ${target}/${scenario} with shadcn ${cliVersion}: ${JSON.stringify(dependencies)}`,
-      );
-      await run(process.execPath, [npm, "run", "build"], directory);
-      installation.build = true;
-      await browserChecks(directory, target, scenario);
-      console.log(
-        `PASS ${target}/${scenario}: install, preservation, build, and ${smoke ? "Chromium/light core interactions" : "three browser engines"}.`,
-      );
-    }
-} finally {
-  fs.mkdirSync(evidenceRoot, { recursive: true });
-  fs.writeFileSync(path.join(evidenceRoot, "results.json"), JSON.stringify(results, null, 2));
-  await new Promise((resolve) => registryServer.close(resolve));
-  fs.rmSync(temporaryRoot, { recursive: true, force: true });
+
+function componentsConfig(rsc) {
+  return {
+    $schema: "https://ui.shadcn.com/schema.json",
+    style: product.style,
+    rsc,
+    tsx: true,
+    tailwind: {
+      config: "",
+      css: "src/index.css",
+      baseColor: "neutral",
+      cssVariables: true,
+      prefix: "",
+    },
+    iconLibrary: "lucide",
+    aliases: {
+      components: "@/components",
+      utils: "@/lib/utils",
+      ui: "@/components/ui",
+      lib: "@/lib",
+      hooks: "@/hooks",
+    },
+    registries: {},
+  };
+}
+
+function serveRegistryFile(request, response) {
+  const pathname = new URL(request.url ?? "/", registryOrigin || "http://127.0.0.1").pathname;
+  const filePath = path.resolve(outputDirectory, pathname.replace(/^\/+/, ""));
+  if (
+    !filePath.startsWith(`${path.resolve(outputDirectory)}${path.sep}`) ||
+    !fs.existsSync(filePath) ||
+    !fs.statSync(filePath).isFile()
+  ) {
+    response.writeHead(404, { "content-type": "application/json" });
+    response.end('{"message":"Registry item not found"}');
+    return;
+  }
+  const content = fs
+    .readFileSync(filePath, "utf8")
+    .replaceAll(`${catalog.homepage}/r/`, `${registryOrigin}/`);
+  response.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+  response.end(content);
+}
+
+function itemUrl(name) {
+  return `${registryOrigin}/${name}.json`;
+}
+function readJson(filePath) {
+  return JSON.parse(fs.readFileSync(filePath, "utf8"));
+}
+function writeJson(filePath, value) {
+  writeFile(filePath, `${JSON.stringify(value, null, 2)}\n`);
+}
+function writeFile(filePath, content) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, content, "utf8");
+}
+function npmExecutable() {
+  return process.platform === "win32" ? "npm.cmd" : "npm";
 }

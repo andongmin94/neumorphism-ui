@@ -1,57 +1,134 @@
-import { spawn } from "node:child_process";
-import { stripVTControlCharacters } from "node:util";
+import { execFile, spawn } from "node:child_process";
+import path from "node:path";
+import { promisify, stripVTControlCharacters } from "node:util";
 
-// Answer only the explicitly named fixture file. Keep reading output until the
-// entire command finishes, rejecting unexpected overwrite prompts as well.
-export function run(command, args, cwd, timeout = 300_000, overwrite = null) {
+const activeConsumerProcesses = new WeakSet();
+
+export function spawnConsumerProcess(command, args, options) {
+  const child = spawn(command, args, {
+    ...options,
+    detached: process.platform !== "win32",
+    windowsHide: true,
+  });
+  activeConsumerProcesses.add(child);
+  child.once("close", () => activeConsumerProcesses.delete(child));
+  return child;
+}
+
+export async function terminateConsumerProcess(child, signal = "SIGTERM") {
+  if (!child.pid || !activeConsumerProcesses.has(child)) return;
+  if (process.platform === "win32" && (child.exitCode !== null || child.signalCode !== null)) {
+    return;
+  }
+  const closed = new Promise((resolve) => child.once("close", resolve));
+  try {
+    if (process.platform === "win32") {
+      await promisify(execFile)("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+        windowsHide: true,
+      });
+    } else {
+      process.kill(-child.pid, signal);
+    }
+  } catch (error) {
+    if (error.code !== "ESRCH" && activeConsumerProcesses.has(child)) {
+      throw error;
+    }
+  }
+  await closed;
+}
+
+export function run(command, args, cwd, additionalEnvironment = {}, overwritePrompt) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
+    const useShell = process.platform === "win32" && /\.(cmd|bat)$/i.test(command);
+    const spawnCommand = useShell
+      ? [command, ...args].map(quoteCommandArgument).join(" ")
+      : command;
+    const child = spawnConsumerProcess(spawnCommand, useShell ? [] : args, {
       cwd,
-      stdio: overwrite ? ["pipe", "pipe", "pipe"] : ["ignore", "inherit", "inherit"],
-      env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+      env: { ...process.env, CI: "1", ...additionalEnvironment },
+      shell: useShell,
+      stdio: overwritePrompt ? ["pipe", "pipe", "pipe"] : "inherit",
     });
-    let error;
     let answered = false;
-    let buffer = "";
-    const fail = (message) => {
-      error = new Error(message);
-      child.kill("SIGKILL");
+    let failure;
+    let termination;
+    const terminate = () => {
+      termination ??= terminateConsumerProcess(child, "SIGKILL").catch((terminationError) => {
+        failure = failure
+          ? new AggregateError([failure, terminationError], "Could not stop consumer command")
+          : terminationError;
+        child.kill();
+      });
     };
-    const timer = setTimeout(() => fail(`Command timed out: ${command}`), timeout);
-    if (overwrite) {
-      const output = (chunk, stream) => {
-        stream.write(chunk);
-        buffer = (buffer + stripVTControlCharacters(chunk.toString())).slice(-8192);
-        const prompts = [
-          ...buffer.matchAll(/The file (\S+) already exists\. Would you like to overwrite\?/g),
-        ];
-        for (const prompt of prompts) {
-          if (prompt[1] !== overwrite.file) {
-            fail(`Unexpected overwrite prompt: ${prompt[1]}`);
+    const fail = (error) => {
+      failure ??= error;
+      terminate();
+    };
+    const timeout = setTimeout(
+      () => fail(new Error(`${path.basename(command)} was terminated after 300000ms`)),
+      300000,
+    );
+    // An outer consumer timeout signals this process, whose command has a
+    // separate group. Reject after that group closes so the caller can clean up.
+    const onSigterm = () => fail(new Error(`${path.basename(command)} interrupted by SIGTERM`));
+    const onSigint = () => fail(new Error(`${path.basename(command)} interrupted by SIGINT`));
+    process.once("SIGTERM", onSigterm);
+    process.once("SIGINT", onSigint);
+    child.once("error", fail);
+    child.once("exit", (code, signal) => {
+      // An exited POSIX leader can leave its own group alive. Stop that group
+      // while it is still registered, before close releases the command.
+      if (process.platform !== "win32") {
+        if (code !== 0) {
+          fail(new Error(`${path.basename(command)} exited with ${signal ?? code ?? "unknown"}`));
+        } else {
+          terminate();
+        }
+      }
+    });
+    if (overwritePrompt) {
+      child.stdin.on("error", fail);
+      for (const [input, output] of [
+        [child.stdout, process.stdout],
+        [child.stderr, process.stderr],
+      ]) {
+        let pending = "";
+        input.setEncoding("utf8");
+        input.on("data", (chunk) => {
+          output.write(chunk);
+          pending = stripVTControlCharacters(pending + chunk);
+          const prompt = pending.match(
+            /\? The file ([^\r\n]+?) already exists\. Would you like to overwrite\?/,
+          );
+          if (!prompt) return;
+          pending = pending.slice(prompt.index + prompt[0].length);
+          if (prompt[1] !== overwritePrompt.file || answered) {
+            fail(new Error(`Unexpected overwrite prompt: ${prompt[1]}`));
             return;
           }
-        }
-        if (answered || prompts.length === 0) return;
-        answered = true;
-        // The CLI's prompt library otherwise keeps its resumed input stream open
-        // even after finishing its work. EOF does not replace waiting for exit.
-        child.stdin.end(overwrite.allow ? "y" : "n");
-      };
-      child.stdout.on("data", (chunk) => output(chunk, process.stdout));
-      child.stderr.on("data", (chunk) => output(chunk, process.stderr));
-      child.stdin.on("error", (problem) => fail(problem.message));
+          answered = true;
+          // prompts submits on "y" or "n". Do not send Enter into a later question.
+          child.stdin.end(overwritePrompt.answer);
+        });
+      }
     }
-    child.once("error", (problem) => {
-      clearTimeout(timer);
-      reject(problem);
-    });
-    child.once("close", (code, signal) => {
-      clearTimeout(timer);
-      if (error) reject(error);
-      else if (code !== 0) reject(new Error(`${command}: exit ${code}, signal ${signal}`));
-      else if (overwrite && !answered)
-        reject(new Error(`Missing overwrite prompt for ${overwrite.file}`));
-      else resolve();
+    child.once("close", async (code, signal) => {
+      clearTimeout(timeout);
+      process.removeListener("SIGTERM", onSigterm);
+      process.removeListener("SIGINT", onSigint);
+      await termination;
+      if (failure) reject(failure);
+      else if (child.killed) reject(new Error(`${path.basename(command)} was terminated`));
+      else if (code !== 0) {
+        reject(new Error(`${path.basename(command)} exited with ${signal ?? code ?? "unknown"}`));
+      } else if (overwritePrompt && !answered) {
+        const action = overwritePrompt.answer === "y" ? "overwrite" : "preserve";
+        reject(new Error(`The installation never asked to ${action} ${overwritePrompt.file}`));
+      } else resolve();
     });
   });
+}
+
+function quoteCommandArgument(value) {
+  return /^[\w./:\\-]+$/.test(value) ? value : `"${value.replaceAll('"', '""')}"`;
 }

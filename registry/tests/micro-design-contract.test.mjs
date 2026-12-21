@@ -14,7 +14,7 @@ test("micro-design shipping source does not depend on documentation presentation
   assert.match(marquee, /data-slot="marquee-viewport"/);
   assert.match(marquee, /prefers-reduced-motion: reduce/);
   assert.match(marquee, /flex-wrap: wrap/);
-  assert.match(marquee, /aria-hidden="true" inert/);
+  assert.match(marquee, /aria-hidden="true"\s+inert/);
   for (const file of [
     "marquee",
     "pagination",
@@ -55,7 +55,7 @@ test("close and navigation control geometry is independent of font glyphs", () =
   for (const file of ["sheet", "sidebar"]) {
     const source = read(`../src/components/ui/${file}.tsx`);
     assert.doesNotMatch(source, /[×☰]/);
-    assert.match(source, /<svg aria-hidden="true"/);
+    assert.match(source, /<svg\s+aria-hidden="true"/);
   }
   const input = read("../src/components/ui/input-group.tsx");
   assert.match(input, /svg:not\(\[class\*=size-\]\)/);

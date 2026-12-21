@@ -47,6 +47,8 @@ const theme = {
 };
 const css = {
   "@layer base": {
+    ":root": { "color-scheme": "light" },
+    ".dark": { "color-scheme": "dark" },
     "*": { "@apply border-border outline-ring/50": {} },
     body: { "@apply bg-background text-foreground": {}, "font-family": "var(--neu-font-sans)" },
     "code, pre, kbd, samp": { "font-family": "var(--neu-font-mono)" },
