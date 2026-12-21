@@ -17,7 +17,7 @@ export function FormValueTypes() {
         onFormSubmit={(values) => {
           values.displayName.toUpperCase();
           // @ts-expect-error Form values preserve the named interface.
-          values.missing;
+          void values.missing;
         }}
       />
       <Form onFormSubmit={submit} />

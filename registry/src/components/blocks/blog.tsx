@@ -105,22 +105,26 @@ function postHref(basePath: string, slug: string) {
   return basePath.replace(/\/$/, "") + "/" + encodeURIComponent(slug);
 }
 
+// React switches from the server snapshot to the client snapshot on hydration.
+const subscribeHydration = () => () => {};
+
 export function Blog({ posts, basePath = "/blog", locale = "en", className }: BlogProps) {
   const t = copy[locale];
   const [query, setQuery] = React.useState("");
   const [topic, setTopic] = React.useState<string | null>(null);
   const [sort, setSort] = React.useState<"newest" | "oldest" | "shortest">("newest");
   // Server-rendered filters cannot accept edits before the client owns their state.
-  const [hydrated, setHydrated] = React.useState(false);
-  React.useEffect(() => setHydrated(true), []);
+  const hydrated = React.useSyncExternalStore(
+    subscribeHydration,
+    () => true,
+    () => false,
+  );
   const searchId = React.useId();
   const searchRef = React.useRef<HTMLInputElement>(null);
 
   const topics = React.useMemo(() => Array.from(new Set(posts.map((post) => post.topic))), [posts]);
 
-  React.useEffect(() => {
-    if (topic !== null && !topics.includes(topic)) setTopic(null);
-  }, [topic, topics]);
+  if (topic !== null && !topics.includes(topic)) setTopic(null);
 
   const filteredPosts = React.useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();

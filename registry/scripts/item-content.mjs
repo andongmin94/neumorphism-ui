@@ -20,7 +20,7 @@ export function assertItemContent(built, expected, readSource) {
   const paths = files.map((file) => file.path);
   assert.equal(new Set(paths).size, paths.length, `${expected.name}: duplicate file paths`);
   assert.deepEqual(
-    files.map(({ content, ...metadata }) => metadata),
+    files.map(({ content: _content, ...metadata }) => metadata),
     expected.files ?? [],
     `${expected.name}: file set or install targets differ from source`,
   );

@@ -168,14 +168,20 @@ const copy = {
   },
 } as const;
 
+// React switches from the server snapshot to the client snapshot on hydration.
+const subscribeHydration = () => () => {};
+
 function SettingsEditor({ initialValues, onSave, locale = "en" }: SettingsPanelProps) {
   const t = copy[locale];
   const id = React.useId();
   const toast = useToast();
   const [saved, setSaved] = React.useState(() => ({ ...initialValues }));
   const [draft, setDraft] = React.useState(() => ({ ...initialValues }));
-  const [hydrated, setHydrated] = React.useState(false);
-  React.useEffect(() => setHydrated(true), []);
+  const hydrated = React.useSyncExternalStore(
+    subscribeHydration,
+    () => true,
+    () => false,
+  );
   const [pending, setPending] = React.useState(false);
   const busy = React.useRef(false);
   const [failed, setFailed] = React.useState(false);

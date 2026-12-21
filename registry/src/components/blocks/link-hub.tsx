@@ -92,9 +92,7 @@ function LinkHub({ profile, links, contactEmail, locale = "en", className }: Lin
   } | null>(null);
   const latestCopy = React.useRef<object | undefined>(undefined);
 
-  React.useEffect(() => {
-    if (group !== null && !groups.includes(group)) setGroup(null);
-  }, [group, groups]);
+  if (group !== null && !groups.includes(group)) setGroup(null);
 
   const filteredLinks = links.filter((link) => group === null || link.group === group);
 
