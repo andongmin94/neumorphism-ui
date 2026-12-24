@@ -32,15 +32,15 @@
     "registry:verify-directory": "node scripts/verify-directory.mjs"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@daypicker/react": "^10.0.3",
-    "@tanstack/react-table": "^9.3.1",
+    "@tanstack/react-table": "^9.3.3",
     "cmdk": "^1.1.1",
     "embla-carousel-react": "^8.6.0",
     "input-otp": "^1.5.0",
     "pretendard": "1.3.9",
     "react-is": "19.3.1",
-    "react-resizable-panels": "4.27.4",
+    "react-resizable-panels": "4.27.6",
     "recharts": "3.11.3",
     "tailwind-merge": "^3.7.3"
   },
@@ -54,7 +54,7 @@
     "react-dom": "19.3.1",
     "shadcn": "4.24.1",
     "tsx": "4.23.16",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "react": ">=19.0.0 <20.0.0",

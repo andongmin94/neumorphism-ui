@@ -26,10 +26,10 @@
     "test": "node --test scripts/check-build-budget.test.mjs"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@daypicker/react": "^10.0.3",
     "@fontsource/noto-sans-sc": "5.3.2",
-    "@tanstack/react-table": "^9.3.1",
+    "@tanstack/react-table": "^9.3.3",
     "cmdk": "^1.1.1",
     "embla-carousel-react": "^8.6.0",
     "fumadocs-core": "16.20.6",
@@ -41,14 +41,14 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-is": "19.3.1",
-    "react-resizable-panels": "4.27.4",
+    "react-resizable-panels": "4.27.6",
     "recharts": "3.11.3",
-    "shiki": "4.6.1",
+    "shiki": "4.7.0",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -57,9 +57,9 @@
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "8.4.4",
-    "wrangler": "4.173.1"
+    "wrangler": "4.176.0"
   },
   "engines": {
     "node": ">=24"
