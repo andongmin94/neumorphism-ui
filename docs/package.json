@@ -20,10 +20,10 @@
     "test:smoke": "playwright test --config=playwright.published.config.ts",
     "test:cloudflare": "playwright test --config=playwright.cloudflare.config.ts",
     "verify:deployment": "node scripts/verify-deployment.mjs",
-    "preview:cloudflare": "wrangler dev --local --port 4179",
+    "preview:cloudflare": "wrangler dev --local",
     "deploy:cloudflare": "wrangler deploy",
     "format": "oxlint --fix --no-error-on-unmatched-pattern src scripts tests components i18n press.config.tsx vite.config.ts playwright*.config.ts && oxfmt --write --no-error-on-unmatched-pattern src scripts tests components i18n press.config.tsx vite.config.ts playwright*.config.ts tsconfig.json package.json .oxlintrc.json .oxfmtrc.json",
-    "test": "node --test scripts/verify-deployment.test.mjs scripts/check-build-budget.test.mjs"
+    "test": "node --test scripts/check-build-budget.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

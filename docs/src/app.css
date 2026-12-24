@@ -1,4 +1,4 @@
-@import "pretendard/dist/web/variable/pretendardvariable.css";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "tailwindcss";
 @import "./theme.css";
 
@@ -1597,7 +1597,7 @@ a {
   padding: 0.16rem 0.36rem;
   border-radius: var(--radius-pill);
   background: rgb(18 103 244 / 0.09);
-  color: var(--neu-accent-ink);
+  color: color-mix(in srgb, var(--neu-accent-ink) 70%, var(--foreground));
   font-size: 0.48rem;
   font-weight: 850;
   text-transform: uppercase;
@@ -4538,7 +4538,7 @@ html {
   border-radius: 50%;
   background: color-mix(in srgb, var(--docs-accent) 11%, transparent);
   box-shadow: none;
-  color: var(--neu-accent-ink);
+  color: color-mix(in srgb, var(--neu-accent-ink) 70%, var(--foreground));
 }
 
 .component-manual-meta > div,

@@ -50,6 +50,7 @@ export function BlogPost({ post, backHref = "/blog", locale = "en", className }:
       <header className="grid gap-5 border-b border-[var(--border)] pb-7">
         <a
           href={backHref}
+          tabIndex={0}
           className="inline-flex w-fit items-center gap-2 rounded-[var(--neu-radius-control)] border border-[color:var(--neu-edge)] bg-[var(--neu-surface)] px-4 py-2 text-sm font-semibold no-underline [box-shadow:var(--neu-shadow-raised-sm)] outline-none hover:[box-shadow:var(--neu-shadow-hover)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:[box-shadow:var(--neu-shadow-inset)]"
         >
           <svg
@@ -110,10 +111,10 @@ export function BlogPost({ post, backHref = "/blog", locale = "en", className }:
       </div>
 
       <footer className="mt-10 flex items-center justify-between gap-4 border-t border-[var(--border)] pt-5 text-sm text-[var(--muted-foreground)]">
-        <a href={backHref} className="hover:underline">
+        <a href={backHref} tabIndex={0} className="hover:underline">
           {t.all}
         </a>
-        <a href="#blog-post-top" className="hover:underline">
+        <a href="#blog-post-top" tabIndex={0} className="hover:underline">
           {t.back}
         </a>
       </footer>

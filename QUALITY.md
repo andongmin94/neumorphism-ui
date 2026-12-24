@@ -161,10 +161,10 @@ index, calendar and table endpoints before changing the authored origins.
 
 Source configuration, generated indexes, installation instructions and page
 metadata now use the configured homepage. The `Published registry` workflow
-checks out the pushed main commit, waits for its deployed build marker and runs a bounded
-Chromium smoke suite: index/base/button JSON equality, home/search hydration and
-one dialog preview. A matching sample does not prove every deployed endpoint.
-Inspect the marker wait result and the workflow's smoke evidence.
+checks the deployed commit and its home modules. It compares each published registry file
+with the build, opens a dialog, chart and CMS, and verifies home search in Chromium.
+
+The shared checks run every site's hosting policy against local Wrangler. They test keyboard entry, IME events, blocked storage, accessibility and display preferences in the browser. Installed app tests cover editable and read-only OTP paste, LTR and RTL submenus, table selection through pagination, filtering and sorting, and exact values and narrow tooltips after chart data changes. Independent builds import the installed modules in both Next.js and Vite. Pages that require Next.js run there.
 
 Local generation, complete manifest/file equality, acyclic dependency checks,
 and fresh Next.js/Vite installation verification remain independent signals.

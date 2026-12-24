@@ -1,4 +1,9 @@
 export const product = {
+  activity: (aliases) =>
+    'import {ReleaseActivityChart as Activity} from "' +
+    aliases.components +
+    '/blocks/release-activity-chart";',
+  records: () => "@/records",
   style: "base-nova",
   ui: (aliases) => aliases.ui,
   themeRoot: "html",

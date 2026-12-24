@@ -20,10 +20,10 @@
   --accent-foreground: #0768da;
   --destructive: #b92e43;
   --destructive-foreground: #ffffff;
-  --success: #0a9b78;
+  --success: #166664;
   --border: rgb(83 99 123 / 0.18);
   --input: rgb(83 99 123 / 0.16);
-  --ring: #0965d3;
+  --ring: #0f58b6;
   --radius: 12px;
   --neu-surface: #ebecf0;
   --neu-surface-soft: #f2f3f5;
@@ -44,7 +44,7 @@
   --neu-overlay: rgb(15 23 42 / 0.28);
   --neu-radius-control: 8px;
   --neu-radius-small: 4px;
-  --neu-accent-ink: #0965d3;
+  --neu-accent-ink: #0f58b6;
   --neu-radius-surface: 12px;
   --neu-radius-overlay: 12px;
   --neu-duration: 180ms;

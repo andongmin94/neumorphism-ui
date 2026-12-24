@@ -29,7 +29,9 @@ test("all presets and the installed base use Pretendard and Consolas consistentl
   assert.deepEqual(base.dependencies, [`pretendard@${registry.dependencies.pretendard}`]);
   assert.equal(base.css["@font-face"], undefined);
   const css = fs.readFileSync(new URL("../../docs/src/app.css", import.meta.url), "utf8");
-  assert.ok(css.includes('@import "pretendard/dist/web/variable/pretendardvariable.css";'));
+  assert.ok(
+    css.includes('@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";'),
+  );
   assert.equal(
     base.css["@layer base"]["code, pre, kbd, samp"]["font-family"],
     "var(--neu-font-mono)",

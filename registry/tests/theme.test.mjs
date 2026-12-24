@@ -252,6 +252,7 @@ test("accent lettering is readable on its surface in every preset and custom acc
         );
         for (const [foreground, background] of [
           ["--neu-accent-ink", "--neu-surface"],
+          ["--success", "--neu-surface"],
           ["--accent-foreground", "--accent"],
         ]) {
           const ratio = contrast(tokens[foreground], tokens[background]);

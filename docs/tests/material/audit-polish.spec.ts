@@ -91,7 +91,9 @@ test("runtime regressions: release summaries distinguish zero activity from zero
   }
 });
 
-test("long installation stages and millisecond values fit a narrow chart", async ({ page }) => {
+test("runtime regressions: long installation stages and millisecond values fit a narrow chart", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 900 });
   const stage = "LongInstallationStage".repeat(5);
   await page.goto(`/audit-polish.html?stage=${stage}`);

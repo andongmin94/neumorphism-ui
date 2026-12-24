@@ -401,7 +401,7 @@ export function parseThemeSettings(value: string | null): ThemeSettings | null {
 }
 
 /** The accent belongs on the face, not necessarily across the whole face. */
-function readableAccent(accent: string, surface: string, foreground: string) {
+function readableAccent(accent: string, surface: string, foreground: string, minimum = 4.5) {
   const channels = (hex: string) =>
     [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
   const luminance = (rgb: number[]) =>
@@ -417,7 +417,7 @@ function readableAccent(accent: string, surface: string, foreground: string) {
   for (let step = 0; step <= 20; step++) {
     const rgb = a.map((value, index) => Math.round(value + ((f[index]! - value) * step) / 20));
     const l = luminance(rgb);
-    if ((Math.max(l, b) + 0.05) / (Math.min(l, b) + 0.05) >= 4.5) {
+    if ((Math.max(l, b) + 0.05) / (Math.min(l, b) + 0.05) >= minimum) {
       return "#" + rgb.map((value) => value.toString(16).padStart(2, "0")).join("");
     }
   }
@@ -447,9 +447,11 @@ export function buildThemeVariables(
   const primaryForeground = settings.accent
     ? readableForeground(settings.accent)
     : tokens.primaryForeground;
-  const accentInk = settings.accent
-    ? readableAccent(primary, tokens.surface, tokens.foreground)
-    : (tokens.accentInk ?? readableAccent(primary, tokens.surface, tokens.foreground));
+  // Badges and pressed controls also use this ink on a tinted surface.
+  const accentInk =
+    !settings.accent && tokens.accentInk
+      ? tokens.accentInk
+      : readableAccent(primary, tokens.surface, tokens.foreground, 5.5);
   const profile = depthProfiles[settings.depth];
   const [x, y] = directionVectors[settings.lightDirection];
   const insetOffset = Math.max(2, Math.round(profile.smallOffset * 0.7));
@@ -511,7 +513,12 @@ export function buildThemeVariables(
     ),
     "--destructive": tokens.destructive,
     "--destructive-foreground": readableForeground(tokens.destructive),
-    "--success": mode === "light" ? "#0a9b78" : "#40d6ad",
+    "--success": readableAccent(
+      mode === "light" ? "#0a9b78" : "#40d6ad",
+      tokens.surface,
+      tokens.foreground,
+      5.5,
+    ),
     "--border": tokens.border,
     "--input": tokens.input,
     "--ring": accentInk,

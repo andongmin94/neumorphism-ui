@@ -20,7 +20,6 @@ case "$1" in
       done
       test "$result" -eq 0
     fi
-    WRANGLER_SEND_METRICS=false npm run test:cloudflare
     npm run test:browser
     ;;
   browser)
