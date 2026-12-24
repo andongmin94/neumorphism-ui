@@ -7,7 +7,7 @@
     "chart-channel": "channels",
     "template-analytics": "dashboard"
   },
-  "demo": ".component-example-panel",
+  "demo": ".component-example[aria-busy=\"false\"] .component-example-panel",
   "ready": ".component-example[aria-busy=\"false\"] .component-example-panel [data-component-stage]:not([inert]) > :not([data-preview-loading])",
   "generated": [
     "registry/registry.json",
