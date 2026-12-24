@@ -21,6 +21,16 @@ const templateSlugs = [
   "cms",
 ];
 
+async function openComponent(page: Page, slug: string) {
+  const response = await page.goto(`/en/components/${slug}`);
+  expect(response?.status()).toBe(200);
+  const preview = page.locator("#preview .component-example");
+  await expect(preview).toHaveAttribute("aria-busy", "false");
+  await expect(
+    preview.locator("[data-component-stage]:not([inert]) > :not([data-preview-loading])").first(),
+  ).toBeAttached();
+}
+
 async function noDocumentOverflow(page: Page) {
   const result = await page.evaluate(() => ({
     actual: document.documentElement.scrollWidth,
@@ -101,7 +111,7 @@ test("public home and documentation chrome render on this platform", async ({ pa
 });
 
 test("keyboard operation, visible focus, and overlay focus recovery", async ({ page }, info) => {
-  await page.goto("/en/components/button");
+  await openComponent(page, "button");
   const button = page
     .locator(".component-example-panel [data-slot=button][data-variant=default]")
     .first();
@@ -122,7 +132,7 @@ test("keyboard operation, visible focus, and overlay focus recovery", async ({ p
     animations: "disabled",
   });
 
-  await page.goto("/en/components/dialog");
+  await openComponent(page, "dialog");
   const trigger = page.getByRole("button", { name: "Edit profile", exact: true });
   await trigger.click();
   const dialog = page.getByRole("dialog").first();
@@ -145,8 +155,7 @@ test("keyboard operation, visible focus, and overlay focus recovery", async ({ p
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
 
-  await page.goto("/en/components/context-menu");
-  await expect(page.locator("#preview .component-example")).toHaveAttribute("aria-busy", "false");
+  await openComponent(page, "context-menu");
   const contextTrigger = page.locator('#preview [data-slot="context-menu-trigger"]');
   await contextTrigger.press("Shift+F10");
   const contextMenu = page.getByRole("menu");
@@ -158,10 +167,10 @@ test("keyboard operation, visible focus, and overlay focus recovery", async ({ p
 
 test("reduced motion, responsive reflow, and forced colors", async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/en/components/marquee");
+  await openComponent(page, "marquee");
   await expect(page.locator(".component-example-panel [data-slot=marquee-toggle]")).toBeHidden();
 
-  await page.goto("/en/components/select");
+  await openComponent(page, "select");
   const select = page.locator('.component-example-panel [data-slot="select"]').first();
   await expect(select).toBeVisible();
   await select.focus();
@@ -185,7 +194,7 @@ test("reduced motion, responsive reflow, and forced colors", async ({ page }, in
 
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/en/components/card");
+    await openComponent(page, "card");
     await expect(page.locator(".component-example-panel [data-slot=card]").first()).toBeVisible();
     await noDocumentOverflow(page);
   }
@@ -195,7 +204,7 @@ test("real touch emulation opens navigation and modal without losing overlay tar
   page,
 }, info) => {
   test.skip(!info.project.use.hasTouch, "This profile has no touch digitizer.");
-  await page.goto("/en/components/button");
+  await openComponent(page, "button");
   const open = page.getByRole("button", { name: "Open docs menu" });
   await expect(open).toBeVisible();
   // The SSR button remains disabled until hydration attaches the touch handler.
@@ -208,7 +217,7 @@ test("real touch emulation opens navigation and modal without losing overlay tar
   await tapCenter(page, close);
   await expect(nav).toBeHidden();
 
-  await page.goto("/en/components/dialog");
+  await openComponent(page, "dialog");
   const trigger = page.getByRole("button", { name: "Edit profile", exact: true });
   await tapCenter(page, trigger);
   const modal = page.getByRole("dialog").first();
@@ -229,8 +238,7 @@ if (fullCatalog) {
     test(`cross-engine catalog: ${name}`, async ({ page }, info) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      const response = await page.goto(`/en/components/${name}`);
-      expect(response?.status()).toBe(200);
+      await openComponent(page, name);
       await expect(page.locator("h1").first()).toBeVisible();
       const panel = page.locator(".component-example-panel").first();
       await expect(panel).toBeVisible();
