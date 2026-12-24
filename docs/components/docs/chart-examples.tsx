@@ -1,6 +1,7 @@
 "use client";
 import { lazy } from "react";
 import type { Locale } from "@/i18n/config";
+import { PreviewControls } from "./preview-controls";
 import { PreviewBoundary } from "./preview-boundary";
 
 const Workbench = lazy(() =>
@@ -20,7 +21,9 @@ export function ChartExamples({
   const Examples = operational ? Gallery : Workbench;
   return (
     <PreviewBoundary locale={locale} suspense={false}>
-      <Examples locale={locale} />
+      <PreviewControls>
+        <Examples locale={locale} />
+      </PreviewControls>
     </PreviewBoundary>
   );
 }

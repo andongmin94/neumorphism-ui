@@ -1,5 +1,6 @@
 "use client";
 import { lazy } from "react";
+import { PreviewControls } from "./preview-controls";
 import { PreviewBoundary } from "./preview-boundary";
 import { demoBlogArticles } from "@/components/docs/blog-demo";
 import { localeHref, type Locale } from "@/i18n/config";
@@ -92,7 +93,7 @@ export function TemplatePreview({ slug, locale }: { slug: TemplateSlug; locale: 
   return (
     <div className="min-w-0 py-4" data-template={slug}>
       <PreviewBoundary key={slug} locale={locale} suspense={false}>
-        {content}
+        <PreviewControls>{content}</PreviewControls>
       </PreviewBoundary>
     </div>
   );

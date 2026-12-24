@@ -39,9 +39,27 @@ for (const locale of ["ko", "en", "ja", "zh"] as const) {
 }
 
 test("filters keep metrics, exact table and CSV on the same data", async ({ page }) => {
-  await page.goto("/en/templates/dashboard");
   const dashboard = page.locator('[data-slot="analytics-dashboard"]');
-  await dashboard.getByRole("combobox", { name: "Reporting period" }).selectOption("7");
+  const period = dashboard.getByRole("combobox", { name: "Reporting period" });
+  let resume!: () => void;
+  const scripts = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/assets/*.js", async (route) => {
+    await scripts;
+    await route.continue();
+  });
+  try {
+    await page.goto("/en/templates/dashboard", { waitUntil: "commit" });
+    await expect(period).toBeDisabled();
+    const details = dashboard.locator('[data-slot="chart"] > details').first();
+    await details.locator("summary").click();
+    await expect(details.locator("table")).toBeVisible();
+    await details.locator("summary").click();
+  } finally {
+    resume();
+  }
+  await period.selectOption("7");
   await dashboard
     .getByRole("combobox", { name: "Acquisition channel" })
     .selectOption("channel:Organic");
