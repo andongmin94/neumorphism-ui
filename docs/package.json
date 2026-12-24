@@ -34,7 +34,7 @@
     "embla-carousel-react": "^8.6.0",
     "fumadocs-core": "16.20.6",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.6",
-    "fumapress": "2.1.0",
+    "fumapress": "2.2.0",
     "input-otp": "^1.5.0",
     "pretendard": "1.3.9",
     "pretendard-jp": "1.3.9",
