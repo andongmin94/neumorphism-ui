@@ -1,7 +1,5 @@
 "use client";
 
-import "pretendard-jp/dist/web/variable/pretendardvariable-jp-dynamic-subset.css";
-import "@fontsource/noto-sans-sc/500.css";
 import styles from "./language-switcher.module.css";
 
 import { useRouter } from "fumapress/client";

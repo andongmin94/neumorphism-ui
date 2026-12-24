@@ -1,10 +1,9 @@
 import { notFound } from "fumapress/router";
 import { PageMetadata } from "@/components/docs/page-metadata";
 
-import { ChartWorkbench } from "@/components/docs/chart-workbench";
+import { ChartExamples } from "@/components/docs/chart-examples";
 import { CopyableCode } from "@/components/docs/copyable-code";
 import { BaseSetupNote, InstallCommand } from "@/components/docs/install-command";
-import { OperationalChartGallery } from "@/components/docs/operational-chart-gallery";
 import { isLocale } from "@/i18n/config";
 import { chartGalleryCopy } from "@/i18n/chart-gallery-copy";
 import buildDuration from "@/public/r/chart-build-duration.json";
@@ -152,12 +151,12 @@ export function Example() {
           <p>{page.productBody}</p>
         </header>
         <div className="charts-workbench-frame">
-          <ChartWorkbench locale={locale} />
+          <ChartExamples locale={locale} />
         </div>
       </section>
 
       <section className="charts-operational-section" id="chart-operations">
-        <OperationalChartGallery locale={locale} />
+        <ChartExamples locale={locale} operational />
       </section>
 
       <section className="charts-reference-section" id="chart-installation">

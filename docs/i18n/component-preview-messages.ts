@@ -73,7 +73,7 @@ const ko = {
     light: "라이트",
     dark: "다크",
     system: "시스템",
-    deleteWorkspace: "워크스페이스 삭제",
+    resetWorkspace: "워크스페이스 초기화",
   },
   input: {
     email: "이메일",
@@ -291,7 +291,7 @@ const en: ComponentPreviewMessages = {
     light: "Light",
     dark: "Dark",
     system: "System",
-    deleteWorkspace: "Delete workspace",
+    resetWorkspace: "Reset workspace",
   },
   input: {
     email: "Email",
@@ -498,7 +498,7 @@ const zh: ComponentPreviewMessages = {
     light: "浅色",
     dark: "深色",
     system: "跟随系统",
-    deleteWorkspace: "删除工作区",
+    resetWorkspace: "重置工作区",
   },
   input: {
     email: "电子邮箱",
@@ -705,7 +705,7 @@ const ja: ComponentPreviewMessages = {
     light: "ライト",
     dark: "ダーク",
     system: "システム",
-    deleteWorkspace: "ワークスペースを削除",
+    resetWorkspace: "ワークスペースをリセット",
   },
   input: {
     email: "メール",

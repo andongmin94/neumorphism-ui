@@ -30,8 +30,9 @@ test("a deferred preview offers a working page reload after a chunk failure", as
   });
   await page.goto("/en/components/chart");
   const preview = page.locator("#preview");
+  // The first failed import triggers Waku's automatic reload.
+  await expect.poll(() => blockedRequests).toBeGreaterThanOrEqual(2);
   await expect(preview.getByRole("alert")).toContainText("Preview could not be loaded.");
-  expect(blockedRequests).toBeGreaterThan(0);
   await page.unroute("**/assets/chart-preview-*.js");
   await preview.getByRole("button", { name: "Reload page", exact: true }).click();
   await expect(preview.locator('[data-slot="chart-plot"]')).toBeVisible();

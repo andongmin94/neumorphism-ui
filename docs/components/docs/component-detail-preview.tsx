@@ -82,7 +82,6 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -184,6 +183,7 @@ type ComponentDetailPreviewProps = {
 export function ComponentDetailPreview({ copy, locale, slug }: ComponentDetailPreviewProps) {
   const [paginationPage, setPaginationPage] = React.useState(2);
   const [mixed, setMixed] = React.useState<CheckedState>("indeterminate");
+  const [pages, setPages] = React.useState<string[]>([]);
   const [showDepthGrid, setShowDepthGrid] = React.useState(true);
   const [dropdownTheme, setDropdownTheme] = React.useState("system");
   const [sliderValue, setSliderValue] = React.useState([32, 72]);
@@ -473,55 +473,80 @@ export function ComponentDetailPreview({ copy, locale, slug }: ComponentDetailPr
 
     case "dropdown-menu":
       return (
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="soft" />}>
-            {copy.dropdown.workspaceMenu}{" "}
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>{copy.dropdown.workspace}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>
-                {copy.dropdown.newPage} <DropdownMenuShortcut>⌘N</DropdownMenuShortcut>
-              </DropdownMenuItem>
-              <DropdownMenuItem>{copy.dropdown.duplicate}</DropdownMenuItem>
-              <DropdownMenuCheckboxItem checked={showDepthGrid} onCheckedChange={setShowDepthGrid}>
-                {copy.dropdown.showDepthGrid}
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>{copy.dropdown.theme}</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuRadioGroup value={dropdownTheme} onValueChange={setDropdownTheme}>
-                    <DropdownMenuRadioItem value="light">
-                      {copy.dropdown.light}
-                    </DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="dark">{copy.dropdown.dark}</DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem value="system">
-                      {copy.dropdown.system}
-                    </DropdownMenuRadioItem>
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive">
-                {copy.dropdown.deleteWorkspace}
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="grid min-w-0 justify-items-center gap-3">
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="soft" />}>
+              {copy.dropdown.workspaceMenu}{" "}
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>{copy.dropdown.workspace}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => setPages((items) => [...items, copy.dropdown.newPage])}
+                >
+                  {copy.dropdown.newPage}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() =>
+                    setPages((items) => [
+                      ...items,
+                      (items.at(-1) ?? copy.dropdown.workspace) + " · " + copy.dropdown.duplicate,
+                    ])
+                  }
+                >
+                  {copy.dropdown.duplicate}
+                </DropdownMenuItem>
+                <DropdownMenuCheckboxItem
+                  checked={showDepthGrid}
+                  onCheckedChange={setShowDepthGrid}
+                >
+                  {copy.dropdown.showDepthGrid}
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>{copy.dropdown.theme}</DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    <DropdownMenuRadioGroup value={dropdownTheme} onValueChange={setDropdownTheme}>
+                      <DropdownMenuRadioItem value="light">
+                        {copy.dropdown.light}
+                      </DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="dark">
+                        {copy.dropdown.dark}
+                      </DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="system">
+                        {copy.dropdown.system}
+                      </DropdownMenuRadioItem>
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => setPages([])}
+                  disabled={pages.length === 0}
+                >
+                  {copy.dropdown.resetWorkspace}
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <output className="text-sm text-[var(--muted-foreground)]" aria-live="polite">
+            {pages.length ? pages[pages.length - 1] : copy.dropdown.workspace} · {pages.length + 1}
+          </output>
+        </div>
       );
 
     case "input":

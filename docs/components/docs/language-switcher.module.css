@@ -1,3 +1,56 @@
+/* Only the native language labels use these two families. Keep the matching
+   upstream WOFF2 subsets, without sending all of their unicode-range tables. */
+@font-face {
+  font-family: "Pretendard JP Variable";
+  font-display: swap;
+  font-weight: 45 920;
+  src: url("pretendard-jp/dist/web/variable/woff2-dynamic-subset/PretendardJPVariable.subset.117.woff2")
+    format("woff2");
+  unicode-range: U+65E5;
+}
+
+@font-face {
+  font-family: "Pretendard JP Variable";
+  font-display: swap;
+  font-weight: 45 920;
+  src: url("pretendard-jp/dist/web/variable/woff2-dynamic-subset/PretendardJPVariable.subset.116.woff2")
+    format("woff2");
+  unicode-range: U+672C;
+}
+
+@font-face {
+  font-family: "Pretendard JP Variable";
+  font-display: swap;
+  font-weight: 45 920;
+  src: url("pretendard-jp/dist/web/variable/woff2-dynamic-subset/PretendardJPVariable.subset.112.woff2")
+    format("woff2");
+  unicode-range: U+8A9E;
+}
+
+@font-face {
+  font-family: "Noto Sans SC";
+  font-display: swap;
+  font-weight: 500;
+  src: url("@fontsource/noto-sans-sc/files/noto-sans-sc-117-500-normal.woff2") format("woff2");
+  unicode-range: U+7B80;
+}
+
+@font-face {
+  font-family: "Noto Sans SC";
+  font-display: swap;
+  font-weight: 500;
+  src: url("@fontsource/noto-sans-sc/files/noto-sans-sc-118-500-normal.woff2") format("woff2");
+  unicode-range: U+4F53, U+6587;
+}
+
+@font-face {
+  font-family: "Noto Sans SC";
+  font-display: swap;
+  font-weight: 500;
+  src: url("@fontsource/noto-sans-sc/files/noto-sans-sc-119-500-normal.woff2") format("woff2");
+  unicode-range: U+4E2D;
+}
+
 .switcher {
   position: relative;
   color: var(--foreground);

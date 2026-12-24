@@ -49,7 +49,11 @@ export class PreviewBoundary extends Component<
     return (
       <Suspense
         fallback={
-          <p role="status" className="text-sm text-[var(--muted-foreground)]">
+          <p
+            data-preview-loading=""
+            role="status"
+            className="text-sm text-[var(--muted-foreground)]"
+          >
             {t.loading}
           </p>
         }
