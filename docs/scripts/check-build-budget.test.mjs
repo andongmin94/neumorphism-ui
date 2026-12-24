@@ -4,7 +4,11 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
-import { enforceBudgets, initialAssets, measureBuild } from "./check-build-budget.mjs";
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { site } from "./release-catalog.mjs";
+import { checkAssets, enforceBudgets, initialAssets, measureBuild } from "./check-build-budget.mjs";
 
 test("initial assets include entry scripts, modulepreloads and CSS once, excluding inline examples", () => {
   const assets = initialAssets(
@@ -49,10 +53,10 @@ test("external, missing and escaping initial assets cannot silently bypass the b
 });
 
 test("the compressed per-page sum is measured from emitted bytes and enforced at its boundary", (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "neumorphism-budget-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "registry-budget-"));
   t.after(() => {
     assert.equal(path.dirname(root), path.resolve(os.tmpdir()));
-    assert.match(path.basename(root), /^neumorphism-budget-/);
+    assert.match(path.basename(root), /^registry-budget-/);
     fs.rmSync(root, { recursive: true, force: true });
   });
   fs.mkdirSync(path.join(root, "en"));
@@ -86,4 +90,52 @@ test("the compressed per-page sum is measured from emitted bytes and enforced at
   );
   fs.unlinkSync(path.join(root, "assets/shared.js"));
   assert.throws(() => measureBuild(root, ["/en"]), /ENOENT/);
+});
+
+test("the CLI rejects excessive aggregate transfer even when each asset fits", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "registry-transfer-"));
+  t.after(() => {
+    assert.equal(path.dirname(root), path.resolve(os.tmpdir()));
+    assert.match(path.basename(root), /^registry-transfer-/);
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  const directory = path.join(root, "dist/public");
+  const assets = path.join(directory, "assets");
+  fs.mkdirSync(assets, { recursive: true });
+  for (const name of ["one", "two"]) {
+    fs.writeFileSync(
+      path.join(assets, name + ".js"),
+      "/*" + randomBytes(160_000).toString("base64") + "*/",
+    );
+  }
+  fs.writeFileSync(path.join(assets, "font.woff2"), "font");
+  fs.writeFileSync(path.join(assets, "app.css"), "html{}");
+  for (const route of Object.keys(site.budget.initialKiB)) {
+    const target = path.join(directory, route);
+    fs.mkdirSync(target, { recursive: true });
+    fs.writeFileSync(
+      path.join(target, "index.html"),
+      '<link rel="modulepreload" href="/assets/one.js"><link rel="modulepreload" href="/assets/two.js"><link rel="stylesheet" href="/assets/app.css">',
+    );
+  }
+  checkAssets(directory);
+  const script = fileURLToPath(new URL("./check-build-budget.mjs", import.meta.url));
+  assert.throws(
+    () => execFileSync(process.execPath, [script], { cwd: root, stdio: "pipe" }),
+    /javascript: .*KiB gzip >/,
+  );
+  for (const [filename, size, error] of [
+    ["legacy.woff", 10, /woff2/],
+    ["chunk.mjs", 500001, /500 kB/],
+    ["extra.woff2", 512 * 1024 + 1, /512 KiB/],
+    ["chunk.css", 384 * 1024 + 1, /384 KiB/],
+  ]) {
+    const file = path.join(assets, filename);
+    fs.writeFileSync(file, Buffer.alloc(size));
+    assert.throws(() => checkAssets(directory), error);
+    fs.unlinkSync(file);
+  }
+  for (const name of ["first.css", "second.css"])
+    fs.writeFileSync(path.join(assets, name), Buffer.alloc(260 * 1024));
+  assert.throws(() => checkAssets(directory), /total CSS/);
 });

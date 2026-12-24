@@ -183,7 +183,9 @@ function LinkHub({ profile, links, contactEmail, locale = "en", className }: Lin
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{link.title}</span>
                 {link.detail ? (
-                  <span className="mt-1 block text-xs leading-5 opacity-70">{link.detail}</span>
+                  <span className="mt-1 block text-xs leading-5 text-[var(--muted-foreground)]">
+                    {link.detail}
+                  </span>
                 ) : null}
                 {link.external ? <span className="sr-only">{t.newTab}</span> : null}
               </span>

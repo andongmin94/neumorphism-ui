@@ -1,4 +1,13 @@
 {
+  "budget": {
+    "totalCssKiB": 512,
+    "initialKiB": {
+      "/en": { "javascript": 280, "stylesheet": 145 },
+      "/en/components/button": { "javascript": 340, "stylesheet": 145 },
+      "/en/customize": { "javascript": 300, "stylesheet": 145 },
+      "/en/templates/cms": { "javascript": 530, "stylesheet": 145 }
+    }
+  },
   "home": "/en",
   "component": "/en/components/{slug}",
   "chart": "/en/charts",

@@ -90,8 +90,8 @@ export function ChartContainer({
           </ResponsiveContainer>
         </div>
       )}
-      <details className="min-w-0 border-t border-[var(--border)] pt-4">
-        <summary className="cursor-pointer rounded text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]">
+      <details className="min-w-0 border-t border-[var(--border)] pt-1">
+        <summary className="min-h-11 cursor-pointer rounded py-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]">
           {tableLabel}
         </summary>
         <div

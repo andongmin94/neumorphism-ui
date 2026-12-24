@@ -91,19 +91,22 @@ export function Portfolio({ profile, projects, locale = "en", className }: Portf
       data-slot="portfolio"
       className={cn("mx-auto w-full max-w-4xl text-[var(--foreground)]", className)}
     >
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] py-4">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 border-b border-[var(--border)] py-1">
         <a
           href="#portfolio-top"
-          className="rounded-md text-sm font-semibold no-underline outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+          className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold no-underline outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
         >
           {profile.name}
         </a>
         <nav aria-label={t.contact} className="flex items-center gap-4 text-sm">
-          <a href="#portfolio-work" className="hover:underline">
+          <a href="#portfolio-work" className="inline-flex min-h-11 items-center hover:underline">
             {t.work}
           </a>
           {hasContact && (
-            <a href="#portfolio-contact" className="hover:underline">
+            <a
+              href="#portfolio-contact"
+              className="inline-flex min-h-11 items-center hover:underline"
+            >
               {t.contact}
             </a>
           )}

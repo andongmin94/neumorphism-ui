@@ -5292,9 +5292,12 @@ body {
 }
 
 .component-doc-quicknav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 5px 8px;
   color: var(--foreground-soft);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   text-decoration: none;
 }
 

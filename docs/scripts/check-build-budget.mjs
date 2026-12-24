@@ -1,22 +1,44 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const docsRoot = fileURLToPath(new URL("../", import.meta.url));
-const origin = "https://neumorphism-ui.andongmin.com";
-const kibibyte = 1024;
+import { dist, index, site } from "./release-catalog.mjs";
 
-// Fumapress 2 baseline JS gzip KiB: 254.9 / 308.4 / 270.0 / 480.1; CSS: 124.6–126.0.
-// Its public client entry includes the shared docs layout. Keep about 10% room
-// above the measured runtime without counting lazy syntax grammars.
-export const pageBudgets = {
-  "/en": { javascript: 280 * kibibyte, stylesheet: 145 * kibibyte },
-  "/en/components/button": { javascript: 340 * kibibyte, stylesheet: 145 * kibibyte },
-  "/en/customize": { javascript: 300 * kibibyte, stylesheet: 145 * kibibyte },
-  "/en/templates/cms": { javascript: 530 * kibibyte, stylesheet: 145 * kibibyte },
-};
+const origin = index.homepage;
+const kibibyte = 1024;
+const pageBudgets = Object.fromEntries(
+  Object.entries(site.budget.initialKiB).map(([route, { javascript, stylesheet }]) => [
+    route,
+    { javascript: javascript * kibibyte, stylesheet: stylesheet * kibibyte },
+  ]),
+);
+
+export function checkAssets(directory) {
+  const assets = path.join(directory, "assets");
+  const files = fs.readdirSync(assets, { recursive: true });
+  let css = 0;
+  let fonts = 0;
+  for (const name of files) {
+    if (!/\.(m?js|css|woff2?|otf|ttf|eot)$/i.test(name)) continue;
+    const bytes = fs.statSync(path.join(assets, name)).size;
+    const size = name + " is " + bytes + " bytes";
+    assert.ok(bytes > 0, size);
+    if (/\.m?js$/i.test(name)) {
+      assert.ok(bytes <= 500_000, size + " (limit 500 kB)");
+    } else if (/\.css$/i.test(name)) {
+      assert.ok(bytes <= 384 * kibibyte, size + " (limit 384 KiB)");
+      css += bytes;
+    } else {
+      assert.match(name, /\.woff2$/i);
+      assert.ok(bytes <= 512 * kibibyte, size + " (limit 512 KiB)");
+      fonts++;
+    }
+  }
+  assert.ok(fonts > 0, "missing production fonts");
+  assert.ok(css > 0 && css <= site.budget.totalCssKiB * kibibyte, "total CSS: " + css + " bytes");
+}
 
 export function initialAssets(html, route) {
   // Inline data and commented examples must not become imaginary requests.
@@ -69,10 +91,7 @@ export function initialAssets(html, route) {
   return assets;
 }
 
-export function measureBuild(
-  directory = path.join(docsRoot, "dist/public"),
-  routes = Object.keys(pageBudgets),
-) {
+export function measureBuild(directory = dist, routes = Object.keys(pageBudgets)) {
   const root = path.resolve(directory);
   const cache = new Map();
   function measure(asset) {
@@ -89,7 +108,7 @@ export function measureBuild(
     return cache.get(asset);
   }
   return routes.map((route) => {
-    assert.match(route, /^\/[a-z0-9/-]+$/, `Invalid route: ${route}`);
+    assert.match(route, /^\/[a-z0-9/-]*$/, `Invalid route: ${route}`);
     const html = fs.readFileSync(path.join(root, route, "index.html"), "utf8");
     const assets = initialAssets(html, route);
     const totals = Object.fromEntries(
@@ -129,7 +148,9 @@ export function enforceBudgets(pages, budgets = pageBudgets) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const pages = measureBuild();
+  const directory = path.resolve("dist/public");
+  checkAssets(directory);
+  const pages = measureBuild(directory);
   console.log(
     JSON.stringify(
       pages.map((page) => ({
