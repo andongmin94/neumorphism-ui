@@ -11,8 +11,8 @@ const server = await createServer({
     dedupe: ["react", "react-dom"],
     alias: {
       "@/components/ui": source + "components/ui",
-      "@/lib/utils": source + "lib/utils.ts",
-      "@/hooks/use-mobile": source + "hooks/use-mobile.ts",
+      "@/lib": source + "lib",
+      "@/hooks": source + "hooks",
       "@/material-theme": source + "theme.ts",
     },
   },

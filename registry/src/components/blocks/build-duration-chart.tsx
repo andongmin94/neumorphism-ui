@@ -115,6 +115,7 @@ export function BuildDurationChart({
 }) {
   const t = copy[locale];
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const savedSeconds = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
   const [series, setSeries] = React.useState<"both" | "cold" | "cached">("both");
   const coldMean = data.length
     ? data.reduce((sum, row) => sum + row.coldSeconds, 0) / data.length
@@ -167,7 +168,7 @@ export function BuildDurationChart({
                 <th scope="row">{row.label}</th>
                 <td>{row.coldSeconds}</td>
                 <td>{row.cachedSeconds}</td>
-                <td>{row.coldSeconds - row.cachedSeconds}</td>
+                <td>{savedSeconds.format(row.coldSeconds - row.cachedSeconds)}</td>
               </tr>
             ))}
           </tbody>

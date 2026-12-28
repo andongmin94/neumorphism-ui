@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { prepareCheckedChange, commitCheckedChange } from "@/lib/checked-change";
 
 type CheckedState = boolean | "indeterminate";
 
@@ -23,6 +24,8 @@ function Checkbox({
   disabled,
   onChange,
   onCheckedChange,
+  onClickCapture,
+  readOnly,
   ref,
   ...props
 }: CheckboxProps) {
@@ -66,9 +69,19 @@ function Checkbox({
         defaultChecked={checked === undefined ? defaultChecked : undefined}
         disabled={disabled}
         aria-checked={isIndeterminate ? "mixed" : undefined}
+        readOnly={readOnly}
+        aria-readonly={readOnly || undefined}
+        onClickCapture={(event) => {
+          onClickCapture?.(event);
+          if (readOnly) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          prepareCheckedChange(event);
+        }}
         onChange={(event) => {
-          onChange?.(event);
-          onCheckedChange?.(event.currentTarget.checked);
+          if (readOnly || !commitCheckedChange(event, onChange, onCheckedChange)) return;
 
           if (isIndeterminate) {
             event.currentTarget.indeterminate = true;

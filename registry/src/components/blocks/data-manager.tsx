@@ -682,7 +682,13 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
               </SelectItem>
             ))}
           </Select>
-          <Button disabled={pending || (!search && !filters.length)} onClick={reset}>
+          <Button
+            disabled={pending || (!search && !filters.length)}
+            onClick={() => {
+              reset();
+              searchField.current?.focus();
+            }}
+          >
             {t.reset}
           </Button>
         </div>

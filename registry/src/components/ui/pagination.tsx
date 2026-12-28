@@ -44,14 +44,28 @@ type PaginationLinkProps = React.ComponentProps<"a"> & {
   isActive?: boolean;
 };
 
-function PaginationLink({ className, isActive = false, ...props }: PaginationLinkProps) {
+function PaginationLink({
+  className,
+  isActive = false,
+  "aria-disabled": ariaDisabled,
+  href,
+  onClick,
+  tabIndex,
+  ...props
+}: PaginationLinkProps) {
+  const disabled = ariaDisabled === true || ariaDisabled === "true";
   return (
     <a
+      aria-disabled={ariaDisabled}
+      role={disabled ? "link" : undefined}
+      href={disabled ? undefined : href}
+      onClick={disabled ? undefined : onClick}
+      tabIndex={disabled ? -1 : tabIndex}
       aria-current={isActive ? "page" : undefined}
       data-slot="pagination-link"
       data-active={isActive || undefined}
       className={cn(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--neu-radius-control)] border text-sm font-semibold leading-5 tabular-nums aria-disabled:opacity-40 aria-disabled:shadow-none outline-none transition-[box-shadow,color,background-color] duration-[var(--neu-duration)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-[var(--ring)]",
+        "inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--neu-radius-control)] border text-sm font-semibold leading-5 tabular-nums aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:shadow-none outline-none transition-[box-shadow,color,background-color] duration-[var(--neu-duration)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-[var(--ring)]",
         isActive
           ? "border-transparent bg-[var(--neu-surface)] text-[var(--neu-accent-ink)] [box-shadow:var(--neu-shadow-raised-sm)]"
           : "border-transparent bg-transparent text-[var(--foreground)] hover:bg-[var(--neu-surface)] hover:[box-shadow:var(--neu-shadow-inset-sm)]",

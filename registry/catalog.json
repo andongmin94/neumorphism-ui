@@ -51,6 +51,32 @@
       ]
     },
     {
+      "name": "use-form-reset",
+      "title": "Form reset",
+      "description": "Restore uncontrolled form controls on native form reset.",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "src/hooks/use-form-reset.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-form-reset.ts"
+        }
+      ]
+    },
+    {
+      "name": "checked-change",
+      "title": "Checked change",
+      "description": "Apply checkbox and switch changes only after a click is accepted.",
+      "type": "registry:lib",
+      "files": [
+        {
+          "path": "src/lib/checked-change.ts",
+          "type": "registry:lib",
+          "target": "@lib/checked-change.ts"
+        }
+      ]
+    },
+    {
       "name": "button",
       "title": "Button",
       "description": "A tactile neumorphic button with raised and pressed states.",
@@ -215,7 +241,8 @@
       "description": "A controlled or uncontrolled checkbox with indeterminate support.",
       "type": "registry:ui",
       "registryDependencies": [
-        "@neumorphism-ui/utils"
+        "@neumorphism-ui/utils",
+        "@neumorphism-ui/checked-change"
       ],
       "files": [
         {
@@ -392,7 +419,8 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "@neumorphism-ui/utils"
+        "@neumorphism-ui/utils",
+        "@neumorphism-ui/use-form-reset"
       ],
       "files": [
         {
@@ -407,7 +435,8 @@
       "description": "A controlled or uncontrolled switch with clear pressed depth.",
       "type": "registry:ui",
       "registryDependencies": [
-        "@neumorphism-ui/utils"
+        "@neumorphism-ui/utils",
+        "@neumorphism-ui/checked-change"
       ],
       "files": [
         {
@@ -741,7 +770,8 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "@neumorphism-ui/utils"
+        "@neumorphism-ui/utils",
+        "@neumorphism-ui/use-form-reset"
       ],
       "files": [
         {
@@ -783,7 +813,8 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "@neumorphism-ui/utils"
+        "@neumorphism-ui/utils",
+        "@neumorphism-ui/use-form-reset"
       ],
       "files": [
         {
@@ -1170,7 +1201,8 @@
         "input-otp"
       ],
       "registryDependencies": [
-        "@neumorphism-ui/utils"
+        "@neumorphism-ui/utils",
+        "@neumorphism-ui/use-form-reset"
       ],
       "files": [
         {

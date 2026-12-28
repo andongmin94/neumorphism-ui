@@ -133,6 +133,7 @@ const copy = {
 
 export default function DataTableExample({ locale = "en" }: { locale?: keyof typeof copy }) {
   const text = copy[locale];
+  const searchField = React.useRef<HTMLInputElement>(null);
   const columns = React.useMemo<ColumnDef<typeof features, Project>[]>(
     () => [
       {
@@ -198,6 +199,7 @@ export default function DataTableExample({ locale = "en" }: { locale?: keyof typ
       <DataTable table={table} caption={text.caption} emptyMessage={text.empty}>
         <div className="flex flex-wrap items-center gap-3">
           <Input
+            ref={searchField}
             aria-label={text.search}
             placeholder={text.search}
             className="min-w-0 flex-1 basis-44"
@@ -231,7 +233,10 @@ export default function DataTableExample({ locale = "en" }: { locale?: keyof typ
           variant="ghost"
           size="sm"
           disabled={!table.getSelectedRowModel().rows.length}
-          onClick={() => table.resetRowSelection()}
+          onClick={() => {
+            table.resetRowSelection();
+            searchField.current?.focus();
+          }}
         >
           {text.clear}
         </Button>

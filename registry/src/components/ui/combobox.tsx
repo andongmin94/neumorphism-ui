@@ -1,10 +1,21 @@
 "use client";
 
+import { useFormReset } from "@/hooks/use-form-reset";
+
 import { Combobox as Primitive } from "@base-ui/react/combobox";
 import { useDirection } from "@base-ui/react/direction-provider";
 import { mergeClassName } from "@/lib/utils";
 
-const Combobox = Primitive.Root;
+function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>(
+  props: Primitive.Root.Props<Value, Multiple, Item>,
+) {
+  const reset = useFormReset<HTMLInputElement>(
+    props.value !== undefined || props.inputValue !== undefined,
+    props.inputRef,
+    props.form,
+  );
+  return <Primitive.Root<Value, Multiple, Item> key={reset.key} {...props} inputRef={reset.ref} />;
+}
 const ComboboxTrigger = Primitive.Trigger;
 const ComboboxValue = Primitive.Value;
 const ComboboxClear = Primitive.Clear;

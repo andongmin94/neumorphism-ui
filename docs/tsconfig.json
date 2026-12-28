@@ -21,6 +21,7 @@
       "@neumorphism-ui/registry/analytics-model": ["./src/registry/lib/analytics-model.ts"],
       "@neumorphism-ui/registry/analytics-copy": ["./src/registry/lib/analytics-copy.ts"],
       "@neumorphism-ui/registry/utils": ["./src/registry/lib/utils.ts"],
+      "@/lib/checked-change": ["./src/registry/lib/checked-change.ts"],
       "@/lib/utils": ["./src/registry/lib/utils.ts"],
       "@/components/ui/*": ["./src/registry/components/ui/*"],
       "@/components/blocks/*": ["./src/registry/components/blocks/*"],

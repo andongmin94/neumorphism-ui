@@ -32,6 +32,7 @@ export function AnalyticsDashboard({
   locale = "en",
   currency = "USD",
 }: AnalyticsDashboardProps) {
+  const periodField = React.useRef<HTMLSelectElement>(null);
   const [days, setDays] = React.useState(14);
   const [channel, setChannel] = React.useState<string | undefined>();
   const t = analyticsCopy[locale];
@@ -103,7 +104,11 @@ export function AnalyticsDashboard({
       <div className="flex flex-wrap items-end gap-4 rounded-[var(--neu-radius-surface)] bg-transparent py-4 shadow-none">
         <label className="grid min-w-36 flex-1 gap-2 text-xs font-medium">
           {t.period}
-          <Select value={days} onChange={(event) => setDays(Number(event.target.value))}>
+          <Select
+            ref={periodField}
+            value={days}
+            onChange={(event) => setDays(Number(event.target.value))}
+          >
             {[7, 14, 30].map((value) => (
               <SelectItem key={value} value={value}>
                 {value} {t.days}
@@ -135,6 +140,7 @@ export function AnalyticsDashboard({
           onClick={() => {
             setDays(14);
             setChannel(undefined);
+            periodField.current?.focus();
           }}
           disabled={days === 14 && channel === undefined}
         >

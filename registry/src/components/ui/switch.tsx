@@ -3,13 +3,22 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { prepareCheckedChange, commitCheckedChange } from "@/lib/checked-change";
 
 interface SwitchProps extends Omit<React.ComponentProps<"input">, "onChange" | "size" | "type"> {
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
   onCheckedChange?: (checked: boolean) => void;
 }
 
-function Switch({ className, disabled, onChange, onCheckedChange, ...props }: SwitchProps) {
+function Switch({
+  className,
+  disabled,
+  onChange,
+  onCheckedChange,
+  onClickCapture,
+  readOnly,
+  ...props
+}: SwitchProps) {
   return (
     <span
       data-slot="switch-root"
@@ -21,9 +30,19 @@ function Switch({ className, disabled, onChange, onCheckedChange, ...props }: Sw
         data-slot="switch"
         className="peer absolute inset-x-0 -inset-y-2.5 z-10 m-0 h-11 w-full cursor-pointer appearance-none rounded-full opacity-0 disabled:cursor-not-allowed"
         disabled={disabled}
+        readOnly={readOnly}
+        aria-readonly={readOnly || undefined}
+        onClickCapture={(event) => {
+          onClickCapture?.(event);
+          if (readOnly) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          prepareCheckedChange(event);
+        }}
         onChange={(event) => {
-          onChange?.(event);
-          onCheckedChange?.(event.currentTarget.checked);
+          if (readOnly || !commitCheckedChange(event, onChange, onCheckedChange)) return;
         }}
         {...props}
       />
