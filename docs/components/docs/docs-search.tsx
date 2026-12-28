@@ -3,9 +3,11 @@
 import * as React from "react";
 import { useRouter } from "fumapress/client";
 import { localeHref } from "@/i18n/config";
-import { useLocale, type ComponentCatalogGroup } from "@/i18n/locale-provider";
+import { useLocale } from "@/i18n/locale-provider";
 import { formatMessage } from "@/i18n/messages";
 import { getReferenceSearchEntries } from "@/i18n/reference-search-copy";
+import type { ComponentDoc } from "./component-docs-data";
+import { useHydrated } from "./preview-controls";
 import { templateCopy } from "./template-copy";
 import {
   Dialog,
@@ -31,26 +33,34 @@ const referenceCopy = {
     charts: "차트",
     chartKeywords: "Recharts 매출 전환율 운영 지표 CSV",
     navigate: "탐색",
+    retry: "상세 검색을 사용할 수 없습니다. 다시 시도",
   },
   en: {
     search: "Search",
     charts: "Charts",
     chartKeywords: "Recharts revenue conversion operational charts CSV",
     navigate: "Navigate",
+    retry: "Detailed search unavailable. Retry",
   },
   ja: {
     search: "検索",
     charts: "チャート",
     chartKeywords: "Recharts 売上 転換率 運用 指標 CSV",
     navigate: "移動",
+    retry: "詳細検索を利用できません。再試行",
   },
   zh: {
     search: "搜索",
     charts: "图表",
     chartKeywords: "Recharts 收入 转化率 运营 指标 CSV",
     navigate: "导航",
+    retry: "详细搜索不可用。重试",
   },
 } as const;
+
+type SearchDetails = Pick<ComponentDoc, "description" | "accessibility"> & {
+  props: Pick<ComponentDoc["props"][number], "name" | "description">[];
+};
 
 type SearchEntry = {
   href: string;
@@ -58,7 +68,7 @@ type SearchEntry = {
   title: string;
   summary: string;
   category: string;
-  search?: ComponentCatalogGroup["items"][number]["search"];
+  search?: SearchDetails;
 };
 
 function SearchIcon() {
@@ -84,9 +94,30 @@ export function DocsSearch() {
   const { componentDocGroups, locale, messages } = useLocale();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
-  const [ready, setReady] = React.useState(false);
+  const ready = useHydrated();
   const selectedResult = React.useRef(false);
-  React.useEffect(() => setReady(true), []);
+  const previousField = React.useRef<HTMLElement | null>(null);
+  const [index, setIndex] = React.useState<{
+    locale: string;
+    items: Record<string, SearchDetails>;
+  }>();
+  const [failed, setFailed] = React.useState(false);
+  const details = index?.locale === locale ? index.items : undefined;
+
+  React.useEffect(() => {
+    if (!open || details || failed) return;
+    const controller = new AbortController();
+    void fetch(`/search/${locale}/components.json`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(response.statusText);
+        return response.json();
+      })
+      .then((items) => setIndex({ locale, items }))
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, [open, locale, details, failed]);
   const copy = referenceCopy[locale];
   const templates = templateCopy[locale];
   const entries = React.useMemo<SearchEntry[]>(() => {
@@ -97,7 +128,7 @@ export function DocsSearch() {
         title: item.title,
         summary: item.summary,
         category: category.label,
-        search: item.search,
+        search: details?.[item.slug],
       })),
     );
     const referencePages = getReferenceSearchEntries(locale);
@@ -181,10 +212,19 @@ export function DocsSearch() {
       ...screens,
       ...referenceSections,
     ];
-  }, [componentDocGroups, locale, messages, copy, templates]);
+  }, [componentDocGroups, locale, messages, copy, templates, details]);
 
   const handleOpenChange = React.useCallback((value: boolean) => {
-    if (value) selectedResult.current = false;
+    if (value) {
+      selectedResult.current = false;
+      setFailed(false);
+      const active = document.activeElement;
+      previousField.current =
+        active instanceof HTMLElement &&
+        active.closest('[role="dialog"],[role="alertdialog"],dialog[open]')
+          ? active
+          : null;
+    }
     setOpen(value);
     if (!value) setQuery("");
   }, []);
@@ -309,7 +349,7 @@ export function DocsSearch() {
         className={`docs-search-dialog ${styles.dialog}`}
         showCloseButton={false}
         finalFocus={() => {
-          if (!selectedResult.current) return true;
+          if (!selectedResult.current) return previousField.current ?? true;
           // Focus the persistent main landmark after the dialog releases focus,
           // without moving the router's scroll position for section results.
           queueMicrotask(() =>
@@ -367,6 +407,20 @@ export function DocsSearch() {
               ? formatMessage(messages.search.resultCount, { count: results.length })
               : messages.search.quickJump}
           </p>
+          {failed && (
+            <output className={styles.resultCount}>
+              <button
+                type="button"
+                className="underline"
+                onClick={(event) => {
+                  event.currentTarget.closest('[role="dialog"]')?.querySelector("input")?.focus();
+                  setFailed(false);
+                }}
+              >
+                {copy.retry}
+              </button>
+            </output>
+          )}
           <CommandList className={styles.list}>
             <CommandEmpty>{messages.search.empty}</CommandEmpty>
             {results.map((entry) => (

@@ -29,6 +29,25 @@ function manageComboboxTabOrder(portal: HTMLDivElement | null) {
   const controls =
     'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]';
 
+  function exclude(control: HTMLElement) {
+    if (control.tabIndex < 0 || control.matches(":disabled")) return;
+    previous.set(control, control.getAttribute("tabindex"));
+    control.tabIndex = -1;
+  }
+  function excludeTree(node: Node) {
+    if (!(node instanceof HTMLElement)) return;
+    exclude(node);
+    node.querySelectorAll<HTMLElement>(controls).forEach(exclude);
+  }
+
+  // Limit ongoing observation to the background regions hidden by Base UI.
+  const changes = new MutationObserver((records) => {
+    for (const { target, type, addedNodes } of records) {
+      if (!(target instanceof HTMLElement) || !target.closest('[aria-hidden="true"]')) continue;
+      if (type === "childList") addedNodes.forEach(excludeTree);
+      else exclude(target);
+    }
+  });
   const observer = new MutationObserver((records) => {
     for (const { target } of records) {
       if (
@@ -38,18 +57,19 @@ function manageComboboxTabOrder(portal: HTMLDivElement | null) {
         target.closest("[inert]")
       )
         continue;
-      for (const element of [target, ...target.querySelectorAll<HTMLElement>(controls)]) {
-        if (element.tabIndex < 0 || element.matches(":disabled") || previous.has(element)) continue;
-        previous.set(element, element.getAttribute("tabindex"));
-        element.tabIndex = -1;
-      }
+      excludeTree(target);
+      changes.observe(target, {
+        subtree: true,
+        childList: true,
+        attributeFilter: ["disabled", "tabindex", "href"],
+      });
     }
-    // Observe only the initial isolation pass, never later application updates.
-    if (previous.size) observer.disconnect();
+    observer.disconnect();
   });
   observer.observe(doc.body, { subtree: true, attributes: true, attributeFilter: ["aria-hidden"] });
   function restore() {
     observer.disconnect();
+    changes.disconnect();
     doc.removeEventListener("keydown", onKeyDown, true);
     for (const [element, value] of previous) {
       if (element.getAttribute("tabindex") !== "-1") continue;

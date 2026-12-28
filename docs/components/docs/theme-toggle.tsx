@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale } from "@/i18n/locale-provider";
+import { useHydrated } from "./preview-controls";
 
 type Theme = "light" | "dark";
 
@@ -13,6 +14,7 @@ function applyTheme(theme: Theme) {
 
 export function ThemeToggle() {
   const { messages } = useLocale();
+  const ready = useHydrated();
 
   function toggleTheme() {
     const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -28,6 +30,7 @@ export function ThemeToggle() {
     <button
       className="theme-toggle"
       type="button"
+      disabled={!ready}
       onClick={toggleTheme}
       aria-label={messages.common.toggleTheme}
     >
