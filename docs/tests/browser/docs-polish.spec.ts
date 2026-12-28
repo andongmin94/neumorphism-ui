@@ -313,6 +313,40 @@ test("search includes templates and recovers from an empty query result", async 
   await expect(dialog).toHaveCount(0);
 });
 
+test("late API results keep the selected option and Enter destination in sync", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/search/en/components.json", async (route) => {
+    await delayed;
+    await route.continue();
+  });
+  await page.goto("/en/components/button");
+  await page.locator(".docs-search-trigger").click();
+  const dialog = page.getByRole("dialog");
+  const input = dialog.getByRole("combobox");
+  const selected = dialog.getByRole("option", { selected: true });
+  try {
+    await input.fill("open");
+    await expect(selected).toHaveAttribute("data-href", "/en/docs/credits");
+  } finally {
+    release();
+  }
+  const target = "/en/components/dialog#api-reference";
+  await expect(dialog.getByRole("option").first()).toHaveAttribute("data-href", target);
+  await expect(selected).toHaveAttribute("data-href", target);
+  await expect(input).toHaveAttribute(
+    "aria-activedescendant",
+    (await selected.getAttribute("id")) as string,
+  );
+  await input.press("Enter");
+  await expect(page).toHaveURL(target);
+  await expect(page.locator("#api-reference")).toBeInViewport();
+});
+
 test("search ranks API properties and opens the matching documentation section", async ({
   page,
 }) => {

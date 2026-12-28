@@ -82,6 +82,30 @@ function CommandDialog({
   );
 }
 
+// cmdk can publish the previous option id while a filtered list is committing.
+// Keep the input linked to the option that cmdk actually selected.
+function syncActiveOption(wrapper: HTMLDivElement | null) {
+  const root = wrapper?.closest("[cmdk-root]");
+  const input = wrapper?.querySelector("input");
+  if (!root || !input) return;
+  const sync = () => {
+    const list = input.ownerDocument.getElementById(input.getAttribute("aria-controls") ?? "");
+    const selected = list?.querySelector('[role="option"][aria-selected="true"]');
+    const id = selected?.id ?? null;
+    if (input.getAttribute("aria-activedescendant") === id) return;
+    if (id) input.setAttribute("aria-activedescendant", id);
+    else input.removeAttribute("aria-activedescendant");
+  };
+  sync();
+  const observer = new MutationObserver(sync);
+  observer.observe(root, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ["aria-selected", "aria-activedescendant"],
+  });
+  return () => observer.disconnect();
+}
+
 function CommandInput({
   className,
   "aria-label": ariaLabel,
@@ -90,6 +114,7 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div
+      ref={syncActiveOption}
       data-slot="command-input-wrapper"
       className="m-2 mb-0 flex h-10 shrink-0 items-center gap-2 rounded-[var(--neu-radius-control)] border border-transparent bg-[var(--neu-surface)] px-3 [box-shadow:var(--neu-shadow-inset)] focus-within:outline-2 focus-within:outline-solid focus-within:outline-offset-1 focus-within:outline-[color:var(--ring)]"
     >

@@ -5964,7 +5964,7 @@ body {
   outline-offset: 4px;
 }
 
-.charts-gallery-page > section[id] {
+.charts-gallery-page [id^="chart-"] {
   scroll-margin-top: calc(var(--docs-header-height) + 24px);
 }
 

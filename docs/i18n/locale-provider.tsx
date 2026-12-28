@@ -21,6 +21,7 @@ export type ComponentCatalogGroup = {
 };
 
 type LocaleContextValue = {
+  blocks: readonly { name: string; title: string; chartTitle?: string }[];
   locale: Locale;
   messages: Messages;
   componentDocGroups: readonly ComponentCatalogGroup[];
@@ -30,11 +31,13 @@ const LocaleContext = React.createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({
   children,
+  blocks,
   componentDocGroups,
   locale,
   messages,
 }: {
   children: React.ReactNode;
+  blocks: LocaleContextValue["blocks"];
   componentDocGroups: readonly ComponentCatalogGroup[];
   locale: Locale;
   messages: Messages;
@@ -43,9 +46,10 @@ export function LocaleProvider({
     () => ({
       locale,
       messages,
+      blocks,
       componentDocGroups,
     }),
-    [componentDocGroups, locale, messages],
+    [blocks, componentDocGroups, locale, messages],
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;

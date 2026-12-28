@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useLocale } from "@/i18n/locale-provider";
+import { useHydrated } from "./preview-controls";
 import styles from "./copy-button.module.css";
 
 type CopyButtonProps = {
@@ -12,6 +13,7 @@ type CopyButtonProps = {
 
 export function CopyButton({ text, label }: CopyButtonProps) {
   const { messages } = useLocale();
+  const ready = useHydrated();
   const [result, setResult] = useState<{ text: string; status: "copied" | "failed" } | null>(null);
   const latestCopy = useRef<object | undefined>(undefined);
   const resetTimer = useRef<number | undefined>(undefined);
@@ -50,6 +52,7 @@ export function CopyButton({ text, label }: CopyButtonProps) {
       <button
         className="copy-button"
         type="button"
+        disabled={!ready}
         onClick={copy}
         aria-label={copied ? messages.common.copied : resolvedLabel}
       >

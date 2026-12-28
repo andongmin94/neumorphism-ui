@@ -68,6 +68,7 @@ type SearchEntry = {
   title: string;
   summary: string;
   category: string;
+  aliases?: string[];
   search?: SearchDetails;
 };
 
@@ -91,9 +92,10 @@ function SearchIcon() {
 
 export function DocsSearch() {
   const router = useRouter();
-  const { componentDocGroups, locale, messages } = useLocale();
+  const { blocks, componentDocGroups, locale, messages } = useLocale();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
+  const [selected, setSelected] = React.useState("");
   const ready = useHydrated();
   const selectedResult = React.useRef(false);
   const previousField = React.useRef<HTMLElement | null>(null);
@@ -148,6 +150,20 @@ export function DocsSearch() {
         category,
       })),
     );
+    const charts = blocks.flatMap(({ name, title, chartTitle }) =>
+      chartTitle
+        ? [
+            {
+              href: `${localeHref(locale, "/charts")}#${name}`,
+              key: name,
+              title: chartTitle,
+              aliases: [title],
+              summary: "",
+              category: copy.charts,
+            },
+          ]
+        : [],
+    );
     const screens = [
       ["dashboard", templates.dashboard, templates.dashboardBody],
       ["settings", templates.settings, templates.settingsBody],
@@ -160,6 +176,11 @@ export function DocsSearch() {
     ].map(([slug, title, summary]) => ({
       href: localeHref(locale, `/templates/${slug}`),
       key: `template-${slug}`,
+      aliases: blocks
+        .filter(
+          ({ name }) => name === (slug === "dashboard" ? "template-analytics" : `template-${slug}`),
+        )
+        .flatMap(({ name, title }) => [name, title]),
       title,
       summary,
       category: templates.title,
@@ -209,10 +230,11 @@ export function DocsSearch() {
       },
       ...reference,
       ...componentDocs,
+      ...charts,
       ...screens,
       ...referenceSections,
     ];
-  }, [componentDocGroups, locale, messages, copy, templates, details]);
+  }, [blocks, componentDocGroups, locale, messages, copy, templates, details]);
 
   const handleOpenChange = React.useCallback((value: boolean) => {
     if (value) {
@@ -226,7 +248,10 @@ export function DocsSearch() {
           : null;
     }
     setOpen(value);
-    if (!value) setQuery("");
+    if (!value) {
+      setQuery("");
+      setSelected("");
+    }
   }, []);
 
   React.useEffect(() => {
@@ -256,7 +281,7 @@ export function DocsSearch() {
     ? entries
         .flatMap((entry) => {
           const lower = (value: string) => value.toLocaleLowerCase(locale);
-          const names = [entry.title, entry.key].map(lower);
+          const names = [entry.title, entry.key, ...(entry.aliases ?? [])].map(lower);
           const nameScore = names.includes(normalized)
             ? 6
             : names.some((value) => value.includes(normalized))
@@ -365,6 +390,8 @@ export function DocsSearch() {
         <Command
           className={styles.palette}
           shouldFilter={false}
+          value={results.find((result) => result.key === selected)?.key ?? results[0]?.key ?? ""}
+          onValueChange={setSelected}
           loop
           onKeyDownCapture={(event) => {
             if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
@@ -384,7 +411,10 @@ export function DocsSearch() {
               aria-label={messages.search.label}
               placeholder={messages.search.placeholder}
               value={query}
-              onValueChange={setQuery}
+              onValueChange={(value) => {
+                setQuery(value);
+                setSelected("");
+              }}
               autoFocus
             />
             <DialogClose className={styles.close} aria-label={messages.search.close}>

@@ -3,6 +3,8 @@ import { robotsPlugin } from "fumapress/plugins/robots";
 import { sitemapPlugin } from "fumapress/plugins/sitemap";
 import { defineI18n } from "fumadocs-core/i18n";
 
+import { analyticsCopy } from "@neumorphism-ui/registry/analytics-copy";
+import registry from "@/public/r/registry.json";
 import { SiteShell } from "@/components/docs/site-shell";
 import { getThemeBootstrapScript } from "@/components/docs/theme-config";
 import { ThemePreference } from "@/components/docs/theme-preference";
@@ -10,6 +12,53 @@ import { defaultLocale, isLocale, locales, type Locale } from "@/i18n/config";
 import { LocaleProvider } from "@/i18n/locale-provider";
 import { getLocalizedComponentDocGroups } from "@/i18n/localized-component-docs";
 import { getMessages } from "@/i18n/messages";
+
+// Only send translated headings and registry names to the documentation shell.
+function searchBlocks(locale: Locale) {
+  const analytics = analyticsCopy[locale];
+  const titles: Record<string, string> = {
+    "chart-revenue": analytics.revenueTitle,
+    "chart-channel": analytics.channelsTitle,
+    "chart-conversion": analytics.conversionTitle,
+    "chart-build-duration": {
+      en: "Build duration",
+      ko: "빌드 시간",
+      ja: "ビルド時間",
+      zh: "构建耗时",
+    }[locale],
+    "chart-service-latency": {
+      en: "Service latency",
+      ko: "서비스 지연 시간",
+      ja: "サービスの応答時間",
+      zh: "服务延迟",
+    }[locale],
+    "chart-release-activity": {
+      en: "Release activity",
+      ko: "릴리스 활동",
+      ja: "リリースの利用状況",
+      zh: "版本活动",
+    }[locale],
+    "chart-delivery-capacity": {
+      en: "Delivery capacity",
+      ko: "계획·완료 수량",
+      ja: "計画・完了件数",
+      zh: "计划与完成数量",
+    }[locale],
+    "chart-install-diagnostics": {
+      en: "Installation diagnostics",
+      ko: "설치 단계 진단",
+      ja: "インストール診断",
+      zh: "安装诊断",
+    }[locale],
+  };
+  return registry.items
+    .filter(({ type }) => type === "registry:block")
+    .map(({ name, title }) => ({
+      name,
+      title,
+      chartTitle: titles[name],
+    }));
+}
 
 const i18n = defineI18n({ languages: [...locales], defaultLanguage: defaultLocale });
 const translations = i18n.translations();
@@ -70,6 +119,7 @@ export default createPress({ files: [] }, { i18n, mode: "force-static" })
             </head>
             <body className="flex min-h-screen flex-col">
               <LocaleProvider
+                blocks={searchBlocks(locale)}
                 componentDocGroups={componentDocGroups}
                 locale={locale}
                 messages={messages}

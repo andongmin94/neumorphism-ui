@@ -28,10 +28,16 @@ export function ChartWorkbench({ locale }: { locale: AnalyticsLocale }) {
           </Select>
         </label>
       </div>
-      <RevenueChart data={data} locale={locale} />
+      <div className="min-w-0" id="chart-revenue">
+        <RevenueChart data={data} locale={locale} />
+      </div>
       <div className="grid min-w-0 gap-6 xl:grid-cols-2">
-        <ChannelChart data={data} locale={locale} />
-        <ConversionChart data={data} locale={locale} />
+        <div className="min-w-0" id="chart-channel">
+          <ChannelChart data={data} locale={locale} />
+        </div>
+        <div className="min-w-0" id="chart-conversion">
+          <ConversionChart data={data} locale={locale} />
+        </div>
       </div>
       <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">{t.missing}</p>
     </div>

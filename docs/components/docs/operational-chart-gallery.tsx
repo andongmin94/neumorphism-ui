@@ -37,12 +37,22 @@ export function OperationalChartGallery({ locale }: { locale: Locale }) {
         <p className="max-w-3xl text-sm leading-relaxed text-[var(--muted-foreground)]">{t.body}</p>
       </header>
       <div className="grid min-w-0 gap-6 xl:grid-cols-2">
-        <BuildDurationExample locale={locale} />
-        <ServiceLatencyExample locale={locale} />
-        <ReleaseActivityExample locale={locale} />
-        <DeliveryCapacityExample locale={locale} />
+        <div className="min-w-0" id="chart-build-duration">
+          <BuildDurationExample locale={locale} />
+        </div>
+        <div className="min-w-0" id="chart-service-latency">
+          <ServiceLatencyExample locale={locale} />
+        </div>
+        <div className="min-w-0" id="chart-release-activity">
+          <ReleaseActivityExample locale={locale} />
+        </div>
+        <div className="min-w-0" id="chart-delivery-capacity">
+          <DeliveryCapacityExample locale={locale} />
+        </div>
       </div>
-      <InstallDiagnosticsExample locale={locale} />
+      <div className="min-w-0" id="chart-install-diagnostics">
+        <InstallDiagnosticsExample locale={locale} />
+      </div>
     </section>
   );
 }
