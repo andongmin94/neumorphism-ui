@@ -257,6 +257,8 @@ test("duration tables retain milliseconds without floating-point residue", async
   await expect(rows.last().locator("td").last()).toHaveText(/^0\.002(?: sec)?$/);
   await expect(rows.last()).toContainText("0.301");
   await expect(rows.last()).toContainText("0.299");
+  await expect(page.locator("body")).toContainText("0.3005 s");
+  await expect(page.locator("body")).toContainText("0.2495 s");
 });
 
 if (glass)

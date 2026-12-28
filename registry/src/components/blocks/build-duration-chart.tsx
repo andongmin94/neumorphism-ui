@@ -114,8 +114,10 @@ export function BuildDurationChart({
   locale?: keyof typeof copy;
 }) {
   const t = copy[locale];
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const savedSeconds = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
+  const fractional =
+    !Number.isInteger(budgetSeconds) ||
+    data.some((row) => !Number.isInteger(row.coldSeconds) || !Number.isInteger(row.cachedSeconds));
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: fractional ? 6 : 1 });
   const [series, setSeries] = React.useState<"both" | "cold" | "cached">("both");
   const coldMean = data.length
     ? data.reduce((sum, row) => sum + row.coldSeconds, 0) / data.length
@@ -168,7 +170,7 @@ export function BuildDurationChart({
                 <th scope="row">{row.label}</th>
                 <td>{row.coldSeconds}</td>
                 <td>{row.cachedSeconds}</td>
-                <td>{savedSeconds.format(row.coldSeconds - row.cachedSeconds)}</td>
+                <td>{number.format(row.coldSeconds - row.cachedSeconds)}</td>
               </tr>
             ))}
           </tbody>
