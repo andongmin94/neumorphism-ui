@@ -343,6 +343,7 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
   const [deleteIds, setDeleteIds] = React.useState<string[]>([]);
   const [discardOpen, setDiscardOpen] = React.useState(false);
   const [activity, setActivity] = React.useState<string[]>([]);
+  const searchField = React.useRef<HTMLInputElement>(null);
   const opener = React.useRef<HTMLButtonElement | null>(null);
   const deleteTrigger = React.useRef<HTMLButtonElement | null>(null);
   const saveButton = React.useRef<HTMLButtonElement>(null);
@@ -657,6 +658,7 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
         </div>
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem_auto]">
           <Input
+            ref={searchField}
             aria-label={t.search}
             placeholder={t.search}
             type="search"
@@ -719,7 +721,10 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
           if (!open) requestClose();
         }}
       >
-        <SheetContent finalFocus={opener} closeLabel={t.cancel}>
+        <SheetContent
+          finalFocus={() => (opener.current?.isConnected ? opener.current : searchField.current)}
+          closeLabel={t.cancel}
+        >
           <div className="grid gap-2">
             <SheetTitle>
               {draft && records.some((record) => record.id === draft.id) ? t.editTitle : t.newTitle}

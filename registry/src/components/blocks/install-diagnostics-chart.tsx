@@ -6,6 +6,37 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ChartContainer, chartCategoryTick, ChartTooltip } from "@/components/ui/chart";
 import { Select, SelectItem } from "@/components/ui/select";
 
+const chartRowKeys = new WeakSet<KeyboardEvent>();
+
+function navigateChartRows(event: React.KeyboardEvent<HTMLElement>) {
+  const { key, target, nativeEvent } = event;
+  if (
+    chartRowKeys.has(nativeEvent) ||
+    nativeEvent.isComposing ||
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey
+  )
+    return;
+  if (!(target instanceof Element && target.matches("svg.recharts-surface"))) return;
+  if (key !== "ArrowDown" && key !== "ArrowUp" && key !== "ArrowLeft" && key !== "ArrowRight")
+    return;
+
+  // Recharts advances to the next row with Left in its vertical layout.
+  // Keep its tooltip and screen reader behavior while matching the chart's visual direction.
+  const rechartsKey = key === "ArrowDown" || key === "ArrowRight" ? "ArrowLeft" : "ArrowRight";
+  const forwarded = new KeyboardEvent("keydown", {
+    key: rechartsKey,
+    bubbles: true,
+    cancelable: true,
+  });
+  chartRowKeys.add(forwarded);
+  event.preventDefault();
+  event.stopPropagation();
+  target.dispatchEvent(forwarded);
+}
+
 const copy = {
   en: {
     title: "Installation diagnostics",
@@ -100,6 +131,7 @@ export function InstallDiagnosticsChart({
 
   return (
     <ChartContainer
+      onKeyDownCapture={navigateChartRows}
       data-chart="install-diagnostics"
       title={t.title}
       description={t.description}

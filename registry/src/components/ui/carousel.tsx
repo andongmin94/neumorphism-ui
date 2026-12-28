@@ -203,6 +203,7 @@ function CarouselPrevious({
   variant = "soft",
   size = "icon",
   disabled,
+  "aria-disabled": ariaDisabled,
   onClick,
   ...props
 }: CarouselButtonProps) {
@@ -214,14 +215,19 @@ function CarouselPrevious({
       size={size}
       aria-label={label}
       className={cn(
-        "absolute z-10 size-10",
+        "absolute z-10 size-10 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:shadow-none",
         orientation === "horizontal"
           ? "start-2 top-1/2 -translate-y-1/2"
           : "top-2 left-1/2 -translate-x-1/2",
         className,
       )}
-      disabled={disabled || !canScrollPrev}
+      disabled={disabled}
+      aria-disabled={!canScrollPrev || ariaDisabled}
       onClick={(event) => {
+        if (!canScrollPrev || ariaDisabled === true || ariaDisabled === "true") {
+          event.preventDefault();
+          return;
+        }
         onClick?.(event);
         if (!event.defaultPrevented) scrollPrev();
       }}
@@ -252,6 +258,7 @@ function CarouselNext({
   variant = "soft",
   size = "icon",
   disabled,
+  "aria-disabled": ariaDisabled,
   onClick,
   ...props
 }: CarouselButtonProps) {
@@ -263,14 +270,19 @@ function CarouselNext({
       size={size}
       aria-label={label}
       className={cn(
-        "absolute z-10 size-10",
+        "absolute z-10 size-10 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:shadow-none",
         orientation === "horizontal"
           ? "end-2 top-1/2 -translate-y-1/2"
           : "bottom-2 left-1/2 -translate-x-1/2",
         className,
       )}
-      disabled={disabled || !canScrollNext}
+      disabled={disabled}
+      aria-disabled={!canScrollNext || ariaDisabled}
       onClick={(event) => {
+        if (!canScrollNext || ariaDisabled === true || ariaDisabled === "true") {
+          event.preventDefault();
+          return;
+        }
         onClick?.(event);
         if (!event.defaultPrevented) scrollNext();
       }}

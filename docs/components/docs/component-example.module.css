@@ -27,6 +27,10 @@
   box-shadow: none;
 }
 
+.preview[hidden] {
+  display: none;
+}
+
 .preview > [data-component-stage] {
   width: min(100%, 720px);
 }
