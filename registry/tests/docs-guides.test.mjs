@@ -131,7 +131,11 @@ test("documented showcase controls, variants and interaction props match their r
     "image-card",
     "marquee",
   ]);
-  for (const name of ["component-detail-preview", "expanded-component-preview"]) {
+  for (const name of [
+    "component-preview",
+    "component-detail-preview",
+    "expanded-component-preview",
+  ]) {
     const file = path.join(docsRoot, `components/docs/${name}.tsx`);
     const ast = ts.createSourceFile(
       file,
@@ -144,7 +148,9 @@ test("documented showcase controls, variants and interaction props match their r
       if (
         ts.isCaseClause(node) &&
         ts.isStringLiteral(node.expression) &&
-        (name === "component-detail-preview" || expanded.has(node.expression.text))
+        (name === "component-detail-preview" ||
+          (name === "component-preview" && node.expression.text === "button") ||
+          (name === "expanded-component-preview" && expanded.has(node.expression.text)))
       ) {
         actual.set(node.expression.text, { node, ast });
       }

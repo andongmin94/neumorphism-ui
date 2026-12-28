@@ -180,7 +180,7 @@ test("all localized Button snippets show the same variants, sizes and disabled s
     visit(ast);
     return result;
   }
-  const previewPath = path.join(root, "../docs/components/docs/component-detail-preview.tsx");
+  const previewPath = path.join(root, "../docs/components/docs/component-preview.tsx");
   const preview = ts.createSourceFile(
     previewPath,
     fs.readFileSync(previewPath, "utf8"),
