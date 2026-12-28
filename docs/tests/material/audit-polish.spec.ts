@@ -110,8 +110,11 @@ test("runtime regressions: long installation stages and millisecond values fit a
     .poll(() => tooltip.evaluate((node) => node.getBoundingClientRect().right))
     .toBeLessThanOrEqual(320);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await plot.press("ArrowLeft");
+  await plot.press("ArrowDown");
   await expect(tooltip).toContainText("0.001 s");
+  await plot.press("ArrowUp");
+  await expect(tooltip).toContainText(stage);
+  await expect(plot).toBeFocused();
 });
 
 test("runtime regressions: ChartLegend respects caller formatter and content", async ({ page }) => {
