@@ -185,6 +185,7 @@ function SettingsEditor({ initialValues, onSave, locale = "en" }: SettingsPanelP
   const [pending, setPending] = React.useState(false);
   const busy = React.useRef(false);
   const [failed, setFailed] = React.useState(false);
+  const nameField = React.useRef<HTMLInputElement>(null);
   const saveButton = React.useRef<HTMLButtonElement>(null);
   const saveError = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
@@ -206,6 +207,7 @@ function SettingsEditor({ initialValues, onSave, locale = "en" }: SettingsPanelP
     setDraft({ ...saved });
     setFailed(false);
     setRevision((value) => value + 1);
+    requestAnimationFrame(() => nameField.current?.focus());
   };
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -218,6 +220,9 @@ function SettingsEditor({ initialValues, onSave, locale = "en" }: SettingsPanelP
       await onSave(snapshot);
       setSaved(snapshot);
       setDraft(snapshot);
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) nameField.current?.focus();
+      });
       toast.add({ title: t.saved, description: t.savedBody, type: "success" });
     } catch {
       setFailed(true);
@@ -286,6 +291,7 @@ function SettingsEditor({ initialValues, onSave, locale = "en" }: SettingsPanelP
                 <FieldLabel>{t.name}</FieldLabel>
                 <FieldControl
                   render={<Input />}
+                  ref={nameField}
                   value={draft.displayName}
                   onValueChange={(value) => update("displayName", value)}
                   required

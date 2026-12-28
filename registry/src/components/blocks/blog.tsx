@@ -126,6 +126,25 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
 
   if (topic !== null && !topics.includes(topic)) setTopic(null);
 
+  // Keep the archive filters on its own history entry without changing the URL.
+  function rememberArchive() {
+    window.history.replaceState(
+      {
+        ...window.history.state,
+        blogArchive: { path: window.location.pathname, query, topic, sort },
+      },
+      "",
+    );
+  }
+
+  React.useEffect(() => {
+    const saved = window.history.state?.blogArchive;
+    if (saved?.path !== window.location.pathname) return;
+    setQuery(saved.query);
+    setTopic(saved.topic);
+    setSort(saved.sort);
+  }, []);
+
   const filteredPosts = React.useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     return posts
@@ -260,6 +279,7 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
                 <h3 className="text-xl font-semibold">
                   <a
                     href={postHref(basePath, post.slug)}
+                    onClick={rememberArchive}
                     className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
                   >
                     {post.title}

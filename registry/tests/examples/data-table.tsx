@@ -142,6 +142,7 @@ export default function DataTableExample({ locale = "en" }: { locale?: keyof typ
         header: ({ table }) => (
           <Checkbox
             aria-label={text.selectPage}
+            disabled={!table.getRowModel().rows.length}
             checked={
               table.getIsAllPageRowsSelected()
                 ? true

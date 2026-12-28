@@ -220,15 +220,21 @@ function DataTablePagination<
         </span>
         <Button
           size="sm"
-          disabled={!paginatedTable.getCanPreviousPage()}
-          onClick={() => paginatedTable.previousPage()}
+          aria-disabled={!paginatedTable.getCanPreviousPage()}
+          className="aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:shadow-none"
+          onClick={() => {
+            if (paginatedTable.getCanPreviousPage()) paginatedTable.previousPage();
+          }}
         >
           {labels.previous}
         </Button>
         <Button
           size="sm"
-          disabled={!paginatedTable.getCanNextPage()}
-          onClick={() => paginatedTable.nextPage()}
+          aria-disabled={!paginatedTable.getCanNextPage()}
+          className="aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:shadow-none"
+          onClick={() => {
+            if (paginatedTable.getCanNextPage()) paginatedTable.nextPage();
+          }}
         >
           {labels.next}
         </Button>

@@ -866,6 +866,18 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
             {t.confirm} ({deleteIds.length})
           </AlertDialogTitle>
           <AlertDialogDescription>{t.deleteHint}</AlertDialogDescription>
+          <ul
+            aria-label={t.records}
+            className="max-h-40 overflow-y-auto text-sm [overflow-wrap:anywhere]"
+          >
+            {records
+              .filter((record) => deleteIds.includes(record.id))
+              .map((record) => (
+                <li key={record.id}>
+                  {record.title} ({record.id})
+                </li>
+              ))}
+          </ul>
           {error}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>{t.cancel}</AlertDialogCancel>

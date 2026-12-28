@@ -192,24 +192,49 @@ export function CmsWorkspace({
   const [pending, setPending] = React.useState(false);
   const [failure, setFailure] = React.useState(false);
   const [feedback, setFeedback] = React.useState("");
+  const titleField = React.useRef<HTMLInputElement>(null);
+  const searchField = React.useRef<HTMLInputElement>(null);
   const saveButton = React.useRef<HTMLButtonElement>(null);
   React.useEffect(() => {
-    if (failure && document.activeElement === document.body) saveButton.current?.focus();
-  }, [failure]);
+    if (
+      pending ||
+      (document.activeElement !== document.body && document.activeElement !== saveButton.current)
+    )
+      return;
+    if (failure) saveButton.current?.focus();
+    else if (feedback === t.saved) titleField.current?.focus();
+  }, [failure, feedback, pending, t.saved]);
 
-  const filtered = posts.filter((post) => {
-    const text = (post.title + " " + post.summary).toLowerCase();
+  function matches(post: CmsPost, text: string, status: StatusFilter) {
     return (
-      (filter === "all" || post.status === filter) && text.includes(query.trim().toLowerCase())
+      (status === "all" || post.status === status) &&
+      (post.title + " " + post.summary).toLowerCase().includes(text.trim().toLowerCase())
     );
-  });
-  const selected = posts.find((post) => post.id === selectedId);
+  }
+  const filtered = posts.filter((post) => matches(post, query, filter));
+  const selected = filtered.find((post) => post.id === selectedId) ?? filtered[0];
+
+  function changeFilters(text: string, status: StatusFilter) {
+    setQuery(text);
+    setFilter(status);
+    setFailure(false);
+    setFeedback("");
+    if (!selected || !matches(selected, text, status)) {
+      setSelectedId(posts.find((post) => matches(post, text, status))?.id ?? "");
+    }
+  }
 
   function updateSelected(
     changes: Partial<Pick<CmsPost, "title" | "summary" | "body" | "status">>,
   ) {
     if (!selected || pending) return;
     const snapshot = saved.find((post) => post.id === selected.id);
+    if (!matches({ ...selected, ...changes }, query, filter)) {
+      // Keep the editor on this draft while its title or publication status changes.
+      setQuery("");
+      setFilter("all");
+      setSelectedId(selected.id);
+    }
     setFailure(false);
     setFeedback("");
     setPosts((current) =>
@@ -263,10 +288,11 @@ export function CmsWorkspace({
       );
     } else {
       setPosts((current) => current.filter((post) => post.id !== selected.id));
-      setSelectedId(posts.find((post) => post.id !== selected.id)?.id ?? "");
+      setSelectedId(filtered.find((post) => post.id !== selected.id)?.id ?? "");
     }
     setFailure(false);
     setFeedback(snapshot ? t.restored : t.discarded);
+    requestAnimationFrame(() => (titleField.current ?? searchField.current)?.focus());
   }
 
   function createPost() {
@@ -285,6 +311,11 @@ export function CmsWorkspace({
     setSelectedId(id);
     setQuery("");
     setFilter("all");
+    requestAnimationFrame(() => {
+      titleField.current?.focus({ preventScroll: true });
+      titleField.current?.select();
+      titleField.current?.scrollIntoView({ block: "center" });
+    });
     setFailure(false);
     setFeedback("");
   }
@@ -353,11 +384,13 @@ export function CmsWorkspace({
         <aside className="min-w-0 border-b border-[var(--border)] lg:border-r lg:border-b-0">
           <div className="grid gap-3 border-b border-[var(--border)] bg-[var(--neu-surface-soft)] p-3">
             <Input
+              ref={searchField}
+              disabled={pending}
               aria-label={t.search}
               type="search"
               placeholder={t.search}
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => changeFilters(event.target.value, filter)}
             />
             <div role="group" aria-label={t.search} className="grid grid-cols-3 gap-2">
               {(
@@ -373,7 +406,8 @@ export function CmsWorkspace({
                   size="sm"
                   variant={filter === value ? "primary" : "ghost"}
                   aria-pressed={filter === value}
-                  onClick={() => setFilter(value)}
+                  disabled={pending}
+                  onClick={() => changeFilters(query, value)}
                 >
                   {label}
                 </Button>
@@ -387,7 +421,7 @@ export function CmsWorkspace({
                 <li key={post.id} className="border-b border-[var(--border)] last:border-b-0">
                   <button
                     type="button"
-                    aria-pressed={post.id === selectedId}
+                    aria-pressed={post.id === selected?.id}
                     disabled={pending}
                     onClick={() => {
                       setSelectedId(post.id);
@@ -423,8 +457,8 @@ export function CmsWorkspace({
                 type="button"
                 size="sm"
                 onClick={() => {
-                  setQuery("");
-                  setFilter("all");
+                  changeFilters("", "all");
+                  searchField.current?.focus();
                 }}
               >
                 {t.clear}
@@ -494,6 +528,7 @@ export function CmsWorkspace({
                   <Input
                     required
                     disabled={pending}
+                    ref={titleField}
                     value={selected.title}
                     onChange={(event) => updateSelected({ title: event.target.value })}
                   />
