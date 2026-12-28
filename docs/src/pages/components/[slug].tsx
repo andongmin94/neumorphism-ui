@@ -24,7 +24,13 @@ export async function getConfig() {
   return { staticPaths: componentDocs.map(({ slug }) => slug) } satisfies WakuRouteConfig;
 }
 
-export default function ComponentDetailPage({ lang, slug }: { lang: string; slug: string }) {
+export default function ComponentDetailPage({
+  lang,
+  params: { slug },
+}: {
+  lang: string;
+  params: { slug: string };
+}) {
   if (!isLocale(lang)) notFound();
   const locale = lang;
   const component = getLocalizedComponentDoc(locale, slug);

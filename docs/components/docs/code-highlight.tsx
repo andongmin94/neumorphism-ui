@@ -1,10 +1,11 @@
-import { createShikiFactory } from "fumadocs-core/highlight/shiki";
+import { createShikiHighlighter } from "fumadocs-core/highlight/shiki";
+import { toJsx } from "fumadocs-core/utils/hast-to-jsx";
 import type { ComponentProps } from "react";
 import type { CodeProps } from "./code-frame";
 
 // Fumadocs loads each grammar on demand. Plain text needs no grammar.
-export const docsShiki = createShikiFactory({
-  async init() {
+const docsShiki = createShikiHighlighter(
+  async () => {
     const [{ createBundledHighlighter }, { createJavaScriptRegexEngine }] = await Promise.all([
       import("shiki/core"),
       import("shiki/engine/javascript"),
@@ -25,14 +26,26 @@ export const docsShiki = createShikiFactory({
     });
     return createHighlighter({ langs: [], themes: [] });
   },
-});
+  { themes: { dark: "dark-plus" }, defaultColor: false },
+);
 
 export function CodePre(props: ComponentProps<"pre">) {
   return <pre {...props} tabIndex={0} />;
 }
 
-export const darkPlusOptions = {
-  themes: { dark: "dark-plus" as const },
-  defaultColor: false as const,
-  components: { pre: CodePre },
-};
+// Suspense needs a stable promise per language, independent of the edited source.
+const languages = new Map<CodeProps["lang"], Promise<void>>();
+
+export function loadLanguage(lang: CodeProps["lang"]) {
+  let ready = languages.get(lang);
+  if (!ready) {
+    ready = docsShiki.loadLanguage(lang);
+    languages.set(lang, ready);
+    ready.catch(() => languages.delete(lang));
+  }
+  return ready;
+}
+
+export function highlightCode(code: string, lang: CodeProps["lang"]) {
+  return toJsx(docsShiki.codeToHast(code, { lang }), { components: { pre: CodePre } });
+}

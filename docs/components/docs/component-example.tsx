@@ -1,15 +1,13 @@
 "use client";
 
-import { lazy, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import styles from "./component-example.module.css";
 import { PreviewBoundary } from "./preview-boundary";
 import type { ComponentPreviewMessages } from "@/i18n/component-preview-messages";
 import { useLocale } from "@/i18n/locale-provider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@neumorphism-ui/registry/ui/tabs";
 
-const ComponentDetailPreview = lazy(() =>
-  import("./component-detail-preview").then((m) => ({ default: m.ComponentDetailPreview })),
-);
+import { ComponentPreview } from "./component-preview";
 
 type ComponentExampleProps = {
   code: ReactNode;
@@ -48,7 +46,7 @@ export function ComponentExample({ code, copy, slug }: ComponentExampleProps) {
           inert={!ready && slug !== "chart"}
         >
           <PreviewBoundary key={slug} locale={locale} suspense={false}>
-            <ComponentDetailPreview copy={copy} locale={locale} slug={slug} />
+            <ComponentPreview copy={copy} locale={locale} slug={slug} />
           </PreviewBoundary>
         </div>
       </TabsContent>

@@ -2,7 +2,7 @@
 
 import { Link } from "fumapress/client";
 
-import { ComponentDetailPreview } from "@/components/docs/component-detail-preview";
+import { ComponentPreview } from "@/components/docs/component-preview";
 import { componentPreviewMessages } from "@/i18n/component-preview-messages";
 import { localeHref } from "@/i18n/config";
 import { useLocale } from "@/i18n/locale-provider";
@@ -58,7 +58,7 @@ export function FeaturedComponents() {
           <article className="featured-component-card" key={item.slug}>
             <div className="featured-component-stage" aria-hidden="true" inert>
               <div className="featured-component-stage-inner">
-                <ComponentDetailPreview
+                <ComponentPreview
                   copy={componentPreviewMessages[locale]}
                   locale={locale}
                   slug={item.slug}

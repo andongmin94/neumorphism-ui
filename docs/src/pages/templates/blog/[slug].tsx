@@ -12,7 +12,13 @@ export async function getConfig() {
   } satisfies WakuRouteConfig;
 }
 
-export default function BlogDemoPage({ lang, slug }: { lang: string; slug: string }) {
+export default function BlogDemoPage({
+  lang,
+  params: { slug },
+}: {
+  lang: string;
+  params: { slug: string };
+}) {
   if (!isLocale(lang)) notFound();
   const post = demoBlogArticles[lang].find((article) => article.slug === slug);
   if (!post) notFound();

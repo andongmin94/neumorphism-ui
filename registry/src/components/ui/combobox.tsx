@@ -20,6 +20,51 @@ function ComboboxInput({ className, ...props }: Primitive.Input.Props) {
     />
   );
 }
+// Base UI hides the background from assistive technology for an editable listbox.
+// Keep its tab order in sync until the browser handles Tab or the portal closes.
+function manageComboboxTabOrder(portal: HTMLDivElement | null) {
+  if (!portal) return;
+  const doc = portal.ownerDocument;
+  const previous = new Map<HTMLElement, string | null>();
+  const controls =
+    'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]';
+
+  const observer = new MutationObserver((records) => {
+    for (const { target } of records) {
+      if (
+        !(target instanceof HTMLElement) ||
+        target.ariaHidden !== "true" ||
+        portal.contains(target) ||
+        target.closest("[inert]")
+      )
+        continue;
+      for (const element of [target, ...target.querySelectorAll<HTMLElement>(controls)]) {
+        if (element.tabIndex < 0 || element.matches(":disabled") || previous.has(element)) continue;
+        previous.set(element, element.getAttribute("tabindex"));
+        element.tabIndex = -1;
+      }
+    }
+    // Observe only the initial isolation pass, never later application updates.
+    if (previous.size) observer.disconnect();
+  });
+  observer.observe(doc.body, { subtree: true, attributes: true, attributeFilter: ["aria-hidden"] });
+  function restore() {
+    observer.disconnect();
+    doc.removeEventListener("keydown", onKeyDown, true);
+    for (const [element, value] of previous) {
+      if (element.getAttribute("tabindex") !== "-1") continue;
+      if (value === null) element.removeAttribute("tabindex");
+      else element.setAttribute("tabindex", value);
+    }
+    previous.clear();
+  }
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === "Tab") restore();
+  }
+  doc.addEventListener("keydown", onKeyDown, true);
+  return restore;
+}
+
 type ComboboxContentProps = Primitive.Popup.Props & {
   sideOffset?: number;
   align?: Primitive.Positioner.Props["align"];
@@ -32,7 +77,7 @@ function ComboboxContent({
 }: ComboboxContentProps) {
   const direction = useDirection();
   return (
-    <Primitive.Portal>
+    <Primitive.Portal ref={manageComboboxTabOrder}>
       <Primitive.Positioner
         dir={direction}
         collisionPadding={8}

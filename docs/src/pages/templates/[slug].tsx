@@ -204,7 +204,13 @@ export async function getConfig() {
   return { staticPaths: [...templateSlugs] } satisfies WakuRouteConfig;
 }
 
-export default function TemplatePage({ lang, slug }: { lang: string; slug: string }) {
+export default function TemplatePage({
+  lang,
+  params: { slug },
+}: {
+  lang: string;
+  params: { slug: string };
+}) {
   if (!isLocale(lang) || !isTemplateSlug(slug)) notFound();
 
   const locale = lang;

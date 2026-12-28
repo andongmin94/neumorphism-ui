@@ -1,30 +1,5 @@
 "use client";
 import * as React from "react";
-import {
-  workflowSlugs,
-  expandedSlugs,
-  type WorkflowSlug,
-  type ExpandedSlug,
-} from "./component-preview-slugs";
-import { PreviewBoundary } from "./preview-boundary";
-
-const ChartPreview = React.lazy(() =>
-  import("./chart-preview").then((module) => ({ default: module.ChartPreview })),
-);
-const NavigationPreview = React.lazy(() =>
-  import("./navigation-preview").then((module) => ({ default: module.NavigationPreview })),
-);
-const WorkflowComponentPreview = React.lazy(() =>
-  import("./workflow-component-preview").then((module) => ({
-    default: module.WorkflowComponentPreview,
-  })),
-);
-const ExpandedComponentPreview = React.lazy(() =>
-  import("./expanded-component-preview").then((module) => ({
-    default: module.ExpandedComponentPreview,
-  })),
-);
-
 import { localeHref, type Locale } from "@/i18n/config";
 import type { ComponentPreviewMessages } from "@/i18n/component-preview-messages";
 import {
@@ -189,22 +164,6 @@ export function ComponentDetailPreview({ copy, locale, slug }: ComponentDetailPr
   const [sliderValue, setSliderValue] = React.useState([32, 72]);
   const [switchValue, setSwitchValue] = React.useState(true);
 
-  let deferredPreview: React.ReactNode;
-  if (workflowSlugs.includes(slug as WorkflowSlug))
-    deferredPreview = <WorkflowComponentPreview slug={slug as WorkflowSlug} locale={locale} />;
-  else if (slug === "chart") deferredPreview = <ChartPreview locale={locale} />;
-  else if (slug === "navigation-menu" || slug === "menubar")
-    deferredPreview = <NavigationPreview slug={slug} locale={locale} />;
-  else if (expandedSlugs.includes(slug as ExpandedSlug))
-    deferredPreview = <ExpandedComponentPreview slug={slug as ExpandedSlug} locale={locale} />;
-  // Chart's native data table must be included in the initial SSR document.
-  if (deferredPreview)
-    return (
-      <PreviewBoundary key={slug} locale={locale} suspense={slug !== "chart"}>
-        {deferredPreview}
-      </PreviewBoundary>
-    );
-
   switch (slug) {
     case "accordion":
       return (
@@ -354,38 +313,6 @@ export function ComponentDetailPreview({ copy, locale, slug }: ComponentDetailPr
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-      );
-
-    case "button":
-      return (
-        <PreviewStack>
-          <div className="component-preview-row component-preview-row-wrap">
-            <Button>Default</Button>
-            <Button variant="primary">Primary</Button>
-            <Button variant="soft">Soft</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="destructive">{copy.button.delete}</Button>
-          </div>
-          <div className="component-preview-row component-preview-row-wrap">
-            <Button size="sm">{copy.button.small}</Button>
-            <Button>Default</Button>
-            <Button size="lg">{copy.button.large}</Button>
-            <Button size="icon" aria-label={copy.button.addItem}>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12h14M12 5v14" />
-              </svg>
-            </Button>
-            <Button disabled>{copy.button.disabled}</Button>
-          </div>
-        </PreviewStack>
       );
 
     case "card":

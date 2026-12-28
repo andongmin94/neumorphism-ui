@@ -1,12 +1,12 @@
 "use client";
 
-import { Suspense } from "react";
-import { useShiki } from "fumadocs-core/highlight/shiki/react";
+import { Suspense, use } from "react";
 import { CodeFrame, type CodeProps } from "./code-frame";
-import { CodePre, darkPlusOptions, docsShiki } from "./code-highlight";
+import { CodePre, highlightCode, loadLanguage } from "./code-highlight";
 
 function HighlightedCode({ code, lang }: Pick<CodeProps, "code" | "lang">) {
-  return useShiki(() => docsShiki.getOrInit(), code, { ...darkPlusOptions, lang });
+  use(loadLanguage(lang));
+  return highlightCode(code, lang);
 }
 
 // Only fetched registry source and client-edited output need live highlighting.
