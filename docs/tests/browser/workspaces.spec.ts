@@ -1,5 +1,29 @@
 import { test, expect } from "@playwright/test";
 
+test("collapsed template and chart sources keep the original code without syntax tokens", async ({
+  page,
+}) => {
+  for (const [route, selector] of [
+    ["/en/templates/data-manager", "#installed-source details"],
+    ["/en/charts", ".chart-reference-card details:last-of-type"],
+  ]) {
+    await page.goto(route);
+    const files = page.locator(selector);
+    const first = files.first();
+    const code = first.locator("pre").first();
+    await expect(code).not.toBeEmpty();
+    const original = await code.textContent();
+    await expect(files.locator("pre span")).toHaveCount(0);
+    await first.locator("summary").click();
+    await expect(first.locator("pre.shiki")).toBeVisible();
+    expect(await code.textContent()).toBe(original);
+    await expect(files.locator("pre.shiki")).toHaveCount(1);
+    await first.locator("summary").click();
+    await expect(files.locator("pre span")).toHaveCount(0);
+    expect(await code.textContent()).toBe(original);
+  }
+});
+
 for (const locale of ["ko", "en", "ja", "zh"]) {
   test(`${locale}: template gallery and installed-source previews`, async ({ page }, info) => {
     const errors: string[] = [];

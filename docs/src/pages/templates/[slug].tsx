@@ -4,6 +4,7 @@ import { Link } from "fumapress/client";
 import { notFound } from "fumapress/router";
 
 import { CopyableCode } from "@/components/docs/copyable-code";
+import { SourceDisclosure } from "@/components/docs/dynamic-code";
 import { InstallCommand } from "@/components/docs/install-command";
 import { templateCopy } from "@/components/docs/template-copy";
 import { TemplateFrame } from "@/components/docs/template-frame";
@@ -252,17 +253,12 @@ export default function TemplatePage({
         <section className="docs-content-section" id="installed-source">
           <h2>{t.source}</h2>
           {source.files.map((file) => (
-            <details key={file.path} className="docs-disclosure">
-              <summary>
-                <code>{file.target ?? file.path}</code>
-              </summary>
-              <CopyableCode
-                lang="tsx"
-                code={file.content}
-                label={file.target ?? file.path}
-                multiline
-              />
-            </details>
+            <SourceDisclosure
+              key={file.path}
+              className="docs-disclosure"
+              summary={<code>{file.target ?? file.path}</code>}
+              files={[file]}
+            />
           ))}
         </section>
       </article>

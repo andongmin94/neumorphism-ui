@@ -3,6 +3,7 @@ import { PageMetadata } from "@/components/docs/page-metadata";
 
 import { ChartExamples } from "@/components/docs/chart-examples";
 import { CopyableCode } from "@/components/docs/copyable-code";
+import { SourceDisclosure } from "@/components/docs/dynamic-code";
 import { BaseSetupNote, InstallCommand } from "@/components/docs/install-command";
 import { isLocale } from "@/i18n/config";
 import { chartGalleryCopy } from "@/i18n/chart-gallery-copy";
@@ -181,18 +182,7 @@ export function Example() {
                 <CopyableCode lang="tsx" code={recipe.code} label={page.usage} multiline />
               </details>
 
-              <details>
-                <summary>{page.source}</summary>
-                {recipe.source.files.map((file) => (
-                  <CopyableCode
-                    lang="tsx"
-                    code={file.content}
-                    key={file.path}
-                    label={file.target ?? file.path}
-                    multiline
-                  />
-                ))}
-              </details>
+              <SourceDisclosure summary={page.source} files={recipe.source.files} />
             </article>
           ))}
         </div>
