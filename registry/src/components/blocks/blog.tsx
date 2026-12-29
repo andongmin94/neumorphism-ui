@@ -105,26 +105,39 @@ function postHref(basePath: string, slug: string) {
   return basePath.replace(/\/$/, "") + "/" + encodeURIComponent(slug);
 }
 
-// React switches from the server snapshot to the client snapshot on hydration.
+type ArchiveFilters = {
+  query: string;
+  topic: string | null;
+  sort: "newest" | "oldest" | "shortest";
+};
+
+const defaultFilters: ArchiveFilters = { query: "", topic: null, sort: "newest" };
+
+function initialFilters(): ArchiveFilters {
+  if (typeof window === "undefined") return defaultFilters;
+  const saved = window.history.state?.blogArchive;
+  return saved?.path === window.location.pathname ? saved : defaultFilters;
+}
+
+// Match the server on hydration before applying this history entry's filters.
 const subscribeHydration = () => () => {};
 
 export function Blog({ posts, basePath = "/blog", locale = "en", className }: BlogProps) {
   const t = copy[locale];
-  const [query, setQuery] = React.useState("");
-  const [topic, setTopic] = React.useState<string | null>(null);
-  const [sort, setSort] = React.useState<"newest" | "oldest" | "shortest">("newest");
+  const [filters, setFilters] = React.useState(initialFilters);
   // Server-rendered filters cannot accept edits before the client owns their state.
   const hydrated = React.useSyncExternalStore(
     subscribeHydration,
     () => true,
     () => false,
   );
+  const { query, topic, sort } = hydrated ? filters : defaultFilters;
   const searchId = React.useId();
   const searchRef = React.useRef<HTMLInputElement>(null);
 
   const topics = React.useMemo(() => Array.from(new Set(posts.map((post) => post.topic))), [posts]);
 
-  if (topic !== null && !topics.includes(topic)) setTopic(null);
+  if (topic !== null && !topics.includes(topic)) setFilters({ ...filters, topic: null });
 
   // Keep the archive filters on its own history entry without changing the URL.
   function rememberArchive() {
@@ -136,14 +149,6 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
       "",
     );
   }
-
-  React.useEffect(() => {
-    const saved = window.history.state?.blogArchive;
-    if (saved?.path !== window.location.pathname) return;
-    setQuery(saved.query);
-    setTopic(saved.topic);
-    setSort(saved.sort);
-  }, []);
 
   const filteredPosts = React.useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -167,9 +172,7 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
   }, [posts, query, sort, topic]);
 
   function resetFilters() {
-    setQuery("");
-    setTopic(null);
-    setSort("newest");
+    setFilters(defaultFilters);
     searchRef.current?.focus();
   }
 
@@ -199,7 +202,7 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
               role="searchbox"
               disabled={!hydrated}
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => setFilters({ ...filters, query: event.target.value })}
               placeholder={t.placeholder}
             />
             {query ? (
@@ -208,7 +211,7 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
                 variant="soft"
                 disabled={!hydrated}
                 onClick={() => {
-                  setQuery("");
+                  setFilters({ ...filters, query: "" });
                   searchRef.current?.focus();
                 }}
               >
@@ -226,7 +229,7 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
               disabled={!hydrated}
               variant={topic === null ? "primary" : "ghost"}
               aria-pressed={topic === null}
-              onClick={() => setTopic(null)}
+              onClick={() => setFilters({ ...filters, topic: null })}
             >
               {t.all}
             </Button>
@@ -238,7 +241,7 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
                 disabled={!hydrated}
                 variant={topic === item ? "primary" : "ghost"}
                 aria-pressed={topic === item}
-                onClick={() => setTopic(item)}
+                onClick={() => setFilters({ ...filters, topic: item })}
               >
                 {item}
               </Button>
@@ -250,7 +253,9 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
             <Select
               disabled={!hydrated}
               value={sort}
-              onChange={(event) => setSort(event.target.value as typeof sort)}
+              onChange={(event) =>
+                setFilters({ ...filters, sort: event.target.value as typeof sort })
+              }
             >
               <SelectItem value="newest">{t.newest}</SelectItem>
               <SelectItem value="oldest">{t.oldest}</SelectItem>
