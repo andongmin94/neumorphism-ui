@@ -14,7 +14,20 @@ type DropdownMenuPositionerProps = Pick<
 type DropdownMenuContentProps = DropdownMenuPrimitive.Popup.Props & DropdownMenuPositionerProps;
 
 function DropdownMenu<Payload>(props: DropdownMenuPrimitive.Root.Props<Payload>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
+  return (
+    <DropdownMenuPrimitive.Root
+      data-slot="dropdown-menu"
+      {...props}
+      onOpenChange={(open, details) => {
+        // Composed buttons can be focusable while disabled, including during loading.
+        if (open && details.trigger?.getAttribute("aria-disabled") === "true") {
+          details.cancel();
+          return;
+        }
+        props.onOpenChange?.(open, details);
+      }}
+    />
+  );
 }
 
 function DropdownMenuPortal(props: DropdownMenuPrimitive.Portal.Props) {

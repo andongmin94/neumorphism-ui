@@ -85,7 +85,7 @@ export type DeliveryCapacityPoint = {
 };
 
 export function DeliveryCapacityChart({
-  data,
+  data: supplied,
   locale = "en",
 }: {
   data: readonly DeliveryCapacityPoint[];
@@ -98,6 +98,10 @@ export function DeliveryCapacityChart({
     maximumFractionDigits: 6,
     signDisplay: "exceptZero",
   }).format;
+  const data = supplied.filter(
+    ({ planned, delivered }) =>
+      Number.isFinite(planned) && planned >= 0 && Number.isFinite(delivered) && delivered >= 0,
+  );
   const planned = data.reduce((sum, row) => sum + row.planned, 0);
   const delivered = data.reduce((sum, row) => sum + row.delivered, 0);
   const chartData = data.map((row) => ({ ...row, variance: row.delivered - row.planned }));

@@ -67,10 +67,13 @@ function RadioGroup({
 
   React.useLayoutEffect(() => {
     const group = groupRef.current;
-    const form =
-      group?.querySelector<HTMLInputElement>('input[type="radio"]')?.form ?? group?.closest("form");
-    if (!form) return;
+    if (!group) return;
+    // Items can mount later or belong to a form outside the group.
+    const root = group.getRootNode();
+    const belongsToGroup = (event: Event) =>
+      group.querySelector<HTMLInputElement>('input[type="radio"]')?.form === event.target;
     const restore = (event: Event) => {
+      if (!belongsToGroup(event)) return;
       // React onReset may cancel later in event propagation.
       // Defer until the native reset decision is final.
       setTimeout(() => {
@@ -78,12 +81,14 @@ function RadioGroup({
       }, 0);
     };
     // The browser needs a name for arrow navigation, but only caller-supplied names belong in submissions.
-    const omitGeneratedName = (event: FormDataEvent) => event.formData.delete(generatedName);
-    if (value === undefined) form.addEventListener("reset", restore);
-    if (name === undefined) form.addEventListener("formdata", omitGeneratedName);
+    const omitGeneratedName = (event: Event) => {
+      if (belongsToGroup(event)) (event as FormDataEvent).formData.delete(generatedName);
+    };
+    if (value === undefined) root.addEventListener("reset", restore, true);
+    if (name === undefined) root.addEventListener("formdata", omitGeneratedName, true);
     return () => {
-      form.removeEventListener("reset", restore);
-      form.removeEventListener("formdata", omitGeneratedName);
+      root.removeEventListener("reset", restore, true);
+      root.removeEventListener("formdata", omitGeneratedName, true);
     };
   }, [defaultValue, value, name, generatedName]);
 

@@ -256,7 +256,7 @@ export function CmsWorkspace({
     if (!selected || !selected.dirty || pending) return;
     const snapshot: CmsPost = {
       id: selected.id,
-      title: displayTitle(selected, t.untitled),
+      title: selected.title.trim(),
       summary: selected.summary.trim(),
       body: selected.body.trim(),
       status: selected.status,
@@ -427,6 +427,7 @@ export function CmsWorkspace({
                       setSelectedId(post.id);
                       setFailure(false);
                       setFeedback("");
+                      requestAnimationFrame(() => titleField.current?.focus());
                     }}
                     className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-3 text-left outline-none hover:not-disabled:bg-[var(--neu-surface-soft)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:bg-[var(--neu-surface-low)] aria-pressed:[box-shadow:var(--neu-shadow-inset-sm)]"
                   >
@@ -527,6 +528,7 @@ export function CmsWorkspace({
                   {t.titleField}
                   <Input
                     required
+                    pattern=".*\S.*"
                     disabled={pending}
                     ref={titleField}
                     value={selected.title}

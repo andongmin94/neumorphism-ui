@@ -33,7 +33,7 @@ function dateOnly(value: Date) {
 
 function DatePicker({
   label,
-  value,
+  value: selected,
   onValueChange,
   id,
   name,
@@ -52,6 +52,7 @@ function DatePicker({
   const [open, setOpen] = React.useState(false);
   if (disabled && open) setOpen(false);
   const trigger = React.useRef<HTMLButtonElement>(null);
+  const value = selected && Number.isFinite(selected.getTime()) ? selected : undefined;
   const display = value?.toLocaleDateString(locale?.code ?? "en-US", {
     calendar: "gregory",
     year: "numeric",
@@ -70,7 +71,7 @@ function DatePicker({
               ref={trigger}
               id={id}
               disabled={disabled}
-              aria-invalid={invalid || undefined}
+              aria-invalid={invalid || (selected && !value) || undefined}
               aria-describedby={describedBy}
               aria-label={`${label}: ${display ?? placeholder}`}
               className="min-w-0 flex-1 justify-between px-3 whitespace-nowrap text-start font-normal shadow-[var(--neu-shadow-inset)] [background-image:var(--neu-fill-inset)] hover:shadow-[var(--neu-shadow-inset)] aria-invalid:border-[var(--destructive)]"
