@@ -34,12 +34,24 @@ function Button({
   variant = "default",
   size = "default",
   type = "button",
+  "aria-disabled": ariaDisabled,
+  onClickCapture,
   ...props
 }: ButtonProps) {
+  const blocked = ariaDisabled === true || ariaDisabled === "true";
   return (
     <button
       type={type}
       data-slot="button"
+      aria-disabled={ariaDisabled}
+      onClickCapture={
+        blocked
+          ? (event) => {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          : onClickCapture
+      }
       data-variant={variant}
       data-size={size}
       className={cn(

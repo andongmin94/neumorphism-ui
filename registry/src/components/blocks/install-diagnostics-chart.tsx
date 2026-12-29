@@ -110,24 +110,26 @@ export type InstallDiagnosticPoint = {
 };
 
 export function InstallDiagnosticsChart({
-  data,
+  data: supplied,
   locale = "en",
 }: {
   data: readonly InstallDiagnosticPoint[];
   locale?: keyof typeof copy;
 }) {
   const t = copy[locale];
+  const data = supplied.filter((row) => Number.isFinite(row.durationMs) && row.durationMs >= 0);
   const [unit, setUnit] = React.useState<"ms" | "s">("ms");
   const total = data.reduce((sum, row) => sum + row.durationMs, 0);
   const largest = data.length
     ? data.reduce((best, row) => (row.durationMs > best.durationMs ? row : best))
     : null;
+  const millis = new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 6 });
   const seconds = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 3,
+    maximumFractionDigits: 6,
   });
   const format = (value: number) =>
-    unit === "ms" ? `${value} ms` : `${seconds.format(value / 1000)} s`;
+    unit === "ms" ? `${millis.format(value)} ms` : `${seconds.format(value / 1000)} s`;
 
   return (
     <ChartContainer
@@ -183,7 +185,7 @@ export function InstallDiagnosticsChart({
         <CartesianGrid horizontal={false} stroke="var(--border)" strokeDasharray="3 4" />
         <XAxis
           type="number"
-          allowDecimals={false}
+          allowDecimals={data.some((row) => !Number.isInteger(row.durationMs))}
           tickFormatter={(value: number) => format(value)}
           tick={{ fill: "var(--muted-foreground)" }}
           tickLine={false}

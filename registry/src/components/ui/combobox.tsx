@@ -10,7 +10,8 @@ function Combobox<Value, Multiple extends boolean | undefined = false, Item = Va
   props: Primitive.Root.Props<Value, Multiple, Item>,
 ) {
   const reset = useFormReset<HTMLInputElement>(
-    props.value !== undefined || props.inputValue !== undefined,
+    // A controlled search string does not control the submitted selection.
+    props.value !== undefined,
     props.inputRef,
     props.form,
   );

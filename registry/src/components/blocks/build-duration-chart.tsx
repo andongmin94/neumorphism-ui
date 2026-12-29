@@ -105,8 +105,8 @@ export type BuildDurationPoint = {
 };
 
 export function BuildDurationChart({
-  data,
-  budgetSeconds = 220,
+  data: supplied,
+  budgetSeconds: requestedBudget = 220,
   locale = "en",
 }: {
   data: readonly BuildDurationPoint[];
@@ -114,6 +114,15 @@ export function BuildDurationChart({
   locale?: keyof typeof copy;
 }) {
   const t = copy[locale];
+  const data = supplied.filter(
+    (row) =>
+      Number.isFinite(row.coldSeconds) &&
+      row.coldSeconds >= 0 &&
+      Number.isFinite(row.cachedSeconds) &&
+      row.cachedSeconds >= 0,
+  );
+  const budgetSeconds =
+    Number.isFinite(requestedBudget) && requestedBudget >= 0 ? requestedBudget : 220;
   const fractional =
     !Number.isInteger(budgetSeconds) ||
     data.some((row) => !Number.isInteger(row.coldSeconds) || !Number.isInteger(row.cachedSeconds));

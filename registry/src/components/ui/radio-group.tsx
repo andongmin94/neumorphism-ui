@@ -57,6 +57,14 @@ function RadioGroup({
     [ref],
   );
 
+  // Keep the controlled selection when the browser resets the form.
+  React.useLayoutEffect(() => {
+    if (value === undefined) return;
+    groupRef.current?.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((radio) => {
+      radio.defaultChecked = radio.checked;
+    });
+  }, [value]);
+
   React.useEffect(() => {
     if (value !== undefined) return;
     const form = groupRef.current?.querySelector<HTMLInputElement>('input[type="radio"]')?.form;

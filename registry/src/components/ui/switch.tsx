@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { prepareCheckedChange, commitCheckedChange } from "@/lib/checked-change";
+import { commitCheckedChange, prepareCheckedChange, useCheckedRef } from "@/lib/checked-change";
 
 interface SwitchProps extends Omit<React.ComponentProps<"input">, "onChange" | "size" | "type"> {
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
@@ -17,14 +17,17 @@ function Switch({
   onCheckedChange,
   onClickCapture,
   readOnly,
+  ref,
   ...props
 }: SwitchProps) {
+  const setRef = useCheckedRef(props.checked, ref);
   return (
     <span
       data-slot="switch-root"
       className={cn("relative inline-flex h-6 w-11 shrink-0 align-middle", className)}
     >
       <input
+        ref={setRef}
         type="checkbox"
         role="switch"
         data-slot="switch"

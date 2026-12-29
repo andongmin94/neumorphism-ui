@@ -29,6 +29,7 @@ export interface BlogProps {
 const copy = {
   ko: {
     title: "최근 글",
+    unknownDate: "날짜 미상",
     intro: "실제 작업에서 얻은 제품·디자인·프런트엔드 메모를 모아봅니다.",
     search: "글 검색",
     placeholder: "글 검색…",
@@ -47,6 +48,7 @@ const copy = {
   },
   en: {
     title: "Latest posts",
+    unknownDate: "Date unavailable",
     intro: "Practical notes from product, design and front-end work.",
     search: "Search posts",
     placeholder: "Search posts…",
@@ -65,6 +67,7 @@ const copy = {
   },
   ja: {
     title: "最新の記事",
+    unknownDate: "日付不明",
     intro: "プロダクト、デザイン、フロントエンドの実務から得たメモです。",
     search: "記事を検索",
     placeholder: "記事を検索…",
@@ -82,6 +85,7 @@ const copy = {
     read: "分で読めます",
   },
   zh: {
+    unknownDate: "日期未知",
     title: "最新文章",
     intro: "来自产品、设计与前端工作的实用笔记。",
     search: "搜索文章",
@@ -103,6 +107,17 @@ const copy = {
 
 function postHref(basePath: string, slug: string) {
   return basePath.replace(/\/$/, "") + "/" + encodeURIComponent(slug);
+}
+
+function publicationTime(value: string) {
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return null;
+  // Validate the calendar day before an offset shifts it to a different UTC day.
+  const day = value.slice(0, 10);
+  const midnight = Date.parse(day);
+  if (!Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== day)
+    return null;
+  return timestamp;
 }
 
 type ArchiveFilters = {
@@ -158,6 +173,7 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
         const text = [post.title, post.summary, post.topic].join(" ").toLowerCase();
         return matchesTopic && text.includes(normalizedQuery);
       })
+      .map((post) => ({ ...post, timestamp: publicationTime(post.publishedAt) }))
       .sort((a, b) => {
         if (sort === "shortest") {
           return (
@@ -165,9 +181,9 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
             (b.readTimeMinutes ?? Number.MAX_SAFE_INTEGER)
           );
         }
-        return sort === "oldest"
-          ? Date.parse(a.publishedAt) - Date.parse(b.publishedAt)
-          : Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+        if (a.timestamp === null) return b.timestamp === null ? 0 : 1;
+        if (b.timestamp === null) return -1;
+        return sort === "oldest" ? a.timestamp - b.timestamp : b.timestamp - a.timestamp;
       });
   }, [posts, query, sort, topic]);
 
@@ -275,7 +291,13 @@ export function Blog({ posts, basePath = "/blog", locale = "en", className }: Bl
             <li key={post.slug}>
               <article className="grid gap-3 rounded-[var(--neu-radius-surface)] border border-[color:var(--neu-edge)] bg-[var(--neu-surface)] p-5 [box-shadow:var(--neu-shadow-raised-sm)]">
                 <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
-                  <time dateTime={post.publishedAt}>{post.publishedLabel ?? post.publishedAt}</time>
+                  {post.timestamp === null ? (
+                    <span>{t.unknownDate}</span>
+                  ) : (
+                    <time dateTime={post.publishedAt}>
+                      {post.publishedLabel || post.publishedAt}
+                    </time>
+                  )}
                   <span>
                     {post.topic}
                     {post.readTimeMinutes ? " · " + post.readTimeMinutes + " " + t.read : ""}

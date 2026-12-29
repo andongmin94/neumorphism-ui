@@ -1,4 +1,39 @@
-import type { ChangeEvent, ChangeEventHandler, MouseEvent } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  type ChangeEvent,
+  type ChangeEventHandler,
+  type MouseEvent,
+  type Ref,
+} from "react";
+
+function assignRef(ref: Ref<HTMLInputElement> | undefined, node: HTMLInputElement | null) {
+  if (typeof ref === "function") return ref(node);
+  if (ref) ref.current = node;
+}
+
+// The browser restores defaultChecked on reset, independently of React's checked prop.
+export function useCheckedRef(
+  checked: boolean | undefined,
+  ref?: Ref<HTMLInputElement>,
+  indeterminate = false,
+) {
+  const input = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    if (!input.current) return;
+    if (checked !== undefined) input.current.defaultChecked = checked;
+    input.current.indeterminate = indeterminate;
+  }, [checked, indeterminate]);
+
+  return useCallback(
+    (node: HTMLInputElement | null) => {
+      input.current = node;
+      return assignRef(ref, node);
+    },
+    [ref],
+  );
+}
 
 type CheckedActivation = { complete?: () => void };
 const activations = new WeakMap<Event, CheckedActivation>();

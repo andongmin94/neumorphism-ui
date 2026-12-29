@@ -19,6 +19,8 @@ type SliderProps<Value extends number | readonly number[] = number | readonly nu
   };
 
 function Slider<Value extends number | readonly number[]>({
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   className,
   defaultValue,
   min = 0,
@@ -48,6 +50,8 @@ function Slider<Value extends number | readonly number[]>({
     <SliderPrimitive.Root
       key={reset.key}
       data-slot="slider"
+      aria-label={values.length > 1 ? ariaLabel : undefined}
+      aria-labelledby={values.length > 1 ? ariaLabelledBy : undefined}
       defaultValue={defaultValue}
       value={value}
       min={min}
@@ -76,7 +80,10 @@ function Slider<Value extends number | readonly number[]>({
         </SliderPrimitive.Track>
         {values.map((_, index) => (
           <SliderPrimitive.Thumb
-            aria-label={thumbLabels?.[index]}
+            aria-label={thumbLabels?.[index] ?? (values.length === 1 ? ariaLabel : undefined)}
+            aria-labelledby={
+              values.length === 1 && thumbLabels?.[index] === undefined ? ariaLabelledBy : undefined
+            }
             getAriaValueText={getAriaValueText}
             data-slot="slider-thumb"
             key={index}
