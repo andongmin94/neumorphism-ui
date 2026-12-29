@@ -132,7 +132,7 @@ function DataTableColumnHeader<
     <Button
       variant="ghost"
       size="sm"
-      className="-ms-3 gap-2 text-inherit"
+      className="-ms-3 min-w-max gap-2 text-inherit"
       onClick={sortingColumn.getToggleSortingHandler()}
     >
       {title}

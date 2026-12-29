@@ -451,6 +451,7 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
           <Button
             size="sm"
             variant="ghost"
+            className="min-w-max"
             onClick={(event) => openEditor(row.original, event.currentTarget)}
             aria-label={`${t.edit} ${row.original.title}`}
           >

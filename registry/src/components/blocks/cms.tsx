@@ -406,6 +406,7 @@ export function CmsWorkspace({
                   type="button"
                   size="sm"
                   variant={filter === value ? "primary" : "ghost"}
+                  className="px-1"
                   aria-pressed={filter === value}
                   disabled={pending}
                   onClick={() => changeFilters(query, value)}
