@@ -16,7 +16,21 @@ function Combobox<Value, Multiple extends boolean | undefined = false, Item = Va
     props.inputRef,
     props.form,
   );
-  return <Primitive.Root<Value, Multiple, Item> key={reset.key} {...props} inputRef={reset.ref} />;
+  return (
+    <Primitive.Root<Value, Multiple, Item>
+      key={reset.key}
+      {...props}
+      inputRef={reset.ref}
+      onInputValueChange={(value, details) => {
+        // The previous popup can finish closing after the form has reset its controlled query.
+        if (props.inputValue !== undefined && details.reason === "none" && reset.isResetPending()) {
+          details.cancel();
+          return;
+        }
+        props.onInputValueChange?.(value, details);
+      }}
+    />
+  );
 }
 const ComboboxTrigger = Primitive.Trigger;
 const ComboboxValue = Primitive.Value;
