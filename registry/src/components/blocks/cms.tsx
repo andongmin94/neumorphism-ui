@@ -352,7 +352,7 @@ export function CmsWorkspace({
 
       <dl
         data-slot="workspace-metrics"
-        className="grid min-w-0 grid-cols-3 gap-3 @min-[36rem]/workspace:gap-5"
+        className="grid min-w-0 grid-cols-3 gap-2 @min-[24rem]/workspace:gap-3 @min-[36rem]/workspace:gap-5"
       >
         {(
           [
@@ -364,7 +364,7 @@ export function CmsWorkspace({
           <Card
             key={key}
             variant={key === "published" ? "accent" : "raised"}
-            className="@container/metric grid grid-rows-[minmax(2.5rem,auto)_auto] min-h-32 min-w-0 content-center justify-items-center gap-2 rounded-[calc(var(--neu-radius-surface)*0.5)] px-3 py-5 text-center @min-[36rem]/workspace:px-5"
+            className="@container/metric grid grid-rows-[minmax(2.5rem,auto)_auto] min-h-32 min-w-0 content-center justify-items-center gap-2 rounded-[calc(var(--neu-radius-surface)*0.5)] px-1 py-5 text-center @min-[24rem]/workspace:px-3 @min-[36rem]/workspace:px-5"
           >
             <dt
               className={`row-start-2 min-h-[3em] max-w-full text-balance text-xs font-medium leading-normal [overflow-wrap:anywhere] ${key === "published" ? "text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`}
@@ -393,7 +393,7 @@ export function CmsWorkspace({
               value={query}
               onChange={(event) => changeFilters(event.target.value, filter)}
             />
-            <div role="group" aria-label={t.search} className="grid grid-cols-3 gap-2">
+            <div role="group" aria-label={t.search} className="flex gap-2">
               {(
                 [
                   ["all", t.all],
@@ -406,7 +406,7 @@ export function CmsWorkspace({
                   type="button"
                   size="sm"
                   variant={filter === value ? "primary" : "ghost"}
-                  className="px-1"
+                  className="min-w-0 flex-auto px-1"
                   aria-pressed={filter === value}
                   disabled={pending}
                   onClick={() => changeFilters(query, value)}
