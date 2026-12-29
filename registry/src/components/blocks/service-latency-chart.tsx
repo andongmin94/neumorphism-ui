@@ -75,8 +75,8 @@ export type ServiceLatencyPoint = {
 };
 
 export function ServiceLatencyChart({
-  data,
-  budgetMs = 300,
+  data: supplied,
+  budgetMs: limit = 300,
   locale = "en",
 }: {
   data: readonly ServiceLatencyPoint[];
@@ -85,7 +85,15 @@ export function ServiceLatencyChart({
 }) {
   const t = copy[locale];
   const number = new Intl.NumberFormat(locale);
-  const worst = data.length ? Math.max(...data.map((row) => row.p95Ms)) : 0;
+  const budgetMs = Number.isFinite(limit) && limit >= 0 ? limit : 300;
+  const data = supplied.filter(
+    (row) =>
+      Number.isFinite(row.p50Ms) &&
+      row.p50Ms >= 0 &&
+      Number.isFinite(row.p95Ms) &&
+      row.p95Ms >= row.p50Ms,
+  );
+  const worst = data.reduce((max, row) => Math.max(max, row.p95Ms), 0);
   const breaches = data.filter((row) => row.p95Ms > budgetMs);
 
   return (

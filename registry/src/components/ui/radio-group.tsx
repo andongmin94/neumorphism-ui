@@ -63,11 +63,12 @@ function RadioGroup({
     groupRef.current?.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((radio) => {
       radio.defaultChecked = radio.checked;
     });
-  }, [value]);
+  });
 
-  React.useEffect(() => {
-    if (value !== undefined) return;
-    const form = groupRef.current?.querySelector<HTMLInputElement>('input[type="radio"]')?.form;
+  React.useLayoutEffect(() => {
+    const group = groupRef.current;
+    const form =
+      group?.querySelector<HTMLInputElement>('input[type="radio"]')?.form ?? group?.closest("form");
     if (!form) return;
     const restore = (event: Event) => {
       // React onReset may cancel later in event propagation.
@@ -76,9 +77,15 @@ function RadioGroup({
         if (!event.defaultPrevented) setUncontrolledValue(defaultValue);
       }, 0);
     };
-    form.addEventListener("reset", restore);
-    return () => form.removeEventListener("reset", restore);
-  }, [defaultValue, value]);
+    // The browser needs a name for arrow navigation, but only caller-supplied names belong in submissions.
+    const omitGeneratedName = (event: FormDataEvent) => event.formData.delete(generatedName);
+    if (value === undefined) form.addEventListener("reset", restore);
+    if (name === undefined) form.addEventListener("formdata", omitGeneratedName);
+    return () => {
+      form.removeEventListener("reset", restore);
+      form.removeEventListener("formdata", omitGeneratedName);
+    };
+  }, [defaultValue, value, name, generatedName]);
 
   const updateValue = React.useCallback(
     (nextValue: string) => {

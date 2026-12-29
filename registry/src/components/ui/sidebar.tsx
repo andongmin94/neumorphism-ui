@@ -104,12 +104,15 @@ function SidebarProvider({
       event.defaultPrevented ||
       event.isPropagationStopped() ||
       event.nativeEvent.isComposing ||
+      event.repeat ||
+      event.altKey ||
+      event.shiftKey ||
       (target instanceof HTMLElement &&
         (target.isContentEditable || target.closest("input, textarea, select")))
     ) {
       return;
     }
-    if (event.key.toLowerCase() === SIDEBAR_SHORTCUT && (event.metaKey || event.ctrlKey)) {
+    if (event.key.toLowerCase() === SIDEBAR_SHORTCUT && event.metaKey !== event.ctrlKey) {
       event.preventDefault();
       toggleSidebar();
     }

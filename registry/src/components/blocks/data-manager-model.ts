@@ -25,9 +25,13 @@ export function upsertRecord(
   record: ManagedRecord,
   requestedId: string,
 ): ManagedRecord[] {
-  return records.some((item) => item.id === requestedId)
-    ? records.map((item) => (item.id === requestedId ? { ...record } : item))
-    : [{ ...record }, ...records];
+  const existing =
+    records.find((item) => item.id === requestedId) ??
+    records.find((item) => item.id === record.id);
+  if (!existing) return [{ ...record }, ...records];
+  return records.flatMap((item) =>
+    item === existing ? [{ ...record }] : item.id === record.id ? [] : [item],
+  );
 }
 export function removeRecords(
   records: readonly ManagedRecord[],

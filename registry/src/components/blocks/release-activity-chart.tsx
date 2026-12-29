@@ -81,7 +81,7 @@ export type ReleaseActivityPoint = {
 };
 
 export function ReleaseActivityChart({
-  data,
+  data: supplied,
   locale = "en",
 }: {
   data: readonly ReleaseActivityPoint[];
@@ -89,6 +89,13 @@ export function ReleaseActivityChart({
 }) {
   const t = copy[locale];
   const [view, setView] = React.useState<"count" | "share">("count");
+  const data = supplied.filter(
+    (row) =>
+      Number.isSafeInteger(row.installs) &&
+      row.installs >= 0 &&
+      Number.isSafeInteger(row.updates) &&
+      row.updates >= 0,
+  );
   const installs = data.reduce((sum, row) => sum + row.installs, 0);
   const updates = data.reduce((sum, row) => sum + row.updates, 0);
   const total = installs + updates;

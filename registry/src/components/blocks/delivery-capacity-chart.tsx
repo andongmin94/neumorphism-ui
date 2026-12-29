@@ -93,6 +93,11 @@ export function DeliveryCapacityChart({
 }) {
   const t = copy[locale];
   const [view, setView] = React.useState<"compare" | "variance">("compare");
+  const count = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format;
+  const signed = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 6,
+    signDisplay: "exceptZero",
+  }).format;
   const planned = data.reduce((sum, row) => sum + row.planned, 0);
   const delivered = data.reduce((sum, row) => sum + row.delivered, 0);
   const chartData = data.map((row) => ({ ...row, variance: row.delivered - row.planned }));
@@ -104,7 +109,7 @@ export function DeliveryCapacityChart({
       description={t.description}
       summary={
         data.length
-          ? `${t.planned} ${planned} · ${t.delivered} ${delivered} · ${t.netVariance} ${delivered - planned >= 0 ? "+" : ""}${delivered - planned}`
+          ? `${t.planned} ${count(planned)} · ${t.delivered} ${count(delivered)} · ${t.netVariance} ${signed(delivered - planned)}`
           : t.empty
       }
       actions={
@@ -134,9 +139,9 @@ export function DeliveryCapacityChart({
             {chartData.map((row) => (
               <tr key={row.period}>
                 <th scope="row">{row.period}</th>
-                <td>{row.planned}</td>
-                <td>{row.delivered}</td>
-                <td>{row.variance > 0 ? "+" + row.variance : row.variance}</td>
+                <td>{count(row.planned)}</td>
+                <td>{count(row.delivered)}</td>
+                <td>{signed(row.variance)}</td>
               </tr>
             ))}
           </tbody>
@@ -158,6 +163,7 @@ export function DeliveryCapacityChart({
           axisLine={false}
         />
         <YAxis
+          tickFormatter={count}
           width={44}
           tick={{ fill: "var(--muted-foreground)" }}
           tickLine={false}
@@ -165,7 +171,11 @@ export function DeliveryCapacityChart({
         />
         <ReferenceLine y={0} stroke="var(--foreground)" />
         <ChartLegend />
-        <ChartTooltip />
+        <ChartTooltip
+          formatter={(value) =>
+            view === "variance" ? signed(Number(value)) : count(Number(value))
+          }
+        />
         {view === "variance" ? (
           <Bar
             dataKey="variance"
