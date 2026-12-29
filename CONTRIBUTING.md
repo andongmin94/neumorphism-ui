@@ -1,6 +1,6 @@
 # Contributing
 
-Work on **`main` only**. Do not create additional branches. Use Node.js 24 or newer and npm.
+Work on **`main` only**. Do not create additional branches. Use Node.js 26.15.1 and npm.
 
 Read [AGENTS.md](AGENTS.md) before changing source.
 
@@ -106,8 +106,8 @@ npm run deploy:cloudflare --prefix docs
 For Workers Builds, choose `docs` as the root directory, `npm run build` as the
 build command and `npm run deploy:cloudflare` as the deploy command. The native
 Cloudflare adapter is detected there; local and GitHub CI builds keep the Node
-adapter for `npm run start`. Set the Workers Builds variable `NODE_VERSION=24`
-to match this project's engine requirement. No API token is stored in the repository.
+adapter for `npm run start`. Set the Workers Builds variable `NODE_VERSION=26.15.1`
+to match the root `.nvmrc`. No API token is stored in the repository.
 
 Each build writes an ignored `public/build-info.json` marker from its source
 commit. The production smoke workflow waits up to ten minutes for the expected

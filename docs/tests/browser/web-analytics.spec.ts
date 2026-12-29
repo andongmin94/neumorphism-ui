@@ -3,6 +3,10 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 const productionOrigin = "https://neumorphism-ui.andongmin.com";
 const beaconSource = "https://static.cloudflareinsights.com/beacon.min.js";
 
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "wait" });
+});
+
 async function serveLocalBuildAsProduction(
   page: Page,
   request: APIRequestContext,

@@ -410,6 +410,8 @@ test("local pagination removes unavailable boundary destinations and tab stops",
     await expect(page).toHaveURL(url);
     await expect(current).toHaveText(number);
 
+    // A middle click without an href can start Windows autoscroll and consume the next click.
+    await page.keyboard.press("Escape");
     await opposite.click();
     await expect(current).toHaveText("2");
     await expect(boundary).toHaveAttribute("href", "#pagination-example");
