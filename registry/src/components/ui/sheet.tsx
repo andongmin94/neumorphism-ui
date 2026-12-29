@@ -29,11 +29,16 @@ const sides = {
     "inset-x-0 bottom-0 max-h-[calc(100dvh-1rem)] rounded-t-[var(--neu-radius-overlay)] data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full",
   top: "inset-x-0 top-0 max-h-[calc(100dvh-1rem)] rounded-b-[var(--neu-radius-overlay)] data-[starting-style]:-translate-y-full data-[ending-style]:-translate-y-full",
 } as const;
-type SheetContentProps = Primitive.Popup.Props & { side?: keyof typeof sides; closeLabel?: string };
+type SheetContentProps = Primitive.Popup.Props & {
+  side?: keyof typeof sides;
+  closeLabel?: string;
+  showCloseButton?: boolean;
+};
 function SheetContent({
   className,
   side = "right",
   closeLabel = "Close",
+  showCloseButton = true,
   children,
   ...props
 }: SheetContentProps) {
@@ -52,23 +57,25 @@ function SheetContent({
         {...props}
       >
         {children}
-        <Primitive.Close
-          render={<Button size="icon" variant="soft" />}
-          className="absolute top-4 end-4"
-          aria-label={closeLabel}
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        {showCloseButton && (
+          <Primitive.Close
+            render={<Button size="icon" variant="soft" />}
+            className="absolute top-4 end-4"
+            aria-label={closeLabel}
           >
-            <path d="m6 6 12 12M6 18 18 6" />
-          </svg>
-        </Primitive.Close>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m6 6 12 12M6 18 18 6" />
+            </svg>
+          </Primitive.Close>
+        )}
       </Primitive.Popup>
     </DialogPortal>
   );

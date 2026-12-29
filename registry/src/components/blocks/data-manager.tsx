@@ -350,10 +350,10 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
   const deleteButton = React.useRef<HTMLButtonElement>(null);
   const errorAlert = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    if (failed && !pending && document.activeElement === document.body) {
-      (deleteButton.current ?? saveButton.current)?.focus();
-      errorAlert.current?.scrollIntoView({ block: "nearest" });
-    }
+    if (!failed || pending) return;
+    const action = deleteButton.current ?? saveButton.current;
+    if (document.activeElement === document.body) action?.focus();
+    if (document.activeElement === action) errorAlert.current?.scrollIntoView({ block: "nearest" });
   }, [failed, pending]);
   const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(baseline);
   const status = String(filters.find((filter) => filter.id === "status")?.value ?? "all");
@@ -361,101 +361,106 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
     setFilters(value === "all" ? [] : [{ id: "status", value }]);
     setSelection({});
   };
-  function openEditor(record: ManagedRecord | null, trigger: HTMLButtonElement) {
-    if (busy.current) return;
-    const next = record
-      ? { ...record }
-      : { id: crypto.randomUUID(), title: "", owner: "", status: "draft" as const, dueDate: "" };
-    opener.current = trigger;
-    setBaseline(next);
-    setDraft(next);
-    setFailed(false);
-  }
+  const openEditor = React.useCallback(
+    (record: ManagedRecord | null, trigger: HTMLButtonElement) => {
+      if (busy.current) return;
+      const next = record
+        ? { ...record }
+        : { id: crypto.randomUUID(), title: "", owner: "", status: "draft" as const, dueDate: "" };
+      opener.current = trigger;
+      setBaseline(next);
+      setDraft(next);
+      setFailed(false);
+    },
+    [],
+  );
   const reset = () => {
     setSearch("");
     setFilters([]);
     setSelection({});
   };
-  const columns: ColumnDef<typeof features, ManagedRecord>[] = [
-    {
-      id: "selection",
-      enableSorting: false,
-      enableGlobalFilter: false,
-      header: ({ table }) => (
-        <Checkbox
-          aria-label={t.selectPage}
-          checked={
-            table.getIsAllPageRowsSelected()
-              ? true
-              : table.getIsSomePageRowsSelected()
-                ? "indeterminate"
-                : false
-          }
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)}
-          disabled={pending || !table.getRowModel().rows.length}
-        />
-      ),
-      cell: ({ row }) => (
-        <Checkbox
-          aria-label={`${t.selectRecord} ${row.original.title}`}
-          checked={row.getIsSelected()}
-          disabled={pending}
-          onCheckedChange={(value) => row.toggleSelected(value === true)}
-        />
-      ),
-    },
-    {
-      accessorKey: "title",
-      header: ({ column }) => <DataTableColumnHeader column={column} title={t.record} />,
-      cell: ({ row }) => (
-        <span className="block min-w-40 max-w-80 font-medium [overflow-wrap:anywhere]">
-          {row.original.title}
-        </span>
-      ),
-    },
-    {
-      accessorKey: "owner",
-      header: ({ column }) => <DataTableColumnHeader column={column} title={t.owner} />,
-      cell: ({ row }) => row.original.owner || "—",
-    },
-    {
-      accessorKey: "status",
-      filterFn: "equalsString",
-      header: t.status,
-      cell: ({ row }) => (
-        <span
-          className={`inline-flex whitespace-nowrap rounded-full border bg-[var(--neu-surface)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] ${statusClass[row.original.status]}`}
-        >
-          {t[row.original.status]}
-        </span>
-      ),
-    },
-    {
-      accessorKey: "dueDate",
-      header: ({ column }) => <DataTableColumnHeader column={column} title={t.due} />,
-      cell: ({ row }) => (
-        <span className="whitespace-nowrap text-xs tabular-nums text-[var(--muted-foreground)]">
-          {row.original.dueDate || "—"}
-        </span>
-      ),
-    },
-    {
-      id: "actions",
-      enableGlobalFilter: false,
-      header: t.actions,
-      cell: ({ row }) => (
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={pending}
-          onClick={(event) => openEditor(row.original, event.currentTarget)}
-          aria-label={`${t.edit} ${row.original.title}`}
-        >
-          {t.edit}
-        </Button>
-      ),
-    },
-  ];
+  // flexRender treats column callbacks as components. Keep them mounted while a modal is open.
+  const columns = React.useMemo<ColumnDef<typeof features, ManagedRecord>[]>(
+    () => [
+      {
+        id: "selection",
+        enableSorting: false,
+        enableGlobalFilter: false,
+        header: ({ table }) => (
+          <Checkbox
+            aria-label={t.selectPage}
+            checked={
+              table.getIsAllPageRowsSelected()
+                ? true
+                : table.getIsSomePageRowsSelected()
+                  ? "indeterminate"
+                  : false
+            }
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)}
+            disabled={!table.getRowModel().rows.length}
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            aria-label={`${t.selectRecord} ${row.original.title}`}
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(value === true)}
+          />
+        ),
+      },
+      {
+        accessorKey: "title",
+        header: ({ column }) => <DataTableColumnHeader column={column} title={t.record} />,
+        cell: ({ row }) => (
+          <span className="block min-w-40 max-w-80 font-medium [overflow-wrap:anywhere]">
+            {row.original.title}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "owner",
+        header: ({ column }) => <DataTableColumnHeader column={column} title={t.owner} />,
+        cell: ({ row }) => row.original.owner || "—",
+      },
+      {
+        accessorKey: "status",
+        filterFn: "equalsString",
+        header: t.status,
+        cell: ({ row }) => (
+          <span
+            className={`inline-flex whitespace-nowrap rounded-full border bg-[var(--neu-surface)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] ${statusClass[row.original.status]}`}
+          >
+            {t[row.original.status]}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "dueDate",
+        header: ({ column }) => <DataTableColumnHeader column={column} title={t.due} />,
+        cell: ({ row }) => (
+          <span className="whitespace-nowrap text-xs tabular-nums text-[var(--muted-foreground)]">
+            {row.original.dueDate || "—"}
+          </span>
+        ),
+      },
+      {
+        id: "actions",
+        enableGlobalFilter: false,
+        header: t.actions,
+        cell: ({ row }) => (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={(event) => openEditor(row.original, event.currentTarget)}
+            aria-label={`${t.edit} ${row.original.title}`}
+          >
+            {t.edit}
+          </Button>
+        ),
+      },
+    ],
+    [openEditor, t],
+  );
   const table = useTable({
     features,
     data: records,
@@ -492,13 +497,19 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
     if (!draft || busy.current) return;
     const snapshot = { ...draft, title: draft.title.trim() };
     if (!snapshot.title) return;
+    saveButton.current?.focus();
     busy.current = true;
     setPending(true);
     try {
       const saved = await onSave(snapshot);
       setFailed(false);
       setRecords((current) => upsertRecord(current, saved, snapshot.id));
-      setSelection({});
+      setSelection((current) => {
+        const next = { ...current };
+        delete next[snapshot.id];
+        delete next[saved.id];
+        return next;
+      });
       setDraft(null);
       setActivity((current) => [`${t.saved}: ${saved.title}`, ...current].slice(0, 4));
       toast.add({ title: t.saved, description: saved.title, type: "success" });
@@ -512,6 +523,7 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
   async function deleteSelected() {
     if (!deleteIds.length || busy.current) return;
     const snapshot = [...deleteIds];
+    deleteButton.current?.focus();
     busy.current = true;
     setPending(true);
     try {
@@ -728,6 +740,7 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
         }}
       >
         <SheetContent
+          showCloseButton={!pending}
           finalFocus={() => (opener.current?.isConnected ? opener.current : searchField.current)}
           closeLabel={t.cancel}
         >
@@ -827,7 +840,8 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
                   ref={saveButton}
                   type="submit"
                   variant="primary"
-                  disabled={pending}
+                  aria-disabled={pending || undefined}
+                  aria-busy={pending || undefined}
                   className="inline-grid *:col-start-1 *:row-start-1 *:aria-hidden:invisible"
                 >
                   <span aria-hidden={pending}>{t.save}</span>
@@ -890,7 +904,8 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
             <Button
               ref={deleteButton}
               variant="destructive"
-              disabled={pending}
+              aria-disabled={pending || undefined}
+              aria-busy={pending || undefined}
               onClick={deleteSelected}
               className="inline-grid *:col-start-1 *:row-start-1 *:aria-hidden:invisible"
             >

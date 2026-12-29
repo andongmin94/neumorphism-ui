@@ -262,6 +262,7 @@ export function CmsWorkspace({
       status: selected.status,
       updatedLabel: selected.updatedLabel,
     };
+    saveButton.current?.focus();
     setPending(true);
     setFailure(false);
     setFeedback("");
@@ -503,7 +504,9 @@ export function CmsWorkspace({
                     type="submit"
                     size="sm"
                     variant="primary"
-                    disabled={!selected.dirty || pending}
+                    disabled={!selected.dirty}
+                    aria-disabled={pending || undefined}
+                    aria-busy={pending || undefined}
                     className="inline-grid *:col-start-1 *:row-start-1 *:aria-hidden:invisible"
                   >
                     <span aria-hidden={pending}>{t.save}</span>

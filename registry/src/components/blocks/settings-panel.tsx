@@ -189,10 +189,10 @@ function SettingsEditor({ initialValues, onSave, locale = "en" }: SettingsPanelP
   const saveButton = React.useRef<HTMLButtonElement>(null);
   const saveError = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    if (failed && document.activeElement === document.body) {
-      saveButton.current?.focus();
+    if (!failed) return;
+    if (document.activeElement === document.body) saveButton.current?.focus();
+    if (document.activeElement === saveButton.current)
       saveError.current?.scrollIntoView({ block: "nearest" });
-    }
   }, [failed]);
   const [revision, setRevision] = React.useState(0);
   const dirty = Object.keys(saved).some(
@@ -212,6 +212,7 @@ function SettingsEditor({ initialValues, onSave, locale = "en" }: SettingsPanelP
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy.current || !dirty) return;
+    saveButton.current?.focus();
     busy.current = true;
     setPending(true);
     setFailed(false);
@@ -221,7 +222,11 @@ function SettingsEditor({ initialValues, onSave, locale = "en" }: SettingsPanelP
       setSaved(snapshot);
       setDraft(snapshot);
       requestAnimationFrame(() => {
-        if (document.activeElement === document.body) nameField.current?.focus();
+        if (
+          document.activeElement === document.body ||
+          document.activeElement === saveButton.current
+        )
+          nameField.current?.focus();
       });
       toast.add({ title: t.saved, description: t.savedBody, type: "success" });
     } catch {
@@ -379,7 +384,9 @@ function SettingsEditor({ initialValues, onSave, locale = "en" }: SettingsPanelP
                 ref={saveButton}
                 type="submit"
                 variant="primary"
-                disabled={!dirty || pending}
+                disabled={!dirty}
+                aria-disabled={pending || undefined}
+                aria-busy={pending || undefined}
                 className="inline-grid *:col-start-1 *:row-start-1 *:aria-hidden:invisible"
               >
                 <span aria-hidden={pending}>{t.save}</span>

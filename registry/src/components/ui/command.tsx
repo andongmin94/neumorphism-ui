@@ -193,6 +193,7 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
+      aria-hidden="true"
       className={cn("-mx-1 my-1 h-px bg-[var(--border)]", className)}
       {...props}
     />
