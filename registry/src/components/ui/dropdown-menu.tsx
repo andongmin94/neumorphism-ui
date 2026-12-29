@@ -13,6 +13,9 @@ type DropdownMenuPositionerProps = Pick<
 
 type DropdownMenuContentProps = DropdownMenuPrimitive.Popup.Props & DropdownMenuPositionerProps;
 
+// Base UI may open on the next frame, after a previously disabled trigger unlocks.
+const disabledPresses = new WeakSet<Event>();
+
 function DropdownMenu<Payload>(props: DropdownMenuPrimitive.Root.Props<Payload>) {
   return (
     <DropdownMenuPrimitive.Root
@@ -20,7 +23,11 @@ function DropdownMenu<Payload>(props: DropdownMenuPrimitive.Root.Props<Payload>)
       {...props}
       onOpenChange={(open, details) => {
         // Composed buttons can be focusable while disabled, including during loading.
-        if (open && details.trigger?.getAttribute("aria-disabled") === "true") {
+        if (
+          open &&
+          (disabledPresses.has(details.event) ||
+            details.trigger?.getAttribute("aria-disabled") === "true")
+        ) {
           details.cancel();
           return;
         }
@@ -35,7 +42,17 @@ function DropdownMenuPortal(props: DropdownMenuPrimitive.Portal.Props) {
 }
 
 function DropdownMenuTrigger<Payload>(props: DropdownMenuPrimitive.Trigger.Props<Payload>) {
-  return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
+  return (
+    <DropdownMenuPrimitive.Trigger
+      data-slot="dropdown-menu-trigger"
+      {...props}
+      onMouseDown={(event) => {
+        if (event.currentTarget.getAttribute("aria-disabled") === "true")
+          disabledPresses.add(event.nativeEvent);
+        props.onMouseDown?.(event);
+      }}
+    />
+  );
 }
 
 function DropdownMenuContent({

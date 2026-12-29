@@ -46,7 +46,9 @@ export function ConversionChart({
           <tbody>
             {data.points.map((point) => (
               <tr key={point.date}>
-                <th scope="row">{point.date}</th>
+                <th scope="row" className="whitespace-nowrap">
+                  {point.date}
+                </th>
                 <td>{f.number(point.visits)}</td>
                 <td>{f.number(point.convertedVisits)}</td>
                 <td>{f.percent(point.conversion)}</td>

@@ -41,7 +41,7 @@ export function ChartContainer({
       data-slot="chart"
       aria-labelledby={`${id}-title`}
       className={cn(
-        "grid min-w-0 gap-5 rounded-[var(--neu-radius-surface)] border border-transparent bg-[var(--neu-surface)] p-5 text-[var(--foreground)] [box-shadow:var(--neu-shadow-raised-sm)]",
+        "grid min-w-0 gap-5 rounded-[var(--neu-radius-surface)] border border-transparent bg-[var(--neu-surface)] p-5 max-sm:px-3 text-[var(--foreground)] [box-shadow:var(--neu-shadow-raised-sm)]",
         className,
       )}
       {...props}
@@ -98,7 +98,7 @@ export function ChartContainer({
           role="region"
           aria-label={tableLabel}
           tabIndex={0}
-          className="mt-4 max-h-80 overflow-auto rounded outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-xs [&_td]:border-b [&_td]:border-[var(--border)] [&_td]:px-3 [&_td]:py-2.5 [&_td]:tabular-nums [&_thead_th]:whitespace-nowrap [&_tbody_th]:min-w-24 [&_tbody_th]:[overflow-wrap:anywhere] [&_th]:border-b [&_th]:border-[var(--border)] [&_th]:px-3 [&_th]:py-2.5 [&_th]:font-semibold"
+          className="mt-4 max-h-80 overflow-auto rounded outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-xs [&_td]:border-b [&_td]:border-[var(--border)] [&_td]:px-1 sm:[&_td]:px-3 [&_td]:whitespace-nowrap [&_td]:py-2.5 [&_td]:tabular-nums [&_table]:[overflow-wrap:normal] [&_tbody_th]:max-w-56 [&_tbody_th]:[overflow-wrap:break-word] [&_th]:border-b [&_th]:border-[var(--border)] [&_th]:px-1 sm:[&_th]:px-3 [&_th]:py-2.5 [&_th]:font-semibold"
         >
           {table}
         </div>

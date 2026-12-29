@@ -59,7 +59,9 @@ export function RevenueChart({
           <tbody>
             {data.points.map((point) => (
               <tr key={point.date}>
-                <th scope="row">{point.date}</th>
+                <th scope="row" className="whitespace-nowrap">
+                  {point.date}
+                </th>
                 <td>{f.money(point.revenueCents)}</td>
                 <td>{f.money(point.targetCents)}</td>
               </tr>
