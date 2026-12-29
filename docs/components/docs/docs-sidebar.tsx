@@ -1,5 +1,6 @@
 "use client";
 
+import { guardInputComposition } from "@neumorphism-ui/registry/ui/input";
 import * as React from "react";
 import type { ReactNode } from "react";
 import { Link, useRouter } from "fumapress/client";
@@ -147,6 +148,7 @@ export function DocsNav({ onNavigate }: DocsNavProps) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder={copy.filter}
             type="search"
+            onKeyDownCapture={guardInputComposition}
             value={query}
           />
         </label>

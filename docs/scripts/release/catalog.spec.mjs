@@ -236,6 +236,70 @@ async function audit(page) {
     ]),
   ).toEqual([]);
 }
+test("keyboard focus reveals the entire sort button in a scrolling table", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 520 });
+  const { preview, errors } = await open(page, components.get("data-table"));
+  const container = preview.locator('[data-slot="table-container"]').first();
+  const table = container.getByRole("table");
+  // A wider data set also exercises compact tables that otherwise fit the demo.
+  await table.evaluate((el) => {
+    el.style.minWidth = "280px";
+  });
+  const head = table.locator("thead");
+  const controls = head.getByRole("checkbox").or(head.getByRole("button"));
+  const sort = head.getByRole("button").last();
+  for (const dir of ["ltr", "rtl"]) {
+    await container.evaluate((el, dir) => {
+      el.dir = dir;
+      el.scrollLeft = 0;
+    }, dir);
+    await expect.poll(() => container.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await controls.nth(-2).press("Tab");
+    await expect(sort).toBeFocused();
+    await expect
+      .poll(() =>
+        sort.evaluate((el) => {
+          const bounds = el.closest('[data-slot="table-container"]').getBoundingClientRect();
+          const { left, right } = el.getBoundingClientRect();
+          return left >= bounds.left - 1 && right <= bounds.right + 1;
+        }),
+      )
+      .toBe(true);
+    await page.keyboard.press("Shift+Tab");
+    await expect(controls.nth(-2)).toBeFocused();
+  }
+  expect(errors).toEqual([]);
+});
+
+test("reverse tabbing reveals the focused demo button below the sticky header", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  const { preview, errors } = await open(page, components.get("button"));
+  const button = preview.getByRole("button").first();
+  // Start immediately after a control that has scrolled behind the navigation.
+  const marker = await button.evaluateHandle((el) => {
+    const next = document.createElement("span");
+    next.tabIndex = -1;
+    el.after(next);
+    next.focus({ preventScroll: true });
+    window.scrollBy({ top: el.getBoundingClientRect().top, behavior: "instant" });
+    return next;
+  });
+  await page.keyboard.press("Shift+Tab");
+  await marker.evaluate((el) => el.remove());
+  await expect(button).toBeFocused();
+  await expect
+    .poll(() =>
+      button.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      }),
+    )
+    .toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("dialog contains focus and returns it after Escape", async ({ page }) => {
   const { preview } = await open(page, components.get("dialog"));
   const trigger = preview.getByRole("button", { name: site.dialog, exact: true }).first();
@@ -353,7 +417,7 @@ test("data table sort controls fit at 320px", async ({ page }) => {
 });
 
 test("select commits a new value and closes its popup", async ({ page }) => {
-  const { preview } = await open(page, components.get("select"));
+  const { preview, errors } = await open(page, components.get("select"));
   const trigger = preview.getByRole("combobox").first();
   if (await trigger.evaluate((el) => el instanceof HTMLSelectElement)) {
     const current = await trigger.inputValue();
@@ -395,7 +459,16 @@ test("select commits a new value and closes its popup", async ({ page }) => {
       await expect(trigger).toBeFocused();
       await expect(value).toHaveText(key === "Escape" ? before : wanted, { useInnerText: true });
     }
+    // Pressing Enter can move an animated trigger while a short popup is being measured.
+    await page.setViewportSize({ width: 320, height: 480 });
+    await trigger.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await trigger.press("Enter");
+    await expectPopupFits(popup);
+    await page.keyboard.press("Escape");
+    await expect(popup).toBeHidden();
+    await expect(trigger).toBeFocused();
   }
+  expect(errors).toEqual([]);
 });
 test("checkbox toggles twice via the keyboard", async ({ page }) => {
   const { preview } = await open(page, components.get("checkbox"));
@@ -460,18 +533,23 @@ async function expectPopupFits(popup) {
     .toBe(true);
 }
 
-for (const name of ["popover", "hover-card"]) {
+for (const name of ["popover", "hover-card", "date-picker"]) {
+  if (!components.has(name)) continue;
   test(name + " keeps all its content reachable on a short screen", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 480 });
     const { preview, errors } = await open(page, components.get(name));
-    const trigger = preview.getByRole(name === "popover" ? "button" : "link").first();
-    await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
-    if (name === "popover") await trigger.press("Enter");
-    else await trigger.hover();
-    const popup = page.locator('[data-slot="' + name + '-content"]').first();
+    const hover = name === "hover-card";
+    const trigger = preview.getByRole(hover ? "link" : "button").first();
+    await trigger.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    if (hover) await trigger.hover();
+    else await trigger.press("Enter");
+    const popup = page
+      .locator(hover ? '[data-slot="hover-card-content"]' : '[data-slot="popover-content"]')
+      .first();
     await expectPopupFits(popup);
     await page.keyboard.press("Escape");
     await expect(popup).toBeHidden();
+    if (!hover) await expect(trigger).toBeFocused();
     expect(errors).toEqual([]);
   });
 }
@@ -516,7 +594,7 @@ for (const name of ["dropdown-menu", "context-menu", "tooltip"]) {
       name === "context-menu"
         ? preview.locator('[data-slot="context-menu-trigger"]').first()
         : preview.getByRole("button").first();
-    await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await trigger.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
     if (name === "tooltip") await trigger.hover();
     else await trigger.press(name === "context-menu" ? "Shift+F10" : "Enter");
     const popup = page.locator('[data-slot="' + name + '-content"]').first();

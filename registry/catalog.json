@@ -64,6 +64,19 @@
       ]
     },
     {
+      "name": "input-composition",
+      "title": "Input composition",
+      "description": "Protect searches and forms while an input method editor is composing text.",
+      "type": "registry:lib",
+      "files": [
+        {
+          "path": "src/lib/input-composition.ts",
+          "type": "registry:lib",
+          "target": "@lib/input-composition.ts"
+        }
+      ]
+    },
+    {
       "name": "checked-change",
       "title": "Checked change",
       "description": "Apply checkbox and switch changes only after a click is accepted.",
@@ -112,6 +125,7 @@
       "description": "An inset neumorphic text input with accessible focus and error states.",
       "type": "registry:ui",
       "registryDependencies": [
+        "@neumorphism-ui/input-composition",
         "@neumorphism-ui/utils"
       ],
       "files": [
@@ -293,6 +307,7 @@
       "description": "One inset input surface with inline addons; multiline controls span the surface above their actions.",
       "type": "registry:ui",
       "registryDependencies": [
+        "@neumorphism-ui/input-composition",
         "@neumorphism-ui/utils"
       ],
       "files": [
@@ -707,6 +722,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
+        "@neumorphism-ui/input-composition",
         "@neumorphism-ui/utils"
       ],
       "files": [
@@ -813,6 +829,7 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
+        "@neumorphism-ui/input-composition",
         "@neumorphism-ui/utils",
         "@neumorphism-ui/use-form-reset"
       ],

@@ -1,5 +1,6 @@
 "use client";
 
+import { guardInputComposition } from "@/lib/input-composition";
 import { useFormReset } from "@/hooks/use-form-reset";
 
 import { Combobox as Primitive } from "@base-ui/react/combobox";
@@ -29,6 +30,10 @@ function ComboboxInput({ className, ...props }: Primitive.Input.Props) {
         className,
       )}
       {...props}
+      onKeyDownCapture={(event) => {
+        guardInputComposition(event);
+        props.onKeyDownCapture?.(event);
+      }}
     />
   );
 }

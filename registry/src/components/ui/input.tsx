@@ -1,3 +1,6 @@
+"use client";
+
+import { guardInputComposition } from "@/lib/input-composition";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
@@ -12,8 +15,12 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         className,
       )}
       {...props}
+      onKeyDownCapture={(event) => {
+        guardInputComposition(event);
+        props.onKeyDownCapture?.(event);
+      }}
     />
   );
 }
 
-export { Input };
+export { Input, guardInputComposition };

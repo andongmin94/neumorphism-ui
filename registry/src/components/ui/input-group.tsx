@@ -1,3 +1,6 @@
+"use client";
+
+import { guardInputComposition } from "@/lib/input-composition";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
@@ -46,6 +49,10 @@ function InputGroupInput({ className, ...props }: React.ComponentProps<"input">)
         className,
       )}
       {...props}
+      onKeyDownCapture={(event) => {
+        guardInputComposition(event);
+        props.onKeyDownCapture?.(event);
+      }}
     />
   );
 }
