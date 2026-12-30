@@ -22,6 +22,8 @@ function usesDocsSidebar(pathname: string) {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { path: pathname } = useRouter();
+  // The language redirect should not briefly show the English navigation.
+  if (pathname === "/") return children;
   const sidebar = usesDocsSidebar(pathname);
 
   return (

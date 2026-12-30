@@ -2,7 +2,7 @@
 
 The documentation site runs on **Fumapress**, React 19 and Tailwind CSS v4.
 
-`src/pages` owns file-based routes. Fumapress i18n reproduces every page under the existing `/ko`, `/en`, `/zh` and `/ja` prefixes. Shared documentation UI stays in `components`, localized copy stays in `i18n`, and installable source remains owned by `../registry/src`.
+`src/pages` owns file-based routes. At `/`, the site opens the first supported language in the browser's preference list and defaults to English. Links with an explicit `/ko`, `/en`, `/zh` or `/ja` prefix keep their language. Shared documentation UI stays in `components`, localized copy stays in `i18n`, and installable source remains owned by `../registry/src`.
 
 Run from this `docs` directory:
 

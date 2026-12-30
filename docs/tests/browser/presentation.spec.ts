@@ -64,9 +64,27 @@ for (const entry of pages) {
   });
 }
 
-test("presentation: default locale is English", async ({ page }) => {
+test("the root uses the first supported browser language and respects explicit links", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "languages", { value: ["fr-FR", "ko-KR", "ja-JP"] });
+  });
+  await page.goto("/?from=works#main-content");
+  await expect(page).toHaveURL("/ko?from=works#main-content");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+
+  await page.goto("/ja");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+});
+
+test("the root falls back to English for unsupported browser languages", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "languages", { value: ["de-DE", "fr"] });
+  });
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
+  await expect(page).toHaveURL("/en");
   await expect(
     page.getByRole("heading", { level: 1, name: "Neumorphic UI for React", exact: true }),
   ).toBeVisible();
