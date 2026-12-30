@@ -28,7 +28,7 @@
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@daypicker/react": "^10.0.3",
-    "@fontsource/noto-sans-sc": "6.0.0",
+    "@fontsource/noto-sans-sc": "6.0.1",
     "@tanstack/react-table": "^9.3.8",
     "cmdk": "^1.1.1",
     "embla-carousel-react": "^8.6.0",
@@ -43,7 +43,7 @@
     "react-is": "19.3.1",
     "react-resizable-panels": "4.28.2",
     "recharts": "3.11.3",
-    "shiki": "4.8.2",
+    "shiki": "4.8.3",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
