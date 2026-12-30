@@ -8,6 +8,7 @@
     "dev": "fumapress dev",
     "build": "npm run build:site",
     "build:site": "node scripts/write-build-info.mjs && fumapress build",
+    "postbuild:site": "node scripts/asset-headers.mjs",
     "start": "fumapress start",
     "predev": "npm run build --prefix ../registry && npm run sync:docs --prefix ../registry",
     "prebuild": "npm ci --prefix ../registry && npm run build --prefix ../registry && npm run sync:docs --prefix ../registry",
