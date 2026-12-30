@@ -165,8 +165,8 @@ export function InstallDiagnosticsChart({
             </tr>
           </thead>
           <tbody>
-            {data.map((row) => (
-              <tr key={row.stage}>
+            {data.map((row, index) => (
+              <tr key={index}>
                 <th scope="row">{row.stage}</th>
                 <td>{format(row.durationMs)}</td>
                 <td>{total ? ((row.durationMs / total) * 100).toFixed(1) + "%" : "—"}</td>

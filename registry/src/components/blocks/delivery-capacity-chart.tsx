@@ -140,8 +140,8 @@ export function DeliveryCapacityChart({
             </tr>
           </thead>
           <tbody>
-            {chartData.map((row) => (
-              <tr key={row.period}>
+            {chartData.map((row, index) => (
+              <tr key={index}>
                 <th scope="row">{row.period}</th>
                 <td>{count(row.planned)}</td>
                 <td>{count(row.delivered)}</td>

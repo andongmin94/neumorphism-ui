@@ -174,8 +174,8 @@ export function BuildDurationChart({
             </tr>
           </thead>
           <tbody>
-            {data.map((row) => (
-              <tr key={row.label}>
+            {data.map((row, index) => (
+              <tr key={index}>
                 <th scope="row">{row.label}</th>
                 <td>{row.coldSeconds}</td>
                 <td>{row.cachedSeconds}</td>

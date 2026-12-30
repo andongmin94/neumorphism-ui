@@ -136,10 +136,10 @@ export function ReleaseActivityChart({
             </tr>
           </thead>
           <tbody>
-            {data.map((row) => {
+            {data.map((row, index) => {
               const rowTotal = row.installs + row.updates;
               return (
-                <tr key={row.release}>
+                <tr key={index}>
                   <th scope="row">{row.release}</th>
                   <td>{row.installs}</td>
                   <td>{row.updates}</td>

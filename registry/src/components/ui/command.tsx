@@ -29,6 +29,7 @@
 
 import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
+import { guardInputComposition } from "@/lib/input-composition";
 
 import { cn } from "@/lib/utils";
 import {
@@ -139,6 +140,10 @@ function CommandInput({
           className,
         )}
         {...props}
+        onKeyDownCapture={(event) => {
+          guardInputComposition(event);
+          props.onKeyDownCapture?.(event);
+        }}
       />
     </div>
   );
@@ -202,7 +207,9 @@ function CommandSeparator({
 
 function CommandItem({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {
   return (
+    // Re-register when availability changes so cmdk moves off a disabled selection.
     <CommandPrimitive.Item
+      key={props.disabled ? "disabled" : "enabled"}
       data-slot="command-item"
       className={cn(
         "relative flex min-h-10 cursor-default items-center gap-2 rounded-[var(--neu-radius-control)] px-2.5 py-2 text-sm outline-none select-none transition-[background-color,box-shadow,color] duration-[var(--neu-duration)] motion-reduce:transition-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-[var(--neu-surface)] data-[selected=true]:text-[var(--neu-accent-ink)] data-[selected=true]:[box-shadow:var(--neu-shadow-inset-sm)]",

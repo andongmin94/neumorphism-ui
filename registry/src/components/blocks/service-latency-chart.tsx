@@ -84,7 +84,7 @@ export function ServiceLatencyChart({
   locale?: keyof typeof copy;
 }) {
   const t = copy[locale];
-  const number = new Intl.NumberFormat(locale);
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 20 });
   const budgetMs = Number.isFinite(limit) && limit >= 0 ? limit : 300;
   const data = supplied.filter(
     (row) =>
@@ -121,8 +121,8 @@ export function ServiceLatencyChart({
             </tr>
           </thead>
           <tbody>
-            {data.map((row) => (
-              <tr key={row.label}>
+            {data.map((row, index) => (
+              <tr key={index}>
                 <th scope="row">{row.label}</th>
                 <td>{row.p50Ms}</td>
                 <td>{row.p95Ms}</td>

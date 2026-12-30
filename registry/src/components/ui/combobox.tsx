@@ -23,7 +23,11 @@ function Combobox<Value, Multiple extends boolean | undefined = false, Item = Va
       inputRef={reset.ref}
       onInputValueChange={(value, details) => {
         // The previous popup can finish closing after the form has reset its controlled query.
-        if (props.inputValue !== undefined && details.reason === "none" && reset.isResetPending()) {
+        if (
+          props.inputValue !== undefined &&
+          (details.reason === "none" || details.reason === "input-clear") &&
+          reset.isResetPending()
+        ) {
           details.cancel();
           return;
         }

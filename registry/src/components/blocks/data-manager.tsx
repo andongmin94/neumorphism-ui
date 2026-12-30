@@ -323,13 +323,16 @@ const features = tableFeatures({
   sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
 });
 
+// Keep the table, date picker and save callback on the same calendar value.
+function normalizeRecord(record: ManagedRecord) {
+  return { ...record, dueDate: formatRecordDate(parseRecordDate(record.dueDate)) };
+}
+
 function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: DataManagerProps) {
   const t = copy[locale];
   const id = React.useId();
   const toast = useToast();
-  const [records, setRecords] = React.useState(() =>
-    initialRecords.map((record) => ({ ...record })),
-  );
+  const [records, setRecords] = React.useState(() => initialRecords.map(normalizeRecord));
   const [search, setSearch] = React.useState("");
   const [filters, setFilters] = React.useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = React.useState<SortingState>([{ id: "title", desc: false }]);
@@ -502,7 +505,7 @@ function RecordsEditor({ initialRecords, onSave, onDelete, locale = "en" }: Data
     busy.current = true;
     setPending(true);
     try {
-      const saved = await onSave(snapshot);
+      const saved = normalizeRecord(await onSave(snapshot));
       setFailed(false);
       setRecords((current) => upsertRecord(current, saved, snapshot.id));
       setSelection((current) => {
