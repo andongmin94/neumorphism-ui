@@ -27,6 +27,8 @@ export default defineConfig({
     },
   },
   plugins: [press(), tailwindcss()],
+  // Keep TranslationProvider on the same React instance as the dev SSR renderer.
+  ssr: { noExternal: ["@fuma-translate/react"] },
   build: { license: { fileName: "third-party-licenses.md" } },
   resolve: {
     tsconfigPaths: true,
