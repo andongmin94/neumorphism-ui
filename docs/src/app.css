@@ -5573,7 +5573,6 @@ body {
     -3px -3px 7px #ffffffdb,
     4px 4px 9px #6b7d9c54;
   color: #fff;
-  text-shadow: 0 1px 2px #0f2a5d52;
 }
 
 :where(.dark) .docs-primary-action,
