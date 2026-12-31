@@ -4,11 +4,6 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "overrides": {
-    "miniflare": {
-      "ws@8.23.1": "8.23.4"
-    }
-  },
   "scripts": {
     "dev": "fumapress dev",
     "build": "npm run build:site",
@@ -66,6 +61,11 @@
     "typescript": "^7.1.2",
     "vite": "8.4.6",
     "wrangler": "4.177.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws@8.23.1": "8.23.4"
+    }
   },
   "engines": {
     "node": ">=24"
